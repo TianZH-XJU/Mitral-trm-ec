@@ -1,13 +1,5 @@
-\begin{thebibliography}{62}
+\begin{thebibliography}{57}
 \providecommand{\natexlab}[1]{#1}
-
-\bibitem[{Bolukbasi et~al.(2017)Bolukbasi, Wang, Dekel, and
-  Saligrama}]{bolukbasi2017adaptive}
-Tolga Bolukbasi, Joseph Wang, Ofer Dekel, and Venkatesh Saligrama. 2017.
-\newblock Adaptive neural networks for efficient inference.
-\newblock In \emph{Proceedings of the 34th International Conference on Machine
-  Learning}, volume~70 of \emph{Proceedings of Machine Learning Research},
-  pages 527--536. PMLR.
 
 \bibitem[{Bulatov et~al.(2022)Bulatov, Kuratov, and
   Burtsev}]{bulatov2022recurrent}
@@ -44,21 +36,21 @@ Swagatam Das and Ponnuthurai~Nagaratnam Suganthan. 2011.
   Kaiser}]{dehghani2019universal}
 Mostafa Dehghani, Stephan Gouws, Oriol Vinyals, Jakob Uszkoreit, and Lukasz
   Kaiser. 2019.
-\newblock Universal transformers.
+\newblock Universal {Transformers}.
 \newblock In \emph{International Conference on Learning Representations
   (ICLR)}.
 
 \bibitem[{do~Campo~Bay{\'o}n and
   S{\'a}nchez-Gij{\'o}n(2025)}]{docampobayon2025noninferiority}
 Mar{\'i}a do~Campo~Bay{\'o}n and Pilar S{\'a}nchez-Gij{\'o}n. 2025.
-\newblock \href {https://doi.org/10.1017/nlp.2024.4} {Evaluating nmt using the
-  non-inferiority principle}.
+\newblock \href {https://doi.org/10.1017/nlp.2024.4} {Evaluating {NMT} using
+  the non-inferiority principle}.
 \newblock \emph{Natural Language Processing}, 31(4):1042--1061.
 
 \bibitem[{Fedus et~al.(2022)Fedus, Zoph, and Shazeer}]{fedus2022switch}
 William Fedus, Barret Zoph, and Noam Shazeer. 2022.
-\newblock Switch transformers: Scaling to trillion parameter models with simple
-  and efficient sparsity.
+\newblock Switch {Transformers}: Scaling to trillion parameter models with
+  simple and efficient sparsity.
 \newblock \emph{Journal of Machine Learning Research}, 23(120):1--39.
 
 \bibitem[{Figurnov et~al.(2017)Figurnov, Collins, Zhu, Zhang, Huang, Vetrov,
@@ -108,7 +100,7 @@ Alex Graves. 2016.
 
 \bibitem[{Graves et~al.(2014)Graves, Wayne, and Danihelka}]{graves2014neural}
 Alex Graves, Greg Wayne, and Ivo Danihelka. 2014.
-\newblock \href {https://arxiv.org/abs/1410.5401} {Neural turing machines}.
+\newblock \href {https://arxiv.org/abs/1410.5401} {Neural {Turing} machines}.
 \newblock \emph{Preprint}, arXiv:1410.5401.
 
 \bibitem[{Gu and Dao(2023)}]{gu2023mamba}
@@ -191,16 +183,6 @@ Andrej Karpathy, Justin Johnson, and Li~Fei-Fei. 2015.
 \newblock \emph{Preprint}, arXiv:1506.02078.
 \newblock Presented at ICLR 2016 Workshop.
 
-\bibitem[{Katharopoulos et~al.(2020)Katharopoulos, Vyas, Pappas, and
-  Fleuret}]{katharopoulos2020transformers}
-Angelos Katharopoulos, Apoorv Vyas, Nikolaos Pappas, and Fran{\c{c}}ois
-  Fleuret. 2020.
-\newblock {Transformers are {RNNs}: Fast Autoregressive Transformers with
-  Linear Attention}.
-\newblock In \emph{Proceedings of the 37th International Conference on Machine
-  Learning}, volume 119 of \emph{Proceedings of Machine Learning Research},
-  pages 5156--5165. PMLR.
-
 \bibitem[{Kaya et~al.(2019)Kaya, Hong, and Dumitras}]{kaya2019shallowdeep}
 Yigitcan Kaya, Sanghyun Hong, and Tudor Dumitras. 2019.
 \newblock Shallow-deep networks: Understanding and mitigating network
@@ -228,8 +210,8 @@ Najoung Kim and Tal Linzen. 2020.
 Simon Kornblith, Mohammad Norouzi, Honglak Lee, and Geoffrey Hinton. 2019.
 \newblock Similarity of neural network representations revisited.
 \newblock In \emph{Proceedings of the 36th International Conference on Machine
-  Learning (ICML)}, volume~97 of \emph{Proceedings of Machine Learning
-  Research}, pages 3519--3529. PMLR.
+  Learning}, volume~97 of \emph{Proceedings of Machine Learning Research},
+  pages 3519--3529. PMLR.
 
 \bibitem[{Kriegeskorte et~al.(2008)Kriegeskorte, Mur, and
   Bandettini}]{kriegeskorte2008rsa}
@@ -237,14 +219,6 @@ Nikolaus Kriegeskorte, Marieke Mur, and Peter Bandettini. 2008.
 \newblock \href {https://doi.org/10.3389/neuro.06.004.2008} {Representational
   similarity analysis --- connecting the branches of systems neuroscience}.
 \newblock \emph{Frontiers in Systems Neuroscience}, 2(4):1--4.
-
-\bibitem[{Lake and Baroni(2018)}]{lake2018generalization}
-Brenden Lake and Marco Baroni. 2018.
-\newblock Generalization without systematicity: On the compositional skills of
-  sequence-to-sequence recurrent networks.
-\newblock In \emph{Proceedings of the 35th International Conference on Machine
-  Learning (ICML 2018)}, volume~80 of \emph{Proceedings of Machine Learning
-  Research}, pages 2873--2882. PMLR.
 
 \bibitem[{Lee et~al.(2018)Lee, Mansimov, and Cho}]{lee2018deterministic}
 Jason Lee, Elman Mansimov, and Kyunghyun Cho. 2018.
@@ -281,15 +255,6 @@ Weijie Liu, Peng Zhou, Zhiruo Wang, Zhe Zhao, Haotang Deng, and Qi~Ju. 2020.
 \newblock In \emph{Proceedings of the 58th Annual Meeting of the Association
   for Computational Linguistics}, pages 6035--6044. Association for
   Computational Linguistics.
-
-\bibitem[{Oren et~al.(2020)Oren, Herzig, Gupta, Gardner, and
-  Berant}]{oren2020improving}
-Inbar Oren, Jonathan Herzig, Nitish Gupta, Matt Gardner, and Jonathan Berant.
-  2020.
-\newblock \href {https://doi.org/10.18653/v1/2020.findings-emnlp.225}
-  {Improving compositional generalization in semantic parsing}.
-\newblock In \emph{Findings of the Association for Computational Linguistics:
-  EMNLP 2020}, pages 2482--2495. Association for Computational Linguistics.
 
 \bibitem[{Ostrow et~al.(2023)Ostrow, Eisen, Kozachkov, and
   Fiete}]{ostrow2023dsa}
@@ -425,15 +390,6 @@ Saurabh Vyas, Matthew~D. Golub, David Sussillo, and Krishna~V. Shenoy. 2020.
 \newblock \href {https://doi.org/10.1146/annurev-neuro-092619-094115}
   {Computation through neural population dynamics}.
 \newblock \emph{Annual Review of Neuroscience}, 43(1):249--275.
-
-\bibitem[{Wei{\ss}enhorn et~al.(2022)Wei{\ss}enhorn, Donatelli, and
-  Koller}]{weissenhorn2022compositional}
-Pia Wei{\ss}enhorn, Lucia Donatelli, and Alexander Koller. 2022.
-\newblock \href {https://doi.org/10.18653/v1/2022.starsem-1.4} {Compositional
-  generalization with a broad-coverage semantic parser}.
-\newblock In \emph{Proceedings of the 11th Joint Conference on Lexical and
-  Computational Semantics}, pages 44--54. Association for Computational
-  Linguistics.
 
 \bibitem[{Whitley(1994)}]{whitley1994tutorial}
 Darrell Whitley. 1994.

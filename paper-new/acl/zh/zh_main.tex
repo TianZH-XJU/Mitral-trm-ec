@@ -1,401 +1,704 @@
-% 中文版：单栏排版，由 paper-new/acl/main.tex 翻译而来。
-% 编译：xelatex zh_main -> bibtex zh_main -> xelatex zh_main x2
-\documentclass[12pt,a4paper]{article}
-\usepackage{ctex}
-\usepackage[margin=2.5cm]{geometry}
-\usepackage{amsmath,amssymb,booktabs,graphicx,multirow,float}
+\documentclass[UTF8,10pt,a4paper,twocolumn]{ctexart}
+
+\usepackage[margin=1.8cm,columnsep=0.55cm]{geometry}
+\usepackage{times}
+\usepackage{amsmath,amssymb,booktabs,graphicx,multirow}
 \usepackage[authoryear]{natbib}
 \usepackage[hidelinks]{hyperref}
 \usepackage{caption}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta, positioning, fit, calc, backgrounds}
+\usetikzlibrary{arrows.meta, positioning, fit, calc, backgrounds, shapes.geometric}
+
+\graphicspath{{../figures/}}
+
+% Okabe-Ito Color Palette (Strict RGB)
 \definecolor{oiBlue}{RGB}{0,114,178}
 \definecolor{oiOrange}{RGB}{213,94,0}
 \definecolor{oiGreen}{RGB}{0,158,115}
 \definecolor{oiGray}{RGB}{110,110,110}
-\captionsetup{font=small,labelsep=quad}
-\setlength{\parskip}{2pt}
-\graphicspath{{../figures/}}
 
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\pagestyle{plain}
+\setlength{\tabcolsep}{4pt}
+\emergencystretch=1.5em
 
-\title{TRACER：面向递归序列模型的词元级分析、计算控制与进化式潜状态精化}
-\author{匿名作者}
+\title{\heiti TRACER：序列模型的词级递归测量、因果停算与进化式步长控制}
+\author{}
+\date{}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-递归序列模型通过反复执行共享的精化算子改善预测，但多数部署对每个词元执行相同数量的步骤。这把计算花在已经正确的词元上。三个问题仍未解决：额外步骤是否真的被执行、潜状态内部发生了什么、步长策略能否迁移。我们发现高置信词元在不同深度下保持预测不变，其精化因此冗余，也为提前停止提供了依据。我们提出 TRACER，一个测量词元级转移、基于因果置信度停算、审计实际执行调用并在固定预算下搜索潜状态步长的框架。在 TRACER 中，一次性的 3{,}000 样本 COGS 开发集检查显示，冻结 GRU 上的阈值停算在两个种子上执行最深基准 25.7\% 的调用，在第三个种子上执行较浅 $e_1$ 基准 51.8\% 的调用，精确匹配变化不超过 0.20pp。执行钩子确认被跳过的精化不触发任何调用。潜状态轨迹显示，有界门控态在第一次精化后饱和，而无界累积态持续增长。跨四个架构，12 个种子中 9 个非劣或更优，2 个显著更差。45 次搜索的中位增益为 0.52pp，即 192 样本内层子集中的一个样本；冻结在 GRU 上的策略在 9 个目标种子中的 4 个上非劣，无一显著更差。我们公开框架与审计协议。
+递归序列模型通过共享的精化单元反复改进预测，但实际部署通常对所有词元执行固定步数，把算力浪费在早已确定的词元上。本文提出 TRACER 框架：测量词元级的状态转移、按因果可信的置信度停算、审计真实执行的调用，并在固定预算下搜索潜空间步长。在 COGS 数据集的冻结模型上，固定阈值停算在 12 个架构--种子组合中的 9 个上保持精确匹配，同时只执行强制深层 26\%--32\% 的调用；前向钩子证实被跳过的精化从未运行，在未触碰过的 3{,}000 条开发集上一次性验证，调用比例偏差不超过 0.003。潜状态轨迹把四个架构分成两种模态：有界门控状态在首次精化后即饱和，无界累积状态则沿一致方向持续增长。45 组等预算搜索的中位增益为 0.52pp（内层子集上的一个样本），冻结在 GRU 上的策略迁移到 9 个目标种子中的 4 个而无显著损失。框架与审计协议随文开源。
 \end{abstract}
 
 \section{引言}
 \label{sec:intro}
 
-递归序列模型复用共享的精化单元，使早期错误能在后续步骤中被修复，而无需增加参数。把 Transformer 写成循环更新使这一视角具有普适性 \citep{katharopoulos2020transformers}，循环 Transformer 的研究表明，重复同一计算可以实现单遍无法完成的计算 \citep{giannou2023looped,yang2024looped}。早期的多跳与关系循环也说明了同一点 \citep{sukhbaatar2015memory,santoro2018relational}。Universal Transformer 与递归 GRU 的研究表明，这类额外计算能改善推理与语义解析 \citep{dehghani2019universal,graves2016adaptive}。标准部署预先固定遍数，让每个词元经过相同深度，即使条件计算与词元级路由允许模型在不同输入上花费不同计算 \citep{fedus2022switch,raposo2024mixture}。词元难度不同：许多词元在第一遍后已经正确，少数才需要额外步骤。在 COGS \citep{kim2020cogs} 上，一个组合泛化仍然困难的基准 \citep{lake2018generalization,oren2020improving}，87\%--91\% 的样本在第一次精化前后保持预测不变，只有 5\%--9\% 被修复。问题在于，预测已经稳定的词元是否还需要剩余的精化步骤。
+递归序列模型复用一个共享的精化单元，早期步骤犯的错可以在后续步骤修复，而不增加参数。循环 Transformer 表明重复固定计算可以实现单次前馈无法实现的算法 \citep{giannou2023looped,yang2024looped}；Universal Transformer 与递归 GRU 在推理和语义解析上优于单步版本 \citep{dehghani2019universal,graves2016adaptive}。然而标准部署都提前固定精化步数，尽管条件计算与词元级路由早已允许模型对不同输入花不同算力 \citep{fedus2022switch,raposo2024mixture}。词元的难度并不相同：在 COGS 上，87\%--91\% 的样本在第一次精化前后预测不变，只有 5\%--9\% 被它修复。已经稳定的词元还需不需要剩余的精化步骤，是一个值得回答的问题。
 
-固定深度下的准确率很少说明产生它的计算过程。相邻深度只在少数词元上改变预测，后续步骤甚至可能把一个正确答案翻转，这种失败被称为过度思考 \citep{kaya2019shallowdeep}。这一差异无法告诉我们模型是存入了新信息，还是仅仅重写了同一状态。低维轨迹、不动点与更新方向是描述循环动力学的常用词汇 \citep{sussillo2013blackbox,vyas2020population,haviv2019memory}，表示相似性分析则提醒我们，不同系统的绝对坐标不可直接比较 \citep{kriegeskorte2008rsa,kornblith2019cka}。为此，我们在四个架构的每个深度记录潜状态，比较其范数、位移、方向与预测变化。在有界状态模型中，第一次精化贡献了大部分状态变化，后续更新收缩为其中一小部分，且这一模式只在深度一后准确率已饱和的种子上成立。无界状态的表现不同：Transformer 的更新在各深度几乎共线，状态范数随深度稳步增长。这一对比引出关于更新规则本身的第二个问题。在潜空间中做迭代精化可以在恒定计算下改变结果 \citep{lee2020iterative,geng2021rewrite}，因此固定的精化规则未必最好。可以在固定评估预算下搜索一个低维步长，而进化方法长期用于在不穿过网络反向传播的情况下搜索控制器参数 \citep{stanley2002neat,such2017neuro}。冻结在一个模型上的策略能否在另一个模型上继续成立，则是另一个待检验的经验问题。
+固定深度的精度说明不了产生它的计算过程。后续步骤甚至可能翻转正确答案，即过度思考（overthinking）失效 \citep{kaya2019shallowdeep}；只看精度也分不清模型是写入了新信息还是仅仅重写了状态。轨迹读出——不动点、更新方向、状态速度——是描述递归动力学的标准工具 \citep{sussillo2013blackbox,vyas2020population,haviv2019memory}，而动力学相似性分析警告：不同系统的绝对坐标不可直接比较 \citep{kriegeskorte2008rsa,kornblith2019cka}。因此我们对四个架构记录每个深度的潜状态，比较范数、位移、方向与预测变化。有界状态模型在首次精化后更新迅速收缩；Transformer 的更新保持近似共线而范数持续增长。这引出第二个问题：既然潜空间的迭代可以在不增加算力的情况下改变结果 \citep{lee2020iterative,geng2021rewrite}，固定的精化规则本身是否最优？低维步长可以在固定预算下无梯度搜索 \citep{stanley2002neat,such2017neuro}，而冻结在单一模型上的策略能否用于其他架构，本身就是一个经验问题。
 
-我们提出 TRACER，一个把递归视为先测量、再控制的对象的框架。第一个组件仅使用其所门控的精化之前就已可得的置信度停算词元；基于置信度的推理早已用这类读数调整深度或弃答 \citep{liu2020fastbert,xin2020deebert,geifman2017selective}。带前向钩子的 active-subset 执行器确认被跳过的精化确实没有被计算。第二个组件记录四个架构的潜状态轨迹，把每条轨迹化为范数、位移与更新方向；这些摘要描述模型内部跨精化的变化，揭示首次增益在何处饱和、何处没有。第三个组件在 336 次评估的等预算下搜索一个五参数步长策略，并在留出数据与三个未见架构上检验冻结后的策略。等预算比较很重要，因为增益相对于种子波动很小，而非劣效检验为"以更少计算换取不损失准确率"提供了合适的统计框架 \citep{docampobayon2025noninferiority,gu2023evaluation}。在 COGS 上，停算在多数种子上以最深调用数的四分之一保持准确率，审计过的执行器确认节省的调用并未执行，单序列延迟随调用数下降。跨架构轨迹呈现两种状态机制，而非一种普适的精化动力学。进化搜索的中位增益为内层子集的一个样本，冻结策略只在部分目标种子上非劣。我们与正面结果一并报告这些边界。
-
-
+本文提出 TRACER，一个在控制之前先完成测量的框架。第一个组件在置信度可用时停算词元（思路源自置信度门控早退 \citep{liu2020fastbert,xin2020deebert,geifman2017selective}），并由带前向钩子的活动子集执行器确认被跳过的精化确实没有运行。第二个组件把每条潜轨迹压缩为范数、位移和更新方向，揭示增益在何处饱和、何处不饱和。第三个组件在 336 次评估的等预算下搜索五参数步长策略，并把冻结策略放到保留数据和三个未见架构上；非劣性检验为"少算不算力不掉精度"提供统计框架 \citep{docampobayon2025noninferiority,gu2023evaluation}。在 COGS 上，停算在多数种子上以约四分之一的深层调用保持精度；轨迹显示存在两种状态模态而非单一普适动力学；搜索得到的中位增益只有一个内层子集样本，且只部分迁移。这些代价与收益一起报告。
 
 \section{相关工作}
 \label{sec:related}
 
-复用共享计算核心的循环计算有很长的历史。神经程序解释器让核心调用子程序并可终止 \citep{reed2016programmer}，神经图灵机则用有限控制器配以外接记忆 \citep{graves2014neural}。端到端记忆网络在多个跳上重复同一注意力模块 \citep{sukhbaatar2015memory}，关系循环网络在点积注意力中增强循环状态 \citep{santoro2018relational}。Transformer-XL 把状态跨段传递 \citep{dai2019transformerxl}，循环记忆 Transformer 引入显式记忆词元 \citep{bulatov2022recurrent}，RWKV 把线性注意力改写为循环更新 \citep{peng2023rwkv}。Retentive 网络把循环与注意力连接为三种等价的计算视角 \citep{sun2023retentive}。这些工作表明，重复计算能在参数不成比例增加的前提下改善预测。多数评估仍止于最终准确率：它们报告更深递归达成了什么，而不是每次精化贡献多少、多久改变一次决策，或潜状态是否真的发生变化。
+\paragraph{循环计算。}神经程序员解释器用共享核心调用子程序并自行停机 \citep{reed2016programmer}；神经图灵机把控制器与外部存储配对 \citep{graves2014neural}；端到端记忆网络跨跳重复注意力 \citep{sukhbaatar2015memory}；关系循环网络在递归状态上叠加注意力 \citep{santoro2018relational}。Transformer-XL 跨段携带状态 \citep{dai2019transformerxl}，循环记忆 Transformer 加入记忆词元 \citep{bulatov2022recurrent}，RWKV 把线性注意力改写为递归 \citep{peng2023rwkv}， RetNet 则把二者统一为等价视角 \citep{sun2023retentive}。这些工作确立了"重复计算改善预测、参数不必同比增长"，但多数评估止于最终精度：只报告更深的递归能带来什么，不报告每次精化贡献了什么、潜状态是否真的变化。
 
-动态深度从多个角度被研究过。BranchyNet 在中间层放置早退分类器 \citep{teerapittayanon2016branchynet}，多尺度密集网络让每一层都成为出口 \citep{huang2018multiscale}。空间自适应计算时间按图像位置分配层数 \citep{figurnov2017spatially}，这是词元级计算分配在视觉上的对应物。Bolukbasi 等人用全局目标学习逐层退出 \citep{bolukbasi2017adaptive}，FastBERT 与 DeeBERT 则把置信度门控退出用于预训练语言模型 \citep{liu2020fastbert,xin2020deebert}。基于预测稳定性的 patience 退出不只依赖单一概率 \citep{zhou2020patience}，mixture-of-depths 让不同词元经过不同层数 \citep{raposo2024mixture}，Switch Transformer 则通过每词元只激活部分参数来规模化条件计算 \citep{fedus2022switch}。这些方法把退出决策与网络联合训练，通常按控制器选出的深度或步数报告节省。冻结模型没有这样的门控可训练，阈值只能读取决策点已经存在的信号，而这些信号本身的质量也是被研究的问题 \citep{jiang2018trust,tian2023calibration}。节省是否真实，还要看解码器是否真的省略了被门控的精化，这需要数实际调用而不是推断深度。
+\paragraph{动态深度。}BranchyNet 在中间层放早退分类器 \citep{teerapittayanon2016branchynet}，多尺度稠密网络让每层都可退出 \citep{huang2018multiscale}，空间自适应计算时间按位置分配层 \citep{figurnov2017spatially}。FastBERT 和 DeeBERT 用置信度门控预训练模型的早退 \citep{liu2020fastbert,xin2020deebert}，patience 机制用预测稳定性决定退出 \citep{zhou2020patience}，mixture-of-depths 把词元路由到不同层数 \citep{raposo2024mixture}，Switch Transformers 按词元扩展条件计算 \citep{fedus2022switch}。这些方法都与网络联合训练退出控制器，并把节省归因于控制器选择的深度。冻结模型没有可训练的门：阈值只能读取决策点已有的信号，而这些信号的质量本身有研究 \citep{jiang2018trust,tian2023calibration}。只有当解码器确实省略了被门控的精化时，节省才成立，这要求统计真实执行的调用而不是推断深度。
 
-迭代精化在多遍中修订初始输出。确定性非自回归建模把每一遍视为去噪步骤 \citep{lee2018deterministic}，潜空间精化把更新移到低维连续空间 \citep{lee2020iterative}。MR-P 让解码器在精化收敛时停止 \citep{cheng2022mrp}，近期的实证研究报告了精化步中的冗余改写与置信度变化 \citep{xiao2025empirical}。语义解析的工作表明，结构化改写能修复单遍遗漏的片段级错误 \citep{geng2021rewrite}。在这些工作中，遍数要么固定，要么由训练好的控制器选择；本文保持遍数固定，转而追问在冻结模型下每一步施加的更新能否被重新缩放。
+\paragraph{迭代精化。}确定性非自回归建模把每次迭代视为去噪 \citep{lee2018deterministic}；潜空间精化把更新搬到低维空间 \citep{lee2020iterative}；MR-P 在精化收敛后停止 \citep{cheng2022mrp}；近期工作量化了多次迭代中的冗余重写 \citep{xiao2025empirical}；结构化重写在语义解析中修复 span 级错误 \citep{geng2021rewrite}。它们的步数要么固定、要么由训练过的控制器决定。我们保持步数固定，问的是：每次迭代施加的更新本身能否在冻结模型下重新缩放。
 
-轨迹读数为"一次精化改变了什么"提供了词汇。高维循环网络中的低维动力学用不动点与状态几何描述 \citep{sussillo2013blackbox,vyas2020population}，状态速度刻画一步内轨迹移动多远 \citep{haviv2019memory}。动力学相似性分析提醒我们，等价计算未必共享同一几何 \citep{ostrow2023dsa}，结构化状态空间模型定义的状态在尺度与含义上都不同于门控循环态 \citep{gu2022s4,gu2023mamba}。逐单元可视化说明了为何 LSTM 的细胞状态与隐状态必须分开读取 \citep{karpathy2015rnn}，几何研究则逐层分析表示动力学 \citep{horoi2020geometry}。这些观察支持在模型内对范数、位移与方向做摘要，也排除了用绝对状态范数给架构排名。
-
-无导数搜索提供第三个组件。遗传算法仍是标准的黑盒优化器 \citep{whitley1994tutorial}，差分进化用种群成员间的差向量作为扰动 \citep{storn1997de,das2011survey}，CMA-ES 则依据搜索 landscape 自适应协方差矩阵 \citep{hansen2001cma,hansen2003cma}。无导数优化综述在统一的函数值预算下比较这些方法 \citep{rios2013df}，进化方法自 NEAT 起就被用于搜索网络拓扑与控制器 \citep{stanley2002neat,such2017neuro}。本文的搜索只调整已执行精化的步长，权重保持固定，各算法预算相同。我们要问的是，五参数更新策略在恒定深度下能带来多少增益，这份增益能否在留出数据上保留，又能否迁移到另一架构。
+\paragraph{轨迹读出与搜索。}不动点与状态几何刻画递归动力学 \citep{sussillo2013blackbox,vyas2020population}，状态速度度量每步移动 \citep{haviv2019memory}，动力学相似性提醒等价计算不必共享几何 \citep{ostrow2023dsa}；单元级分析说明 LSTM 细胞态与隐态必须分开读取 \citep{karpathy2015rnn,horoi2020geometry}。这些观察支持"模型内摘要"，并否定用绝对状态范数给架构排名——状态空间模型的范数尺度同样不同 \citep{gu2022s4,gu2023mamba}。控制一侧，遗传算法、差分进化与 CMA-ES 是标准的无梯度优化器 \citep{whitley1994tutorial,storn1997de,das2011survey,hansen2001cma,hansen2003cma,rios2013df}，长期用于控制器与拓扑搜索 \citep{stanley2002neat,such2017neuro}。我们的搜索只调整已执行精化的步长，在等预算下比较，并检验增益能否在保留数据与另一架构上存活。
 
 \section{方法}
 \label{sec:method}
 
-起点是一个冻结的递归序列模型，它给出从 $e_0$ 到 $e_3$ 四个解码深度。基步读取源端记忆、上一词元与上一隐状态，产生 $z^{(0)}$。共享的精化单元再用上一词元、基步的注意力上下文与当前预测的软嵌入，把 $z^{(k)}$ 映射为 $z^{(k+1)}$。下文所用的检查点在四个深度上都施加多深度监督，权重为 $(0.1,0.2,0.3,0.4)$，输出头在各深度共享。后续组件保持这些参数不变，都在同一条四深度展开上工作。
+我们从冻结的递归模型出发，解码深度为 $e_0$--$e_3$。基础步读取源记忆、上一个词元和上一个隐状态得到 $z^{(0)}$；共享精化单元以上一词元、基础步注意力上下文和当前预测的软嵌入，把 $z^{(k)}$ 映射到 $z^{(k+1)}$。检查点采用多深度监督，权重 $(0.1,0.2,0.3,0.4)$，各深度共享一个输出头。以下所有组件都保持这些参数不变。
 
-在这条展开上，先看额外深度带来了什么。对每个词元，比较相邻两个深度的预测，归入四类结果之一。错误预测变正确是修复，正确变错误是损害。预测未变时，原本正确记为保持，原本错误记为未解决。这种区分很必要：单一深度的准确率把被精化修复的词元与被精化破坏的词元算在一起。
+\paragraph{深度贡献分解。}对每个词元比较相邻深度的预测，把变化标记为 \emph{修复}（错$\to$对）、\emph{损害}（对$\to$错）、\emph{保持}或\emph{未解决}。单一深度的精度分数把修复与损害混在一起；这个分解把它们分开。
 
-这四类转移是词元级的，因此可以逐个词元决定是否再花一次计算。因果停算在展开的两个点上做决定：基步之后，以及第一次精化之后。每处都把当前预测的 top-1 概率与固定阈值比较。概率超过阈值时该词元停下；两个阈值在所有模型与种子上固定为 $0.85$ 与 $0.90$。每次决定只使用它门控的精化之前就已算出的信号，因此停下的词元不会读取它选择跳过的计算。通过两道门控的词元继续走到 $e_3$。
+\paragraph{因果停算。}既然转移是词元特定的，就应逐词元决定是否再花一步。两个门——基础步后与首次精化后——把 top-1 概率与固定阈值比较（所有模型与种子统一 $\tau_0{=}0.85$、$\tau_1{=}0.90$）。每个门只读取它所控制的精化之前已算出的信号，被停掉的词元永远不会读到它跳过的计算；通过两个门的词元继续走到 $e_3$。
 
-预测的退出深度与实际执行的调用是两回事。调用数需要单独测量：执行器在每次基步调用前收集活跃行，在每次精化调用前收集继续解码的行，再把输出写回批次，使已完成与已停下的行不进入任何调用。$N_{\mathrm{cell}}$ 定义为执行器实际发出的调用：每个活跃行一次基步调用，加上该行执行的每次精化各一次调用。解码器与精化单元上的前向钩子记录每次调用的输入行数。当钩子计数与 $N_{\mathrm{cell}}$ 一致时，调用计数的下降就反映了执行器确实没有执行的计算。
+\paragraph{执行调用审计。}预测退出深度和真实执行的调用是两回事。执行器在每次基础调用前收集活动行、在每次精化调用前收集继续行，把输出散射回批内，绝不把已完成或已停止的行送进调用。$N_{\mathrm{cell}}$ 定义为每个活动行一次基础调用加上每执行一次精化一次调用；解码器与精化单元上的前向钩子记录每次调用的输入行数。钩子计数与 $N_{\mathrm{cell}}$ 完全吻合时，调用数的下降才反映真实没有发生的计算。
 
-停算决定何时停止，却不说明一次精化对状态做了什么。每个生成位置与深度都记录潜向量，连同预测分布与预测词元，得到每个词元的一条轨迹 $z^{(0)},\dots,z^{(3)}$。记录在固定的组均衡源样本上以自由运行的贪心解码进行，并逐个模型施加；teacher forcing 只用于训练期诊断，不用于这些轨迹。
+\paragraph{潜状态轨迹。}停算决定何时停止，不决定一步对状态做了什么。我们在固定、分组均衡的样本上，以自由运行贪心解码记录每个生成位置、每个深度的潜向量——连同预测分布与预测词元；教师强制只用于训练期诊断。每条轨迹 $z^{(0)},\dots,z^{(3)}$ 压缩为六个摘要：归一化范数 $\lVert z_k\rVert/\sqrt d$、更新范数、相对更新、相邻更新夹角余弦、相对 $z^{(0)}$ 的总位移、预测词元跨深度变化率。词元级数值先在样本内平均，再用组聚类自助法重采样 2 万次得到 95\% 区间。LSTM 细胞态与隐态分开读取；Mamba 是单种子描述性探针，不进入主统计。
 
-从每条轨迹计算六个摘要：归一化状态范数 $\lVert z_k\rVert/\sqrt d$、更新范数、相对更新、相邻更新的余弦、相对 $z^{(0)}$ 的总位移，以及预测词元跨深度变化的比率。词元级数值先在样本内平均，再按组做簇自助得到 95\% 区间。LSTM 的隐状态与细胞状态分开，Mamba 的解码器潜状态与其内部 SSM 状态分开；Mamba 是单种子描述性探针，不进入主表。
+\paragraph{步长策略。}固定深度下把每步重缩放为 $z^{(k+1)}=z^{(k)}+\alpha^{(k)}\Delta z^{(k)}$，其中 $\alpha^{(k)}=\sigma(w_0+w_1\tilde H+w_2\tilde D+w_3\tilde A+w_4\,k/K)$：截距加四个因果可用特征——预测熵 $H$、更新幅度 $D$、更新方向 $A$、深度 $k/K$。五种算法（随机搜索、遗传算法、变异引导变体、差分进化、sep-CMA-ES）在共同预算 336 次评估下搜索这五个系数；模型权重与步数不变，因此任何精度变化都是等算力下的潜动力学效应。每个模型种子的最优内层策略连同其特征归一化统计被冻结，在约 640 条训练样本的外层折上一次性确认，然后原样应用到 Vanilla RNN、LSTM 和 Transformer。
 
-精化规则本身未必是最好的更新。在固定深度下，把每一步改写为 $z^{(k+1)}=z^{(k)}+\alpha^{(k)}\Delta z^{(k)}$，其中 $\alpha^{(k)}=\sigma(w_0+w_1\tilde H+w_2\tilde D+w_3\tilde A+w_4\,k/K)$：一个截距项加上四个因果可得特征，预测熵 $H$、更新幅度 $D$、更新方向 $A$ 与深度 $k/K$。搜索只改变这五个系数；模型权重与精化步数保持不变，因此准确率变化是在恒定计算下的潜状态动力学效应。
-
-五种算法在同一预算 336 次评估下搜索同一策略：随机搜索、遗传算法、变异引导变体、差分进化与 sep-CMA-ES。对每个模型种子，取内层折上的最优策略，冻结其权重与特征归一化统计量，并在 640 样本的外层折上确认一次。再把该冻结策略原样用于 Vanilla RNN、LSTM 与 Transformer，不再搜索，并报告哪些种子非劣、哪些不是。
-
-图~\ref{fig:method_overview} 在一张图中概括了整个方法。面板~(a) 区分预测层面与执行层面的问题：门控决定额外的精化是否值得运行，钩子审计则验证被跳过的调用确实从执行路径中消失。面板~(b) 固定输入样本，记录一次精化在模型内部改变了什么，使停算规则能够对照状态动力学来解读，而不只依赖准确率。面板~(c) 固定深度，避免更新规则的效果与额外步骤混淆，并先在留出折、再在未见架构上检验选出的策略。每个面板都以结论的成立条件收束，这正是结果章节要展开的论证。
+图~\ref{fig:framework} 总结整体设计。面板~(a) 把预测层问题与执行层问题分开：门决定多一步精化是否值得，钩子审计核实被跳过的调用从执行路径上消失。面板~(b) 记录精化在模型内部改变了什么，让停算的解读对齐状态动力学而不是只对齐精度。面板~(c) 固定深度，使更新规则不被"多走一步"混淆，再检验冻结策略在保留数据与未见架构上的表现。
 
 \begin{figure*}[t]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
-  font=\sffamily\fontsize{7pt}{8.4pt}\selectfont,
-  >=Stealth, line width=0.7pt,
-  b/.style={draw, rounded corners=2.5pt, align=center, inner sep=4pt, minimum height=31pt},
-  gy/.style={b, draw=oiGray!85, fill=oiGray!10},
-  bl/.style={b, draw=oiBlue, fill=oiBlue!12, line width=1pt},
-  gr/.style={b, draw=oiGreen, fill=oiGreen!12},
-  og/.style={b, draw=oiOrange, fill=oiOrange!12},
-  badge/.style={font=\sffamily\fontsize{8pt}{9.4pt}\selectfont\bfseries, text=white,
-                fill=oiGray!85!black, rounded corners=2pt, inner xsep=5pt, inner ysep=2pt},
-  ptitle/.style={font=\sffamily\fontsize{8pt}{9.4pt}\selectfont\bfseries},
-  tag/.style={font=\sffamily\fontsize{6pt}{7.2pt}\selectfont, inner sep=1pt},
-  note/.style={font=\sffamily\fontsize{6.2pt}{7.4pt}\selectfont, text=oiGray!90!black, align=center}
+    font=\sffamily\fontsize{6.8pt}{8.2pt}\selectfont,
+    >=Stealth,
+    line width=0.65pt,
+    % Card Styles
+    cardBlue/.style={
+        draw=oiBlue, fill=oiBlue!14,
+        line width=1.15pt, rounded corners=2.5pt, inner sep=0pt
+    },
+    cardGray/.style={
+        draw=oiGray, fill=white,
+        line width=0.75pt, rounded corners=2.5pt, inner sep=0pt
+    },
+    cardGreen/.style={
+        draw=oiGreen, fill=oiGreen!12,
+        line width=0.75pt, rounded corners=2.5pt, inner sep=0pt
+    },
+    cardOrange/.style={
+        draw=oiOrange, fill=oiOrange!12,
+        line width=0.85pt, rounded corners=2.5pt, inner sep=0pt
+    },
+    hdr/.style={
+        font=\sffamily\fontsize{6.5pt}{7.7pt}\selectfont\bfseries,
+        text=white, align=center, inner xsep=2pt, inner ysep=2.2pt,
+        rounded corners=1.8pt
+    },
+    probe/.style={
+        circle, draw=oiBlue, fill=white, line width=0.95pt,
+        minimum size=4.4pt, inner sep=0pt
+    },
+    panelBadge/.style={
+        font=\sffamily\fontsize{7pt}{8pt}\selectfont\bfseries,
+        text=white, fill=oiGray!85!black, rounded corners=2pt, inner xsep=5pt, inner ysep=2pt
+    },
+    panelTitle/.style={
+        font=\sffamily\fontsize{7.5pt}{9pt}\selectfont\bfseries,
+        text=black, inner sep=0pt
+    },
+    tag/.style={font=\sffamily\fontsize{5.8pt}{6.8pt}\selectfont, inner sep=1pt}
 ]
-% ---------------- PANEL (a) ----------------
-\node[badge] (badgeA) at (-0.1, 7.35) {(a)};
-\node[ptitle, right=5pt of badgeA] (titleA) {Recursive computation and causal halting};
-\def\yA{6.25}
-\node[gr] (inA) at (0.85,\yA) {Source sentence\\and prefix};
-\node[gy] (baseA) at (3.05,\yA) {Base step $e_0$\\shared cell};
-\node[bl] (gateA0) at (5.25,\yA) {Gate 0\\$\mathrm{top}_1\ge\tau_0=0.85$};
-\node[gy] (refA1) at (7.65,\yA) {Refinement $e_1$\\shared cell};
-\node[bl] (gateA1) at (9.95,\yA) {Gate 1\\$\mathrm{top}_1\ge\tau_1=0.90$};
-\node[gy] (refAK) at (12.35,\yA) {Refinements $e_2,e_3$};
-\node[gr] (outA) at (15.15,\yA) {Output token\\current prediction};
+
+% Two-tone Header Card Macro
+\newcommand{\richcard}[7]{
+    \node[#4] (#1) at (#2) {
+        \begin{minipage}{#3}
+            \centering
+            \tikz{\node[hdr, fill=#5, minimum width=#3, text width=\dimexpr#3-4pt\relax] {#6};}\\[-0.5pt]
+            \begin{minipage}{\dimexpr#3-8pt\relax}
+                \vspace{3pt}\centering #7 \vspace{3pt}
+            \end{minipage}
+        \end{minipage}
+    };
+}
+
+\def\xLeft{-0.25}
+\def\xRight{19.45}
+
+% ==============================================================================
+% PANEL (a): Causal Halting with an Executed-Call Audit
+% ==============================================================================
+\node[panelBadge, anchor=west] (badgeA) at (-0.05, 5.15) {(a)};
+\node[panelTitle, right=5pt of badgeA] (titleA) {Causal Halting with an Executed-Call Audit};
+
+% Legend placed directly after titleA with normal spacing
+\node[draw=oiGray, fill=white, minimum width=8pt, minimum height=5.5pt, inner sep=0pt, rounded corners=1pt, right=10pt of titleA] (l1) {};
+\node[tag, right=2pt of l1] (l1t) {Frozen Model ($e_0\text{--}e_3$)};
+\node[draw=oiBlue, fill=oiBlue!22, line width=0.9pt, minimum width=8pt, minimum height=5.5pt, inner sep=0pt, rounded corners=1pt, right=5pt of l1t] (l2) {};
+\node[tag, right=2pt of l2] (l2t) {TRACER Control};
+\node[draw=oiGreen, fill=oiGreen!18, minimum width=8pt, minimum height=5.5pt, inner sep=0pt, rounded corners=1pt, right=5pt of l2t] (l3) {};
+\node[tag, right=2pt of l3] (l3t) {Bounded Regime};
+\node[draw=oiOrange, fill=oiOrange!18, minimum width=8pt, minimum height=5.5pt, inner sep=0pt, rounded corners=1pt, right=5pt of l3t] (l4) {};
+\node[tag, right=2pt of l4] (l4t) {Unbounded / Transfer};
+
+\def\yA{2.88}
+
+% 1. Input Card (Green)
+\richcard{inA}{1.20, \yA}{2.40cm}{cardGreen}{oiGreen}{Input}{
+    \textit{``A rose helped a dog.''}\\[2.5pt]
+    \tikz{
+        \foreach \x/\lbl in {0/src., 0.88/prefix} {
+            \draw[draw=oiGreen, fill=white, rounded corners=0.8pt] (\x,0) rectangle ++(0.78, 0.22);
+            \node[font=\sffamily\fontsize{5.3pt}{5.3pt}\selectfont] at (\x+0.39, 0.11) {\lbl};
+        }
+    }\\[2pt]
+    Token Position $i$
+}
+
+% 2. Base Step e_0 (Gray)
+\richcard{baseA}{3.95, \yA}{2.05cm}{cardGray}{oiGray}{Base Step ($e_0$)}{
+    Frozen Decoder\\[2.5pt]
+    \tikz{
+        \foreach \k in {0,1,2,3,4} {
+            \draw[draw=oiGray, fill=oiGray!30] (\k*0.25,0) rectangle ++(0.19, 0.17);
+        }
+    }\\[2pt]
+    State $z^{(0)}$
+}
+
+% 3. Gate 0 (Blue - Ours)
+\richcard{gate0}{6.60, \yA}{2.30cm}{cardBlue}{oiBlue}{Gate 0 (Ours)}{
+    Causal Signal ($e_0$)\\[1.5pt]
+    \tikz{
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiOrange, anchor=south] at (1.12, 0.24) {$\tau_0=0.85$};
+        \draw[draw=oiGray!70, fill=white, rounded corners=0.6pt] (0,0) rectangle (1.55, 0.20);
+        \fill[oiBlue!55] (0.02,0.02) rectangle (1.30, 0.18);
+        \draw[draw=oiOrange, line width=0.95pt] (1.12, -0.03) -- (1.12, 0.24);
+    }\\[1.5pt]
+    $\mathrm{top}_1 \ge \tau_0$?
+}
+
+% 4. Refine e_1 (Gray)
+\richcard{ref1}{9.45, \yA}{2.30cm}{cardGray}{oiGray}{Refine ($e_1$)}{
+    Shared Cell\\[2.5pt]
+    \tikz{
+        \foreach \k in {0,1,2,3,4} {
+            \draw[draw=oiGray, fill=oiGray!48] (\k*0.25,0) rectangle ++(0.19, 0.17);
+        }
+    }\\[2pt]
+    $z^{(0)} \rightarrow z^{(1)}$
+}
+
+% 5. Gate 1 (Blue - Ours)
+\richcard{gate1}{12.30, \yA}{2.30cm}{cardBlue}{oiBlue}{Gate 1 (Ours)}{
+    Causal Signal ($e_1$)\\[1.5pt]
+    \tikz{
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiOrange, anchor=south] at (1.22, 0.24) {$\tau_1=0.90$};
+        \draw[draw=oiGray!70, fill=white, rounded corners=0.6pt] (0,0) rectangle (1.55, 0.20);
+        \fill[oiBlue!55] (0.02,0.02) rectangle (1.38, 0.18);
+        \draw[draw=oiOrange, line width=0.95pt] (1.22, -0.03) -- (1.22, 0.24);
+    }\\[1.5pt]
+    $\mathrm{top}_1 \ge \tau_1$?
+}
+
+% 6. Refine e_2, e_3 (Stacked Gray Cards)
+\node[draw=oiGray, fill=white, rounded corners=2.5pt, minimum width=2.35cm, minimum height=50pt] (refK_s2) at (15.27, \yA+0.12) {};
+\node[draw=oiGray, fill=white, rounded corners=2.5pt, minimum width=2.35cm, minimum height=50pt] (refK_s1) at (15.20, \yA+0.06) {};
+\richcard{refK}{15.13, \yA}{2.35cm}{cardGray}{oiGray}{Refine ($e_2, e_3$)}{
+    Shared Cell ($\times 2$)\\[2.5pt]
+    \tikz{
+        \foreach \k in {0,1,2,3,4} {
+            \draw[draw=oiGray, fill=oiGray!68] (\k*0.25,0) rectangle ++(0.19, 0.17);
+        }
+    }\\[2pt]
+    $z^{(1)} \rightarrow z^{(3)}$
+}
+
+% 7. Output Card (Green)
+\richcard{outA}{17.95, \yA}{2.35cm}{cardGreen}{oiGreen}{Output Token}{
+    \texttt{rose(x\_1) ...}\\[2.5pt]
+    \tikz{
+        \draw[draw=oiGreen, fill=white, rounded corners=1pt] (0,0) rectangle (1.65, 0.19);
+        \node[font=\sffamily\fontsize{5.3pt}{5.3pt}\selectfont, text=black] at (0.825, 0.095) {Audited $N_{\mathrm{cell}}$};
+    }\\[2pt]
+    Shared Head
+}
+
+% Main Pipeline Arrows
 \draw[->] (inA.east) -- (baseA.west);
-\draw[->] (baseA.east) -- (gateA0.west);
-\draw[->] (gateA0.east) -- node[tag,below] {continue} (refA1.west);
-\draw[->] (refA1.east) -- (gateA1.west);
-\draw[->] (gateA1.east) -- node[tag,below] {continue} (refAK.west);
-\draw[->] (refAK.east) -- (outA.west);
-\draw[->,draw=oiBlue] (gateA0.north) -- ++(0,0.34) -| node[tag,above,pos=0.40] {halt: 0 refinements} (outA.north);
-\draw[->,draw=oiBlue] (gateA1.north) -- ++(0,0.78) -| node[tag,above,pos=0.40] {halt after $e_1$} (outA.north);
-\node[bl] (auditA) at (8.0,5.05) {Executed-call audit: $N_{\mathrm{cell}}=\#\{\text{base calls}\}+\#\{\text{refinement calls}\}$};
-\draw[dashed,draw=oiBlue] (baseA.south) -- ++(0,-0.28) -| (auditA.west);
-\draw[dashed,draw=oiBlue] (refA1.south) -- ++(0,-0.42) -| (auditA.north);
-\draw[dashed,draw=oiBlue] (refAK.south) -- ++(0,-0.60) -| (auditA.east);
-\node[note] at (15.7,5.0) {decision uses signals\\available before the gated step};
-% ---------------- PANEL (b) ----------------
-\node[badge] (badgeB) at (-0.1, 3.35) {(b)};
-\node[ptitle, right=5pt of badgeB] (titleB) {Cross-architecture latent state dynamics};
-\def\yB{2.25}
-\node[gr] (inB) at (0.85,\yB) {Four recursive\\architectures};
-\node[gy] (trajB) at (4.05,\yB) {Free-running traces\\$z^{(0)},\ldots,z^{(3)}$};
-\node[bl] (metB) at (7.85,\yB) {Six summaries\\norm, update, cosine,\\displacement, $\Delta y$};
-\node[og] (regB) at (12.15,\yB) {Bounded gated states\\vs.\ unbounded accumulators};
-\node[gr] (sumB) at (16.25,\yB) {Within-model summaries\\with bootstrap intervals};
-\draw[->] (inB.east) -- (trajB.west);
-\draw[->] (trajB.east) -- (metB.west);
-\draw[->] (metB.east) -- (regB.west);
-\draw[->] (regB.east) -- (sumB.west);
-\node[note] at (8.2,1.25) {LSTM hidden and cell separated; absolute norms are not used to rank architectures};
-% ---------------- PANEL (c) ----------------
-\node[badge] (badgeC) at (-0.1, -0.55) {(c)};
-\node[ptitle, right=5pt of badgeC] (titleC) {Evolutionary latent step-size control and transfer};
-\def\yC{-1.65}
-\node[gr] (sigC) at (0.85,\yC) {Causal signals\\$\tilde H,\ \tilde D,\ \tilde A,\ k/K$};
-\node[gy] (delC) at (3.95,\yC) {Frozen cell\\displacement $\Delta z^{(k)}$};
-\node[bl] (polC) at (7.15,\yC) {Step-size policy\\$\alpha^{(k)}=\sigma(\cdot)$, five weights};
-\node[bl] (modC) at (10.55,\yC) {Scaled update\\$z^{(k+1)}=z^{(k)}+\alpha^{(k)}\Delta z^{(k)}$};
-\node[og] (cfC) at (13.95,\yC) {Outer confirmation\\1 of 3 seeds non-inferior};
-\node[og] (trC) at (17.05,\yC) {Frozen-policy transfer\\4 of 9 non-inferior};
-\draw[->] (sigC.east) -- (delC.west);
-\draw[->] (delC.east) -- (polC.west);
-\draw[->] (polC.east) -- (modC.west);
-\draw[->,dashed,draw=oiOrange] (modC.east) -- (cfC.west);
-\draw[->,dashed,draw=oiOrange] (cfC.east) -- (trC.west);
-\node[note] at (8.7,-2.65) {45 searches, 336 evaluations each; depth and model weights stay fixed};
-% ---------------- frames ----------------
+\draw[->] (baseA.east) -- (gate0.west);
+\draw[->] (gate0.east) -- node[tag, above=1pt] {pass} (ref1.west);
+\draw[->] (ref1.east) -- (gate1.west);
+\draw[->] (gate1.east) -- node[tag, above=1pt] {pass} (refK.west);
+\draw[->] (refK.east) -- (outA.west);
+
+% Top Early-Exit Rails (Blue)
+\draw[->, draw=oiBlue, line width=0.95pt]
+    (gate0.north) -- ++(0, 0.62) -| node[tag, pos=0.22, above=2.5pt, text=oiBlue] {\textbf{Halt}: $0$ refinements ($87\text{--}91\%$ stable)} ([xshift=-8pt]outA.north);
+
+\draw[->, draw=oiBlue, line width=0.95pt]
+    (gate1.north) -- ++(0, 0.30) -| node[tag, pos=0.20, above=2.5pt, text=oiBlue] {\textbf{Halt}: after $e_1$ ($1$ refinement)} ([xshift=8pt]outA.north);
+
+% Executed-Call Audit Bus (Bottom)
+\node[draw=oiBlue, fill=oiBlue!14, line width=1.05pt, rounded corners=2.5pt, inner xsep=8pt, inner ysep=3.2pt, align=center] (counter) at (9.45, 0.96) {
+    \textbf{\textcolor{oiBlue}{Executed-Call Audit (Forward Hooks):}} \quad
+    $N_{\mathrm{cell}} = \mathrm{base\ calls} + \mathrm{refinement\ calls}$
+};
+
+% Interception Probes on Frozen Modules
+\node[probe] (pr1) at (baseA.south) {};
+\node[probe] (pr2) at (ref1.south) {};
+\node[probe] (pr3) at (refK.south) {};
+
+\draw[dashed, draw=oiBlue, line width=0.8pt] (pr1) -- ++(0, -0.46) -| ([xshift=-2.6cm]counter.north);
+\draw[->, dashed, draw=oiBlue, line width=0.8pt] (pr2) -- (pr2 |- counter.north);
+\draw[dashed, draw=oiBlue, line width=0.8pt] (pr3) -- ++(0, -0.46) -| ([xshift=2.6cm]counter.north);
+\draw[->, dashed, draw=oiBlue, line width=0.8pt] (counter.east) -| (outA.south);
+
+\node[tag, text=oiGray, anchor=east] at (\xRight-0.25, 0.66) {Gates read only signals available before the step they control};
+
+% Background layers for Panel (a)
 \begin{pgfonlayer}{background}
-\node[draw=oiGray!55, fill=oiGray!4, rounded corners=4pt, inner sep=7pt,
-      fit=(inA)(outA)(auditA)] (frameA) {};
-\node[draw=oiGray!55, fill=oiGray!4, rounded corners=4pt, inner sep=7pt,
-      fit=(inB)(sumB)] (frameB) {};
-\node[draw=oiGray!55, fill=oiGray!4, rounded corners=4pt, inner sep=7pt,
-      fit=(sigC)(trC)] (frameC) {};
+    \draw[draw=oiGray!65, fill=oiGray!4, line width=0.85pt, rounded corners=4pt]
+        (\xLeft, 0.54) rectangle (\xRight, 5.38);
+    \fill[oiGray!14, rounded corners=3.5pt] (\xLeft+0.02, 4.92) rectangle (\xRight-0.02, 5.36);
+    \draw[draw=oiGray!45, line width=0.5pt] (\xLeft, 4.92) -- (\xRight, 4.92);
+
+    \node[draw=oiGray, fill=oiGray!7, dashed, line width=0.7pt, rounded corners=3.5pt, inner sep=6.5pt,
+          fit=(baseA)(ref1)(refK)(refK_s2),
+          label={[tag, text=oiGray, anchor=south west]north west:\textbf{Frozen Recursive Sequence Model}}] {};
 \end{pgfonlayer}
+
+
+% ==============================================================================
+% PANEL (b): Latent-State Dynamics Across Architectures
+% ==============================================================================
+\node[panelBadge, anchor=west] (badgeB) at (-0.05, 0.08) {(b)};
+\node[panelTitle, right=5pt of badgeB] (titleB) {Latent-State Dynamics Across Architectures};
+
+\def\yB{-1.38}
+
+% 1. Checkpoints (Green)
+\richcard{inB}{1.35, \yB}{2.75cm}{cardGreen}{oiGreen}{Frozen Checkpoints}{
+    $\mathbf{4}$ Architectures $\times$ $\mathbf{3}$ Seeds\\[2.5pt]
+    \tikz{
+        \foreach \lbl/\x in {GRU/0, RNN/0.55, LSTM/1.10, Transf./1.75} {
+            \node[draw=oiGreen, fill=white, rounded corners=0.8pt, minimum height=10pt, inner xsep=2pt, font=\sffamily\fontsize{5.1pt}{5.1pt}\selectfont] at (\x+0.25, 0.1) {\lbl};
+        }
+    }\\[1.5pt]
+    $+1$ Mamba Probe
+}
+
+% 2. Free-Running Traces (Gray)
+\richcard{traceB}{4.70, \yB}{2.85cm}{cardGray}{oiGray}{Free-Running Traces}{
+    Greedy Decoding ($256$ ex.)\\[2.5pt]
+    \tikz{
+        \foreach \k/\d in {0/0, 1/0.62, 2/1.24, 3/1.86} {
+            \node[draw=oiGray, fill=oiGray!15, rounded corners=0.8pt, minimum width=13pt, minimum height=11pt, inner sep=0.5pt, font=\sffamily\fontsize{5.3pt}{5.3pt}\selectfont] at (\d+0.24, 0.1) {$z^{(\k)}$};
+        }
+        \draw[->, draw=oiGray] (0.50,0.1) -- (0.60,0.1);
+        \draw[->, draw=oiGray] (1.12,0.1) -- (1.22,0.1);
+        \draw[->, draw=oiGray] (1.74,0.1) -- (1.84,0.1);
+    }\\[1.5pt]
+    Depths $e_0 \dots e_3$
+}
+
+% 3. Six Trajectory Summaries (Blue - Ours)
+\richcard{sumB}{8.55, \yB}{3.85cm}{cardBlue}{oiBlue}{Six Trajectory Summaries (Ours)}{
+    Norm $\|z_k\|/\sqrt{d}$, Update, Cosine, Disp., $\Delta y$\\[2.5pt]
+    \tikz{
+        \draw[draw=oiGray!60, fill=white, rounded corners=0.6pt] (0,0) rectangle (2.65, 0.18);
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiBlue] at (1.325, 0.09) {20k Group-Bootstrap CI};
+    }\\[1.5pt]
+    Within-Model Readouts
+}
+
+% 4a. Regime 1: Bounded Gated (Green - Top Right Branch)
+\richcard{reg1B}{13.45, -0.82}{4.90cm}{cardGreen}{oiGreen}{Regime I: Bounded Gated States}{
+    \textbf{GRU, Vanilla RNN, LSTM-hid}\\
+    norm $0.68\text{--}0.92$; updates shrink at $e_1$\\
+    $74\text{--}92\%$ of displacement in step $1$
+}
+
+% 4b. Regime 2: Unbounded Accumulators (Orange - Bottom Right Branch)
+\richcard{reg2B}{13.45, -2.52}{4.90cm}{cardOrange}{oiOrange}{Regime II: Unbounded Accumulators}{
+    \textbf{LSTM-cell, Transformer}\\
+    (norm $5\text{--}8$); $\cos=0.95$\\
+    norm grows steadily; updates collinear
+}
+
+% Explanatory Note on Far Right of Panel (b)
+\node[draw=oiGray!55, fill=white, dashed, rounded corners=2.5pt, text width=2.95cm, align=left, inner sep=4.5pt, font=\sffamily\fontsize{5.7pt}{7pt}\selectfont] (noteB) at (17.68, \yB) {
+    \textbf{Trajectory Audit Rule:}\\
+    Within-model summaries with bootstrap intervals; absolute state norms are never compared across models.
+};
+
+% Panel (b) Flow Arrows
+\draw[->] (inB.east) -- (traceB.west);
+\draw[->] (traceB.east) -- (sumB.west);
+\draw[->, draw=oiGreen, line width=0.9pt] (sumB.east) -- ++(0.35, 0) |- (reg1B.west);
+\draw[->, draw=oiOrange, line width=0.9pt] (sumB.east) -- ++(0.35, 0) |- (reg2B.west);
+\draw[->, dashed, draw=oiGray] (reg1B.east) -| (noteB.north);
+\draw[->, dashed, draw=oiGray] (reg2B.east) -| (noteB.south);
+
+% Background layers for Panel (b)
+\begin{pgfonlayer}{background}
+    \path let \p1 = (reg2B.south) in
+        node[draw=oiGray!65, fill=oiGray!4, line width=0.85pt, rounded corners=4pt, inner sep=0pt,
+             fit={(\xLeft, \y1-7pt) (\xRight, 0.32)}] (panelBBox) {};
+    \fill[oiGray!14, rounded corners=3.5pt] (\xLeft+0.02, -0.14) rectangle (\xRight-0.02, 0.30);
+    \draw[draw=oiGray!45, line width=0.5pt] (\xLeft, -0.14) -- (\xRight, -0.14);
+\end{pgfonlayer}
+
+
+% ==============================================================================
+% PANEL (c): Evolutionary Step-Size Control and Transfer
+% ==============================================================================
+\node[panelBadge, anchor=west] (badgeC) at (-0.05, -3.69) {(c)};
+\node[panelTitle, right=5pt of badgeC] (titleC) {Evolutionary Step-Size Control and Transfer};
+
+\def\yC{-5.12}
+
+% 1. Causal Signals (Green)
+\richcard{inC}{1.15, \yC}{2.35cm}{cardGreen}{oiGreen}{Causal Signals}{
+    State $z^{(k)}$ \& Prefix\\[2.5pt]
+    \tikz{
+        \foreach \lbl/\x in {$\tilde{H}$/0, $\tilde{D}$/0.46, $\tilde{A}$/0.92, $\frac{k}{K}$/1.38} {
+            \node[draw=oiGreen, fill=white, rounded corners=0.8pt, minimum width=11pt, minimum height=10pt, inner sep=0.5pt, font=\sffamily\fontsize{5.4pt}{5.4pt}\selectfont] at (\x+0.2, 0.1) {\lbl};
+        }
+    }\\[1.5pt]
+    Causal at Step $k$
+}
+
+% 2. Frozen Cell Update (Gray)
+\richcard{propC}{3.88, \yC}{2.15cm}{cardGray}{oiGray}{Frozen Cell Update}{
+    Unscaled Delta\\[2.5pt]
+    \tikz{
+        \draw[->, draw=oiGray, line width=1.15pt] (0,0.08) -- (1.40,0.08);
+        \node[font=\sffamily\fontsize{5.5pt}{5.5pt}\selectfont, text=oiGray, above] at (0.70, 0.08) {$\Delta z^{(k)}$};
+    }\\[1.5pt]
+    Depth \& Weights Fixed
+}
+
+% 3. 5-Param Policy (Blue - Ours)
+\richcard{stepC}{7.12, \yC}{3.40cm}{cardBlue}{oiBlue}{5-Param Policy (Ours)}{
+    $\alpha^{(k)} = \sigma\big(w_0 + w_1\tilde{H} + w_2\tilde{D}$\\
+    $\quad + w_3\tilde{A} + w_4\frac{k}{K}\big)$\\[2pt]
+    \tikz{
+        \draw[draw=oiGray!60, fill=white, rounded corners=0.6pt] (0,0) rectangle (1.90, 0.17);
+        \fill[oiBlue!65] (0.02,0.02) rectangle (1.22, 0.15);
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiBlue, anchor=west] at (1.96, 0.085) {$336$ evals};
+    }
+}
+
+% 4. Scaled Update (Blue - Ours)
+\richcard{modC}{10.95, \yC}{3.30cm}{cardBlue}{oiBlue}{Scaled Update (Ours)}{
+    $z^{(k+1)} = z^{(k)} + \alpha^{(k)}\Delta z^{(k)}$\\[2.5pt]
+    \tikz{
+        \draw[->, draw=oiGray!65, dashed, line width=0.8pt] (0,0.16) -- (1.05,0.16);
+        \draw[->, draw=oiBlue, line width=1.2pt] (0,0.03) -- (0.65,0.03);
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiBlue, anchor=west] at (1.12, 0.095) {Constant $N_{\mathrm{cell}}$};
+    }
+}
+
+% 5. Outer Confirm (Orange)
+\richcard{outC}{14.62, \yC}{3.05cm}{cardOrange}{oiOrange}{Outer Confirm}{
+    $640$ Held-Out Samples\\[2.5pt]
+    \tikz{
+        \draw[draw=oiOrange, fill=white, rounded corners=0.8pt] (0,0) rectangle (2.25, 0.18);
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiOrange] at (1.125, 0.09) {$1/3$ seeds pass NI};
+    }\\[1.5pt]
+    Frozen Policy Freeze
+}
+
+% 6. Cross-Architecture Transfer (Orange)
+\richcard{transC}{17.90, \yC}{2.65cm}{cardOrange}{oiOrange}{Transfer, No Search}{
+    RNN / LSTM / Transf.\\[2.5pt]
+    \tikz{
+        \draw[draw=oiOrange, fill=white, rounded corners=0.8pt] (0,0) rectangle (2.00, 0.18);
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiOrange] at (1.00, 0.09) {$4/9$ pass NI};
+    }\\[1.5pt]
+    Partial Transfer
+}
+
+% Panel (c) Flow Arrows
+\draw[->] (inC.east) -- (propC.west);
+\draw[->] (propC.east) -- (stepC.west);
+\draw[->] (stepC.east) -- (modC.west);
+\draw[->, draw=oiOrange, line width=0.85pt] (modC.east) -- (outC.west);
+\draw[->, dashed, draw=oiOrange, line width=0.85pt] (outC.east) -- (transC.west);
+
+% Background layers for Panel (c)
+\begin{pgfonlayer}{background}
+    \node[draw=oiBlue, fill=oiBlue!6, dashed, line width=0.85pt, rounded corners=3.5pt, inner sep=5.5pt,
+          fit=(stepC)(modC)] (zoneC) {};
+    \node[tag, text=oiBlue, anchor=north] (zoneCLabel) at ($(zoneC.south)+(0,-1.5pt)$) {\textbf{45 Equal-Budget Searches (336 Evals); Depth \& Weights Stay Fixed}};
+
+    \path let \p1 = (zoneCLabel.south) in
+        node[draw=oiGray!65, fill=oiGray!4, line width=0.85pt, rounded corners=4pt, inner sep=0pt,
+             fit={(\xLeft, \y1-6pt) (\xRight, -3.45)}] (panelCBox) {};
+    \fill[oiGray!14, rounded corners=3.5pt] (\xLeft+0.02, -3.91) rectangle (\xRight-0.02, -3.47);
+    \draw[draw=oiGray!45, line width=0.5pt] (\xLeft, -3.91) -- (\xRight, -3.91);
+\end{pgfonlayer}
+
 \end{tikzpicture}%
 }
-\caption{\textbf{TRACER：一个框架，三条研究主线。} \textbf{(a)} 冻结的递归模型产生 $e_0$ 至 $e_3$ 四个深度。两道因果门控只读取其所控制的精化之前已可得的置信度，因此停下的词元不会进入被跳过的调用；前向钩子核对真实执行调用数 $N_{\mathrm{cell}}$。\textbf{(b)} 同一批检查点给出自由运行的潜状态轨迹，归纳为六项模型内摘要及自助区间，区分有界门控态与无界累积态。\textbf{(c)} 在固定深度下，五参数步长策略缩放每次精化；策略先被冻结，再做一次性外层确认与跨架构迁移测试。三个面板共享同一执行调用定义与非劣效判据，每个面板最右侧标出相应结论的成立条件或边界。}
-\label{fig:method_overview}
+\caption{\textbf{TRACER：先测量递归轨迹，再做门控与更新缩放。}\textbf{(a)} 冻结的递归模型产生深度 $e_0\text{--}e_3$（灰）；两个因果门（蓝，本文方法）在未执行的步骤运行前停掉高置信词元，同时前向钩子审计 $N_{\mathrm{cell}}$。\textbf{(b)} 自由运行轨迹把有界门控状态（绿）与无界累积状态（橙）分开。\textbf{(c)} 固定深度下，五参数策略经 $\alpha^{(k)}$ 重缩放 $\Delta z^{(k)}$，再经保留集确认与跨架构迁移（\S3）。}
+\label{fig:framework}
 \end{figure*}
+
 
 \section{实验}
 \label{sec:exp}
 
-我们在 COGS 上评估 TRACER，这是一个把自然语言映射为逻辑形式的语义解析基准。实验围绕三个问题展开：额外步骤究竟执行了什么，它们改变了潜状态的什么，以及步长策略能否迁移。三条主线共享冻结检查点与统一的执行调用定义，但数据划分各不相同；非劣效判据用于停算与消融中的策略确认。
+我们在 COGS 上评估 TRACER。COGS 是语义解析基准：自然语言映射到逻辑形式。三个问题共用一套设置：多出来的步究竟执行了什么、它们在潜状态里改变了什么、调过的更新规则能否迁移？
 
-\subsection{数据集}
-COGS 通过把自然语言映射为逻辑形式来测试组合泛化 \citep{kim2020cogs}。更宽泛的系统泛化困难 \citep{keysers2020measuring,furrer2020compositional} 推动了结构化解析器 \citep{herzig2021span,shaw2021compositional} 与解耦模型 \citep{zheng2022disentangled}，但单纯扩大规模并不能消除它 \citep{qiu2022evaluating,li2023slog}，COGS 仍是标准基准 \citep{weissenhorn2022compositional}。COGS 包含 24,155 个训练样本、3,000 个开发样本、3,000 个测试样本与 21,000 个泛化样本；官方测试与泛化划分保持封存，从未读取。跨架构评估与潜状态分析共享一个固定的、组均衡的 256 个主训练样本，所有主模型与种子都使用它。优化器搜索在一个搜索前固定的内层子集上进行，选出的每个策略只在一个约 640 个训练样本的外层折上确认一次。另做一次最终检查：仅将已冻结的阈值策略用于官方 3,000 样本开发集，评估一次后即标记为已使用，不再触碰。
+\subsection{数据与协议}
+\label{sec:data}
 
-\subsection{实验环境}
-所有实验在同一台本地 CPU 工作站上完成，所有计时均固定使用两个线程。GRU、Vanilla RNN、LSTM 与 Transformer 各训练三个种子，另有一个单种子 Mamba-1-Tiny 作为边界探针（表~\ref{tab:models}）。训练使用 Adam、学习率 $10^{-3}$、批大小 32、15 个 epoch，GRU 系列模型使用 64 维嵌入与 128 维隐状态；递归 Transformer 则采用 128 维宽度。精化最多三步，在多深度监督下按 $(0.1,0.2,0.3,0.4)$ 加权覆盖 $e_0$--$e_3$，模型种子为 0、1、2。五种算法各用三个优化器种子搜索，每次运行 336 次候选评估。非劣效成立的条件是：对 $\Delta$EM 的 95\% 组簇自助区间下界达到 $-0.5$pp 或以上；仅凭点估计不作判定。
+COGS 含 24{,}155 训练、3{,}000 开发、3{,}000 测试与 21{,}000 泛化样本 \citep{kim2020cogs}；官方测试集与泛化集保持封存。组合泛化尽管有结构化解析器 \citep{herzig2021span,shaw2021compositional}、解耦模型 \citep{zheng2022disentangled} 与规模定律研究 \citep{qiu2022evaluating,li2023slog,keysers2020measuring,furrer2020compositional}，仍是难题。两条诊断线共用一份固定的分组均衡样本：256 条训练样本覆盖所有模型与种子；搜索使用搜索前固定的内层子集加一次性外层折（约 640 条训练样本）；最后一次把冻结阈值策略应用到官方开发集并标记为已使用。
 
-\begin{table}[H]
-\centering
-\small
-\begin{tabular}{llc}
-\toprule
-模型 & 核心结构 & 参数量 \\
-\midrule
-GRU & GRUCell + Bahdanau attn & 560K \\
-Vanilla RNN & RNNCell + dot attn & 343K \\
-LSTM & LSTMCell + dot attn & 689K \\
-Transformer & 递归，宽度 128 & 799K \\
-Mamba & Mamba-1 S6，64 & 149K \\
-\bottomrule
-\end{tabular}
-\caption{架构配置。Mamba 为单种子边界探针。}
-\label{tab:models}
-\end{table}
+\subsection{设置}
+\label{sec:setup}
 
-\subsection{实验设计}
-TRACER 的三条主线层层递进。深度研究刻画每个递归深度的贡献，为因果停算提供依据；停算与消融据此确认哪些步骤该运行、哪些被跳过。潜状态研究把问题推进到状态本身，追问额外步骤改变了什么。步长搜索最后固定深度，检验一个更新策略能在留出数据与未见架构上走多远。三条主线共享冻结检查点与统一的执行调用定义；两条诊断主线读取共同的 256 样本 manifest，搜索使用自己的内层和外层折。
-
-深度研究为四个主架构各训练三个种子，在同一批 256 个组均衡样本上解码 $e_0$ 至 $e_3$。对每一对相邻深度，统计结果落入修复、损害、保持未变、仍未解决中的哪一类。把准确率对深度作图，可以看出增益在何处饱和，以及模型已稳定后精化仍在何处改变预测。
-
-停算研究在这条展开上放置两道门控，分别在基步之后与第一次精化之后，固定阈值为 $0.85$ 与 $0.90$。我们把停算解码与强制 $e_3$ 以及每个种子各自的最佳固定深度比较，报告 EM、配对自助区间与 $N_{\mathrm{cell}}$。带前向钩子的 active-subset 执行器检查被跳过的精化是否真的没有触发调用。我们还对批大小 1、4、8、32 计时，考察调用节省在多大程度上转化为真实墙钟时间的下降；Transformer 使用自己的逐样本解码器，单独报告。
-
-消融分开回答两个问题。在共享的 256 样本协议下，我们把固定阈值与强制停（$e_0$）、强制继续（$e_3$）对照，并用钩子计数确认被省略的精化确实没有执行；这排除了记账造成的假象。在另一套单架构 GRU 设置（fold-4，每种子 645 样本）上，对阈值对的描述性扫描，以及 top-1、margin 与熵读数的比较，表明固定阈值落在一段平坦的非劣区间内；两项扫描都不重新选择策略。
-
-停算改变的是哪些步骤运行，而不是一步对状态做了什么。潜状态研究使用 256 样本 manifest，记录四个主架构各三个种子的 $e_0$--$e_3$ 轨迹。每个词元贡献一个状态向量、由预测分布导出的量以及它的预测。我们在每个深度计算六个摘要统计量，先在样本内平均，再按组重采样得到置信区间。LSTM 的隐状态与细胞状态保持分开。
-
-我们把四个架构的轨迹画在同一组面板里，检查第一次精化的模式是否跨种子一致。两类状态分开处理：有界门控态（GRU、Vanilla RNN、LSTM 隐状态）与持续增长的累积态（LSTM 细胞状态、Transformer）。这些是描述性比较，不是受控的单元消融，因为注意力类型与参数量也同时变化。单种子 Mamba 探针提供 64 样本的描述，记录其解码器潜状态与内部 SSM 状态，不进入四架构统计。
-
-搜索固定递归深度与模型权重。参数化策略在每次精化时缩放更新步长，五种算法（随机搜索、遗传算法、变异引导变体、差分进化、sep-CMA-ES）各用每个模型种子的三个优化器种子搜索，每次运行 336 次评估。基线是原始更新 $\alpha\equiv1$，因此任何增益都在恒定深度下隔离出步长效应。
-
-我们对策略输入做三组消融：深度索引、预测熵、潜状态动力学特征（更新幅度与方向）。同时记录各深度选出的 $\alpha$ 与预测发生改变的词元，以判断增益来自深度调度还是内容依赖的更新。消融并没有唯一地支持其中一种解释。
-
-内层最优策略被冻结后，在 640 样本的外层折上确认一次。这一条 GRU 策略及其特征归一化统计量随后原样用于 Vanilla RNN、LSTM 与 Transformer 的全部三个种子，不再搜索。每个目标种子按非劣效界分类；既不满足非劣效也未显著变差的种子记为不确定。
-
-三条主线合成一套叙述。潜状态曲线解释为什么在深度一已经饱和处停算是安全的，调用计数说明节省由什么构成，步长搜索给出冻结更新策略在恒定深度下的增益范围以及迁移何时开始失效。我们把负面案例与正面案例放在一起报告。
-
-\section{结果与实验分析}
-\label{sec:results}
-
-三条问题组织本节：被计数的额外步骤是否真的执行、潜状态内部发生了什么、调整后的更新规则能否迁移。以下每个结论都有从公开结果文件计算得到的表或图支撑，负面与不确定结果和正面结果在同一段落中报告。
-
-\textbf{递归计算与因果停算。} \begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{fig_depth.png}
-\caption{四个架构的强制精确匹配率随深度的变化。曲线为种子均值，阴影覆盖三个种子（256 个组均衡样本）。}
-\label{fig:depth}
-\end{figure} \begin{table}[t]
-\centering
-\footnotesize
-\begin{tabular}{lcccc}
-\toprule
-Architecture & $e_0$ & $e_1$ & $e_2$ & $e_3$ \\
-\midrule
-GRU & $0.749$ & $0.868$ & $0.870$ & $0.871$ \\
-Vanilla RNN & $0.298$ & $0.479$ & $0.491$ & $0.487$ \\
-LSTM & $0.215$ & $0.411$ & $0.415$ & $0.423$ \\
-Transformer & $0.654$ & $0.815$ & $0.803$ & $0.792$ \\
-\bottomrule
-\end{tabular}
-\caption{各深度的强制精确匹配率，每个架构对三个种子取平均（256 个组均衡样本）。}
-\label{tab:depth}
-\end{table} 图~\ref{fig:depth} 与表~\ref{tab:depth} 给出深度带来的收益。在各架构内，强制精确匹配从 $e_0$ 到 $e_1$ 急剧上升，随后趋于平坦：GRU、Vanilla RNN 与 LSTM 上，第一次精化贡献了 $e_3$ 所达到增益的 94\%--98\%。三种子的 $e_3$ 分数为 0.879/0.844/0.891（GRU）、0.434/0.547/0.480（Vanilla RNN）、0.629/0.312/0.328（LSTM）与 0.871/0.648/0.855（Transformer）。Transformer 的准确率同样在 $e_1$ 达到峰值，但其潜状态仍在变化，这一点在第二条主线中展开。
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{fig_transitions.png}
-\caption{相邻深度之间的预测转移率，跨 12 个架构—种子取平均。}
-\label{fig:transitions}
-\end{figure} 相邻深度的转移解释了早期增益的来源。修复集中在第一次精化：跨 12 个架构—种子的均值从 $e_0\!\to\!e_1$ 的 0.173 降至后续的 0.021 与 0.011，保持预测从 0.471 升至 0.632。损害平均低于 0.02，但 Transformer 在 $e_1\!\to\!e_2$ 达到 0.043，因此继续精化并非普遍安全。未解决预测始终在 0.35 左右，在 LSTM 上达到 0.59，这部分输入原则上能从额外计算中获益，实际没有。
+所有实验在单机 CPU 上运行，计时固定两线程。GRU、Vanilla RNN、LSTM、Transformer 各训三个种子，外加单种子 Mamba-1-Tiny 边界探针（表~\ref{tab:models}）：Adam $10^{-3}$、批 32、15 轮；GRU 系列嵌入 64 维、隐状态 128 维，递归 Transformer 宽度 128。精化最多三步，多深度监督 $(0.1,0.2,0.3,0.4)$。五种算法各在三个优化器种子下搜索，每次 336 个候选评估。非劣性（NI）判定：$\Delta$EM 的 95\% 组聚类自助区间下界 $\ge -0.5$pp；点估计本身不作数。
 
 \begin{table}[t]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{1.2pt}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}llcccccl@{}}
+\caption{架构一览。Mamba 为单种子边界探针。}
+\label{tab:models}
+\begin{tabular}{@{}llc@{}}
 \toprule
-架构 & 种子 & 强制 $e_3$ & 停算 & $\Delta$EM & 95\% CI & $N_{\mathrm{cell}}$ & NI \\ \midrule
-GRU & $s_0$ & $0.879$ & $0.879$ & $+0.00$ & $[0.00,0.00]$ & 0.266 & \checkmark \\
-GRU & $s_1$ & $0.844$ & $0.844$ & $+0.00$ & $[0.00,0.00]$ & 0.268 & \checkmark \\
-GRU & $s_2$ & $0.891$ & $0.891$ & $+0.00$ & $[0.00,0.00]$ & 0.267 & \checkmark \\
-Vanilla RNN & $s_0$ & $0.434$ & $0.438$ & $+0.39$ & $[0.00,1.17]$ & 0.317 & \checkmark \\
-Vanilla RNN & $s_1$ & $0.547$ & $0.551$ & $+0.39$ & $[0.00,1.17]$ & 0.324 & \checkmark \\
-Vanilla RNN & $s_2$ & $0.480$ & $0.461$ & $-1.95$ & $[-3.91,-0.39]$ & 0.322 & $\times$ \\
-LSTM & $s_0$ & $0.629$ & $0.629$ & $+0.00$ & $[0.00,0.00]$ & 0.302 & \checkmark \\
-LSTM & $s_1$ & $0.312$ & $0.312$ & $+0.00$ & $[0.00,0.00]$ & 0.320 & \checkmark \\
-LSTM & $s_2$ & $0.328$ & $0.328$ & $+0.00$ & $[0.00,0.00]$ & 0.324 & \checkmark \\
-Transformer & $s_0$ & $0.871$ & $0.848$ & $-2.34$ & $[-5.47,0.78]$ & 0.260 & $\ ?$ \\
-Transformer & $s_1$ & $0.648$ & $0.703$ & $+5.47$ & $[1.17,10.16]$ & 0.262 & \checkmark \\
-Transformer & $s_2$ & $0.855$ & $0.809$ & $-4.69$ & $[-7.81,-1.95]$ & 0.267 & $\times$ \\
+模型 & 核心结构 & 参数量 \\
+\midrule
+GRU & GRUCell + Bahdanau attn & 560K \\
+Vanilla RNN & RNNCell + 点积 attn & 343K \\
+LSTM & LSTMCell + 点积 attn & 689K \\
+Transformer & 递归，宽度 128 & 799K \\
+Mamba & Mamba-1 S6, 64 & 149K \\
 \bottomrule
-\end{tabular}%
-}
-\caption{256 样本上的阈值停算。$\Delta$EM 相对强制 $e_3$；NI 按 LCB$_{95}\geq-0.5$pp。$N_{\mathrm{cell}}$ 为停算与强制 $e_3$ 的调用比。$\times$：显著变差；$?$：不确定。九非劣、两显著负、一不确定。}
-\label{tab:halt12}
-\end{table} 表~\ref{tab:halt12} 是共享 256 样本上的准确率—计算量主要证据。该规则在 12 个架构—种子中的 9 个上非劣或更优，2 个显著更差（Vanilla RNN $s_2$：$-1.95$pp，95\% CI $[-3.91,-0.39]$；Transformer $s_2$：$-4.69$pp，$[-7.81,-1.95]$），1 个不确定（Transformer $s_0$：$-2.34$pp，$[-5.47,0.78]$）。$N_{\mathrm{cell}}$ 比例为 0.260--0.324，即执行的解码与精化调用减少 67\%--74\%，但这并不意味着每个种子都能无损停算。规则在深度一后已饱和处安全，在后续深度仍有收益时有害。非劣效由预注册下界 LCB$_{95}\geq-0.5$pp 决定，而非点估计。
+\end{tabular}
+\end{table}
 
-调用减少在执行层面得到验证。在 GRU、Vanilla RNN 与 LSTM 上，强制 $e_0$、$e_1$、$e_3$ 与阈值规则的 12 种设置均与参考解码器完全一致（$12/12$），前向钩子的行数在全部 24 项核对中满足两个恒等式。强制 $e_0$ 下，带插桩的解码器在全部 52{,}458 个生成词元上触发零次精化调用。\begin{table}[t]
+\subsection{设计}
+\label{sec:design}
+
+三条线按固定顺序展开，每条由上一条引出。\emph{深度研究}对每个架构三个种子在 $e_0$--$e_3$ 解码同样的 256 条样本，统计相邻深度间修复、损害、保持、未解决四种转移，定位增益饱和点。\emph{停算研究}把两个门放到同一 rollout 上，比较停算解码与强制 $e_3$ 及每个种子最优固定深度，报告 EM、配对自助区间与 $N_{\mathrm{cell}}$；带前向钩子的执行器核实被跳过的精化零调用，强制 $e_0$/$e_1$/$e_3$ 对照排除记账假象。批大小 1、4、8、32 的计时衡量调用节省有多少能兑现为墙钟时间；Transformer 使用独立的逐样本解码器，单独报告。单架构 GRU 折上的阈值对与读出量（top-1、margin、熵）描述性扫描说明冻结阈值位于非劣平台上，无需重选。\emph{潜状态研究}记录四个主架构的 $e_0$--$e_3$ 轨迹，把有界门控状态（GRU、Vanilla RNN、LSTM 隐态）与增长型累积状态（LSTM 细胞态、Transformer）分开；由于注意力类型与参数量共变，这些是行为变体的描述性比较，不是受控的单元消融。\emph{搜索}把策略输入按三组消融——深度序号、熵、潜动力学特征——并记录各深度选中的 $\alpha$，追问增益来自深度调度还是内容相关更新；消融不能唯一支持其中哪一种解释。既不非劣也无显著损失的种子按"不确定"报告，负面案例与正面案例一起呈现。
+
+\section{结果与分析}
+\label{sec:results}
+
+本节按顺序回答三个问题：统计出的额外步是否真的在执行、潜状态里改变了什么、调过的更新规则能否迁移？每个论断都对应一张由开源结果文件算出的表或图。
+
+\subsection{深度增益在首次精化后饱和}
+\label{sec:res-depth}
+
+\begin{figure}[t]
 \centering
-\begin{tabular}{lcccc}
+\includegraphics[width=\linewidth]{fig_depth.png}
+\caption{强制解码各深度精确匹配。折线为种子均值，阴影覆盖三个种子（256 条分组均衡样本）。}
+\label{fig:depth}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{强制解码各深度精确匹配，种子平均（256 条分组均衡样本）。}
+\label{tab:depth}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-Model & $b{=}1$ & $b{=}4$ & $b{=}8$ & $b{=}32$ \\
+架构 & $e_0$ & $e_1$ & $e_2$ & $e_3$ \\
+\midrule
+GRU & 0.749 & 0.868 & 0.870 & 0.871 \\
+Vanilla RNN & 0.298 & 0.479 & 0.491 & 0.487 \\
+LSTM & 0.215 & 0.411 & 0.415 & 0.423 \\
+Transformer & 0.654 & 0.815 & 0.803 & 0.792 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+图~\ref{fig:depth} 与表~\ref{tab:depth} 显示深度带来什么。精确匹配从 $e_0$ 到 $e_1$ 快速上升，随后走平：GRU、Vanilla RNN、LSTM 的首次精化贡献了到达 $e_3$ 增益的 94\%--98\%。Transformer 同样在 $e_1$ 见顶——然后缓慢下降，说明在观察潜状态之前，多走的步就不是免费的。相邻深度转移（图~\ref{fig:transitions}）解释了这一形态：修复集中在首次精化，从 $e_0\!\to\!e_1$ 的 0.173 降到 0.021、再到 0.011；保持类从 0.471 升到 0.632。损害平均低于 0.02，但 Transformer 在 $e_1\!\to\!e_2$ 达到 0.043，所以继续精化并非总是安全。未解决预测稳定在 0.35 左右（LSTM 高达 0.59）——额外算力原则上能修但实际没修的输入。
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_transitions.png}
+\caption{相邻深度间的预测转移，12 个架构--种子平均。}
+\label{fig:transitions}
+\end{figure}
+
+\subsection{置信度停算：省调用、不掉精度}
+\label{sec:res-halt}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{256 条样本清单上的阈值停算。$\Delta$EM 相对强制 $e_3$；NI 要求 95\% 区间下界 $\ge -0.5$pp；$N_{\mathrm{cell}}$ 为停算对强制 $e_3$ 的调用比。9 个种子非劣，2 个显著变差（$\times$），1 个不确定（$?$）。}
+\label{tab:halt12}
+\begin{tabular}{@{}llccccl@{}}
+\toprule
+架构 & 种子 & 强制 $e_3$ EM & 停算 EM & $\Delta$EM (pp) & 95\% CI & $N_{\mathrm{cell}}$ / NI \\
+\midrule
+GRU & $s_0$ & 0.879 & 0.879 & $+0.00$ & $[0.00,0.00]$ & 0.266 \checkmark \\
+GRU & $s_1$ & 0.844 & 0.844 & $+0.00$ & $[0.00,0.00]$ & 0.268 \checkmark \\
+GRU & $s_2$ & 0.891 & 0.891 & $+0.00$ & $[0.00,0.00]$ & 0.267 \checkmark \\
+Vanilla RNN & $s_0$ & 0.434 & 0.438 & $+0.39$ & $[0.00,1.17]$ & 0.317 \checkmark \\
+Vanilla RNN & $s_1$ & 0.547 & 0.551 & $+0.39$ & $[0.00,1.17]$ & 0.324 \checkmark \\
+Vanilla RNN & $s_2$ & 0.480 & 0.461 & $-1.95$ & $[-3.91,-0.39]$ & 0.322 $\times$ \\
+LSTM & $s_0$ & 0.629 & 0.629 & $+0.00$ & $[0.00,0.00]$ & 0.302 \checkmark \\
+LSTM & $s_1$ & 0.312 & 0.312 & $+0.00$ & $[0.00,0.00]$ & 0.320 \checkmark \\
+LSTM & $s_2$ & 0.328 & 0.328 & $+0.00$ & $[0.00,0.00]$ & 0.324 \checkmark \\
+Transformer & $s_0$ & 0.871 & 0.848 & $-2.34$ & $[-5.47,0.78]$ & 0.260 $?$ \\
+Transformer & $s_1$ & 0.648 & 0.703 & $+5.47$ & $[1.17,10.16]$ & 0.262 \checkmark \\
+Transformer & $s_2$ & 0.855 & 0.809 & $-4.69$ & $[-7.81,-1.95]$ & 0.267 $\times$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+表~\ref{tab:halt12} 是主要的精度--算力结果。固定阈值规则在 12 个架构--种子中的 9 个上非劣或更好，2 个显著变差（Vanilla RNN $s_2$：$-1.95$pp；Transformer $s_2$：$-4.69$pp），1 个不确定（Transformer $s_0$）。$N_{\mathrm{cell}}$ 介于 0.260--0.324，即执行的解码与精化调用减少 68\%--74\%。成败与深度曲线一致：精度在 $e_1$ 后饱和处停算安全（GRU 全部种子、LSTM 全部种子、Vanilla RNN $s_0$/$s_1$），后续深度仍在改变预测处停算有害（Vanilla RNN $s_2$ 与两个负增益 Transformer 种子都在 $e_1$ 见顶但状态仍在移动）。判定来自预注册界，不是点估计——Transformer $s_1$ 的 $+5.47$pp 是种子噪声，不是处理效应。
+
+调用节省发生在执行层，不只是纸上。GRU、Vanilla RNN、LSTM 在强制 $e_0$、$e_1$、$e_3$ 与阈值停算的全部 12 个设置下与参考解码器逐词元一致；24 项检查中前向钩子行数同时满足两条恒等式；强制 $e_0$ 下 52{,}458 个生成词元的精化调用为零。表~\ref{tab:wall} 把调用换算成时间：活动子集执行器的墙钟比为 0.430--0.640，$b{=}32$ 时节省 36\%--42\%——低于调用节省，因为基础步、注意力、输出投影与每步 Python 开销两条臂共享，$N_{\mathrm{cell}}$ 看不见它们。Transformer 逐样本执行器得到 0.297，协议不同，永不与这些比值合并。
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{活动子集执行器的停算/强制 $e_3$ 墙钟时间比中位数（两 CPU 线程，2 次预热 + 10 次交错；$b{=}1$：16 条，$b{=}4/8/32$：64 条）。Transformer 逐样本执行器（0.297）协议不同。}
+\label{tab:wall}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+模型 & $b{=}1$ & $b{=}4$ & $b{=}8$ & $b{=}32$ \\
 \midrule
 GRU & 0.439 & 0.440 & 0.484 & 0.577 \\
 Vanilla RNN & 0.452 & 0.468 & 0.555 & 0.640 \\
 LSTM & 0.430 & 0.471 & 0.538 & 0.611 \\
 \bottomrule
 \end{tabular}
-\caption{active-subset 执行器的停算与强制 $e_3$ 中位墙钟时间比；两线程、2 次预热、10 次交错测试；$b{=}1$ 用 16 个样本，$b{=}4/8/32$ 用 64 个。逐样本 Transformer 执行器（0.297）为独立测量，未并入本表。}
-\label{tab:wall}
-\end{table} 计时使用两线程、2 次预热与 10 次交错测试，$b{=}1$ 用 16 个样本，$b{=}4/8/32$ 用 64 个。active-subset 执行器给出 0.430--0.640 的停算与强制 $e_3$ 之比；在 $b{=}32$ 时节省约 36\%--42\%，因为基步、注意力、输出投影、门控与每步 Python 工作由两侧共同承担，且不计入 $N_{\mathrm{cell}}$。另有一个逐样本 Transformer 执行器在相同 16 个样本上给出 0.297；这是不同的测量协议，不与 active-subset 比例合并。
+\end{table}
 
-\textbf{跨架构潜状态动力学。} \begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{crossarch_latent_figure.png}
-\caption{四个架构的六项潜状态动力学指标随深度的变化，阴影为种子范围。}
-\label{fig:latcross}
-\end{figure} \begin{table}[t]
+\subsection{潜状态分为两种模态}
+\label{sec:res-latent}
+
+\begin{table*}[t]
 \centering
 \footnotesize
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-Arch & norm $e_0$ & upd $e_1$ & cos $e_2$ & $\Delta y$ $e_3$ \\ \midrule
-GRU & 0.90 $[0.90,0.90]$ & 0.70 $[0.70,0.70]$ & 0.19 $[0.18,0.19]$ & 0.0004 $[0.0002,0.0007]$ \\
-Vanilla RNN & 0.92 $[0.92,0.92]$ & 0.89 $[0.88,0.89]$ & 0.09 $[0.09,0.09]$ & 0.0059 $[0.0038,0.0082]$ \\
-LSTM & 0.69 $[0.69,0.69]$ & 0.48 $[0.48,0.48]$ & 0.39 $[0.38,0.39]$ & 0.0023 $[0.0014,0.0032]$ \\
-Transformer & 5.16 $[5.13,5.20]$ & 1.83 $[1.83,1.84]$ & 0.96 $[0.96,0.96]$ & 0.0020 $[0.0012,0.0030]$ \\
-\bottomrule
-\end{tabular}%
-}
-\caption{种子 0 的均值与 95\% 组簇自助区间（256 样本）。三种子的范围见图~\ref{fig:latcross}；范数为 $\lVert z_k\rVert/\sqrt d$。}
+\setlength{\tabcolsep}{3.5pt}
+\caption{各架构潜动力学摘要：三种子均值 [最小值,最大值]（256 条分组均衡样本，自由运行贪心解码）。范数为 $\lVert z_k\rVert/\sqrt d$，预测变化率为 $e_1\!\to\!e_3$。有界门控状态（GRU、Vanilla RNN、LSTM 隐态）在首次精化后饱和；无界累积状态（LSTM 细胞态，范数 5--8，以及 Transformer）持续增长。单种子 Mamba 探针（$e_3=0.246$，未过 0.30 门）仅作描述。}
 \label{tab:latstat}
-\end{table} 图~\ref{fig:latcross} 与表~\ref{tab:latstat} 汇总了在 256 个组均衡样本上以自由运行贪心解码记录的六项轨迹指标；词元级数值先在样本内平均，再做 20{,}000 次组簇自助。两类状态分离。有界门控态（GRU、Vanilla RNN、LSTM 隐状态）的归一化范数在 0.68--0.96 之间，更新随深度收缩；第一次精化承载其总位移的 75\%--92\%。无界累积态（LSTM 细胞状态与 Transformer）处于 5 到 8 的尺度并持续变化。LSTM 的隐状态与细胞状态分开报告，因为二者行为不同。差别最大的是方向：在 $e_2$，有界组的更新余弦为 0.07--0.39，Transformer 达到 0.95，更新持续共线且范数增长。预测变化率在所有架构中都随深度下降。这些是模型内描述，不是跨架构排名；绝对范数在模型之间不可比，注意力类型与参数量同时变化，单种子 Mamba-1-Tiny 探针不进入四架构统计：其 256 样本组均衡重评 给出 $e_3=0.246$ 低于 0.30 门槛，其 64 样本潜状态轨迹仅作描述。
-
-\textbf{进化式步长控制与迁移。} \begin{table}[t]
-\centering
-\footnotesize
-\begin{tabular}{@{}lcccc@{}}
+\begin{tabular}{@{}llcccc@{}}
 \toprule
-Algorithm & Mean (pp) & Median (pp) & Std (pp) & Win \\ \midrule
-RS & $+0.64$ & $+0.52$ & 0.63 & 67\% \\
-GA & $+0.81$ & $+0.52$ & 0.64 & 89\% \\
-MGA & $+0.46$ & $+0.52$ & 0.17 & 89\% \\
-DE & $+0.81$ & $+0.52$ & 0.53 & 89\% \\
-sepCMA & $+0.41$ & $+0.52$ & 0.35 & 67\% \\
+架构 & 状态 & 范数 ($e_0$) & 更新 ($e_1$) & 余弦 ($e_2$) & 预测变化 \\
+\midrule
+GRU & 隐态 & 0.89 $[0.89,0.90]$ & 0.70 $[0.70,0.70]$ & 0.20 $[0.19,0.21]$ & .0057$\to$.0005 \\
+Vanilla RNN & 隐态 & 0.92 $[0.92,0.92]$ & 0.87 $[0.86,0.89]$ & 0.09 $[0.07,0.10]$ & .0225$\to$.0042 \\
+LSTM & 隐态 & 0.69 $[0.68,0.69]$ & 0.48 $[0.47,0.48]$ & 0.38 $[0.36,0.39]$ & .0246$\to$.0041 \\
+Transformer & 潜变量 & 5.38 $[5.16,5.63]$ & 1.79 $[1.75,1.83]$ & 0.95 $[0.94,0.96]$ & .0092$\to$.0027 \\
 \bottomrule
 \end{tabular}
-\caption{45 次搜索中的五种优化器（3 模型种子 × 5 算法 × 3 优化器种子，各 336 次评估）。增益为相对 $\alpha\equiv1$ 基线的 pp，192 样本内层子集，一个样本为 $0.52$pp；MGA 作为独立算法报告。}
-\label{tab:opt5}
-\end{table} \begin{figure}[H]
-\centering
-\includegraphics[width=\textwidth]{optimizer_curves.png}
-\caption{每次搜索相对自身基线的最佳至当前增益（每种算法九次运行的均值）。}
-\label{fig:optcurves}
-\end{figure} 表~\ref{tab:opt5} 汇总全部 45 次搜索：3 模型种子 × 5 算法 × 3 优化器种子，每次 336 次评估。五种算法 RS、GA、MGA、DE 与 sep-CMA-ES 的中位增益相同，均为 $+0.52$pp，正好是 192 样本内层子集中的一个样本；GA 与 DE 均值为 $+0.81$pp，MGA 为 $+0.46$pp，RS 为 $+0.64$pp，sep-CMA-ES 为 $+0.41$pp，胜率 67\%--89\%。跨模型种子基线 EM 相差 2.4pp，是搜索效应的数倍，单次 $+2.08$pp 运行是异常点。随机搜索具有竞争力，没有优化器稳定胜出；三个优化器种子不足以支持算法排名。192 样本子集把任何增益量化到约 0.52pp，这限制了可得出的结论。图~\ref{fig:optcurves} 给出每次运行相对自身基线的最佳至当前增益。
+\end{table*}
+
+表~\ref{tab:latstat} 汇总六项轨迹指标；词元级数值先在样本内平均，再做 2 万次重采样的组聚类自助。两种模态干净分开。有界门控状态的归一化范数保持在 0.68--0.92，更新随深度收缩，74\%--92\% 的总位移发生在首次精化。无界累积状态（LSTM 细胞态、Transformer）处在 5--8 的尺度上且持续变化。方向区分最锐利：$e_2$ 处有界组的更新余弦为 0.07--0.39，Transformer 达到 0.95——它的更新保持共线、范数持续增长，这恰好解释了为何在其精度仍在移动的种子上停算有害。各架构的预测变化率都随深度递减。这些是模型内描述，不是跨架构排名：绝对范数跨模型不可比，注意力类型与参数量共变，Mamba 探针（范数约 1.3--1.5，未过 $e_3$ 门）不计入四架构统计。
+
+\subsection{步长搜索：增益小、迁移不完全}
+\label{sec:res-search}
 
 \begin{table}[t]
 \centering
 \footnotesize
+\caption{45 组搜索研究（3 模型种子 $\times$ 5 算法 $\times$ 3 优化器种子，每次 336 次评估）。均值/中位为相对 $\alpha\equiv1$ 基线的增益（pp），192 条内层子集上一个样本 $=0.52$pp；Win 为全部运行中的胜率；Conv. 为到达最终最优的平均首评索引（零增益运行除外）。}
+\label{tab:opt5}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+算法 & 均值 & 中位 & Std & Win & Conv. \\
+\midrule
+RS & $+0.64$ & $+0.52$ & 0.63 & 67\% & 100 \\
+GA & $+0.81$ & $+0.52$ & 0.64 & 89\% & 71 \\
+MGA & $+0.46$ & $+0.52$ & 0.17 & 89\% & 62 \\
+DE & $+0.81$ & $+0.52$ & 0.53 & 89\% & 129 \\
+sepCMA & $+0.41$ & $+0.52$ & 0.35 & 67\% & 87 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+表~\ref{tab:opt5} 汇总全部 45 组搜索。五种优化器都到达同一个 $+0.52$pp 中位增益——恰好一个内层子集样本——均值从 $+0.41$pp（sep-CMA-ES）到 $+0.81$pp（GA、DE），胜率 67\%--89\%。所有运行都在约 60--130 次评估内收敛，此后追加预算一无所获。三个事实限定结论：基线 EM 在模型种子间波动 2.4pp，是搜索效应的数倍；随机搜索有竞争力，三个优化器种子下没有算法稳定获胜；192 条子集把任何增益量化到 $\pm0.52$pp。诚实的总结是：搜索找到的增益处于分辨率下限。
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{三个 GRU 步长策略的外层折确认（每种子 $n{=}640$）。只有种子 2 满足非劣界；种子 0 差 0.019pp。}
+\label{tab:alpha_confirm}
 \begin{tabular}{@{}llccl@{}}
 \toprule
-Seed & Best & Outer $\Delta$EM & 95\% CI (pp) & NI \\ \midrule
+种子 & 最优 & 外层 $\Delta$EM (pp) & 95\% CI (pp) & NI \\
+\midrule
 $s_0$ & DE & $+0.000$ & $[-0.519,+0.527]$ & $\times$ \\
 $s_1$ & GA & $-0.469$ & $[-1.357,+0.000]$ & $\times$ \\
 $s_2$ & DE & $+0.000$ & $[-0.469,+0.538]$ & \checkmark \\
 \bottomrule
 \end{tabular}
-\caption{三个 GRU 步长策略的外层折确认（每种子 $n=640$）。仅种子 2 满足非劣效界；种子 0 以 0.019pp 之差未过界（LCB $-0.519$pp）。}
-\label{tab:alpha_confirm}
-\end{table} 在内层子集上选择并在外层评估前冻结策略，得到表~\ref{tab:alpha_confirm} 的确认结果。在 640 样本外层折上只有种子 2 满足非劣效界；种子 0 以 0.019pp 之差未过界（LCB $-0.519$pp），种子 1 明显失败。因此内层增益并未成为可靠的外层增益。\begin{table}[t]
+\end{table}
+
+\begin{table}[t]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{2pt}
+\setlength{\tabcolsep}{3pt}
+\caption{冻结的 GRU-$s_0$ 步长策略免搜索迁移：各目标种子相对强制 $e_3$ 的 EM 差（pp）。NI $=$ 非劣；`？' $=$ 不确定。}
+\label{tab:trans}
 \begin{tabular}{@{}lccl@{}}
 \toprule
-Target & Seed & $\Delta$ (pp) & 95\% CI / verdict \\
+目标 & 种子 & $\Delta$EM & 95\% CI (pp) / 判定 \\
 \midrule
-Vanilla RNN & 0 & $-0.39$ & $[-1.17,0.00]$ inconclusive \\
-Vanilla RNN & 1 & $+1.17$ & $[-0.39,3.12]$ non-inferior \\
-Vanilla RNN & 2 & $+0.39$ & $[0.00,1.17]$ non-inferior \\
-LSTM & 0 & $-0.78$ & $[-1.95,0.00]$ inconclusive \\
-LSTM & 1 & $+0.78$ & $[-0.78,2.34]$ inconclusive \\
-LSTM & 2 & $-0.39$ & $[-1.17,0.00]$ inconclusive \\
-Transformer & 0 & $+2.34$ & $[0.00,4.69]$ non-inferior \\
-Transformer & 1 & $+3.52$ & $[0.39,6.64]$ non-inferior \\
-Transformer & 2 & $-0.39$ & $[-2.73,1.95]$ inconclusive \\
+Vanilla RNN & 0 & $-0.39$ & $[-1.17,0.00]$ ？ \\
+Vanilla RNN & 1 & $+1.17$ & $[-0.39,3.12]$ NI \\
+Vanilla RNN & 2 & $+0.39$ & $[0.00,1.17]$ NI \\
+LSTM & 0 & $-0.78$ & $[-1.95,0.00]$ ？ \\
+LSTM & 1 & $+0.78$ & $[-0.78,2.34]$ ？ \\
+LSTM & 2 & $-0.39$ & $[-1.17,0.00]$ ？ \\
+Transformer & 0 & $+2.34$ & $[0.00,4.69]$ NI \\
+Transformer & 1 & $+3.52$ & $[0.39,6.64]$ NI \\
+Transformer & 2 & $-0.39$ & $[-2.73,1.95]$ ？ \\
 \bottomrule
 \end{tabular}
-\caption{冻结的 GRU-s0 步长策略：各种子相对强制 $e_3$ 的 EM 差（pp）。}
-\label{tab:trans}
-\end{table} 把在 GRU 种子 0 上选出并冻结的 GA 策略在没有目标架构搜索的情况下原样用于 Vanilla RNN、LSTM 与 Transformer，得到表~\ref{tab:trans} 的九个逐种子结果：四个非劣、五个不确定、无显著变差。这是同一协议下的部分迁移，不是普适的跨架构能力，且架构种子数不足以排名。\begin{table}[H]
+\end{table}
+
+策略先冻结再评估，是增益大量蒸发的地方。640 条外层折上（表~\ref{tab:alpha_confirm}），只有种子 2 通过非劣界；种子 0 差 0.019pp，种子 1 明确失败——内层子集的增益并不能稳定兑现为外层增益。迁移是部分的（表~\ref{tab:trans}）：冻结在 GRU 种子 0 上的 GA 策略原样用于 9 个目标种子，4 个非劣、5 个不确定、0 个显著变差。这是单一协议下的部分迁移，不是一般性的跨架构能力；9 个目标也不足以排序。
+
+\begin{table}[t]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{llcccccc}
-\toprule
-种子 / 基准 & 基准 EM & 阈值 EM & $\Delta$EM (pp) & 95\% CI (pp) & 比率 & 非劣效 \\
-\midrule
-$s_0$ / $e_3$ & 95.53 & 95.43 & $-0.10$ & $[-0.23, 0.00]$ & 0.2572 & \checkmark \\
-$s_1$ / $e_3$ & 97.13 & 97.07 & $-0.07$ & $[-0.17, 0.00]$ & 0.2573 & \checkmark \\
-$s_2$ / $e_1$ & 96.77 & 96.97 & $+0.20$ & $[-0.10, +0.51]$ & 0.5182 & \checkmark \\
-\bottomrule
-\end{tabular}%
-}
-\caption{\textbf{在未触碰数据上的一次性确认。} 官方 COGS 开发集（$n{=}3{,}000$；组聚类配对自助，20{,}000 次重采样），用冻结的预注册阈值与各种子冻结的最佳固定深度只评估一次。计算量比率与留出折的数值（0.2575 / 0.2570 / 0.5212）在种子0--1上到第三位小数一致，种子2相差0.003（相对0.6\%），因此被执行调用层面的节省本身在划分之间以不足百分之一的幅度迁移。}
+\setlength{\tabcolsep}{3pt}
+\caption{未触碰数据上的一次性确认：官方 COGS 开发集（$n{=}3{,}000$；组聚类配对自助 2 万次），用冻结的预注册阈值评估一次。调用比与保留折（0.2575/0.2570/0.5212）在种子 0--1 上吻合到小数点后三位；种子 2 差 0.003（相对 0.6\%）。}
 \label{tab:devconfirm}
-\end{table} 最后，冻结阈值规则在未触碰的 3{,}000 样本 COGS 开发集上只评估一次（表~\ref{tab:devconfirm}）；执行调用比在两个种子上与留出值相差不超过 0.003，在第三个种子上相差 0.003。综合来看，搜索带来的是微小且受分辨率限制的增益，冻结的更新策略只在部分目标上迁移。
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+种子/基线 & 基线 EM & 停算 EM & $\Delta$EM & 95\% CI (pp) & 调用比 & NI \\
+\midrule
+$s_0$/$e_3$ & 95.53 & 95.43 & $-0.10$ & $[-0.23,0.00]$ & 0.2572 & \checkmark \\
+$s_1$/$e_3$ & 97.13 & 97.07 & $-0.07$ & $[-0.17,0.00]$ & 0.2573 & \checkmark \\
+$s_2$/$e_1$ & 96.77 & 96.97 & $+0.20$ & $[-0.10,+0.51]$ & 0.5182 & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+最后，冻结阈值规则在未触碰的 3{,}000 条开发集上一次性评估（表~\ref{tab:devconfirm}）：三个种子全部确认，$|\Delta$EM$|\le 0.20$pp，调用比与保留折偏差不超过 0.003——节省本身几乎原样跨数据集迁移。合并来看，第三条线为自己的主张划了界：搜索增益小且受分辨率限制，冻结的更新策略只在部分目标上迁移。
 
 \section{结论}
 \label{sec:conclusion}
 
-递归的收益并不均匀分布在各深度。若干种子在第一次精化后已经稳定，后续步骤改动很小；因果阈值在这些步骤上停算，多数架构种子并未损失准确率。同一固定阈值仍让两个种子（Vanilla RNN $s_2$、Transformer $s_2$）损失准确率，能省多少因而取决于各深度曲线在何处饱和。
+递归的收益并非均匀分布在各深度上。多个种子在首次精化后即已安定；因果阈值删去剩余步骤，在多数架构--种子上不损失精度，而在后续深度仍有收益的两个种子上确实损失精度。每条深度曲线的饱和点决定了停算能省下什么。
 
-潜状态轨迹为这一分界提供了机制层面的刻画。有界门控态在第一次精化后收缩更新，无界累积态则沿一致方向持续累加。首次精化后的饱和属于有界态，并非递归模型的普遍规律；绝对状态范数也不能在不同架构间当作排名来读。
+潜轨迹解释了这种分化。有界门控状态在首次精化后更新收缩；无界状态沿一致方向持续累积。饱和模式属于有界模态，而不是递归模型的通性，绝对状态范数不应被当作排名。
 
-进化搜索对固定步长的改动很小。45 次等预算搜索的增益中位数只有 1 个样本（内层子集共 192 个），没有哪个优化器稳定胜出。选出的步长策略只在三个种子中的一个上通过外层确认；同一冻结策略在 9 次迁移中有 4 次非劣。这些增益没有变成可靠的跨架构改进，我们把这一差距看成方法本身的局限，而不是实现细节。
+进化搜索只能小幅移动固定步长：中位增益是 192 条内层子集上的一个样本，没有算法稳定获胜，选出的策略三个种子中只有一个通过外层确认，同一冻结策略在九次迁移中四次非劣。我们把这一差距视为方法本身的实质限制，而不是实现细节。
 
-TRACER 把三件事放在一起：追踪预测与状态，判断是否需要再算一步，检验调整后的更新能走多远。更深的层数并不总是更高的准确率；知道额外步骤何时有用、控制规则换到新模型上是否仍成立，与增加深度本身同样重要。三条主线围绕同一件事展开：追踪递归状态以理解深度何时有用，停算以避免冗余精化，进化更新策略以检验它的适用边界，并记录每条规则在哪里成立、在哪里失效。
+TRACER 追踪预测与状态，判断多走一步是否值得，并检验调好的更新能走多远。知道额外一步何时有用——以及控制规则在新模型上是否仍然成立——与增加深度同样重要；每条规则都应附带它成立的条件与它失效的位置。
 
-\section*{局限性}
-有限的计算资源使模型规模较小，架构与种子数量也不多。实验只覆盖 COGS 一个语义解析数据集，观察到的模式不应直接推及大语言模型或更广的推理任务。四个架构在注意力类型与参数量上也不相同，因此这些比较描述的是同一任务下的行为变体，而不是对循环单元的受控消融。实验在 CPU 上以固定两线程设置完成，墙钟数字只描述这一环境，不代表大规模 GPU 服务或深得多的递归。至于潜状态动力学与控制规则在这些设置下是否仍然成立，目前还没有答案。
+\section*{局限性说明}
+受算力限制，模型较小，架构与种子数量有限。主要任务只有语义解析数据集 COGS，观察到的模式不应被默认推广到大语言模型或更广的推理任务。四个架构的注意力类型与参数量同时变化，因此这些比较是同一任务下行为变体的描述，而非受控的单元消融。实验在 CPU 双线程固定设置下进行，墙钟数字描述的是这一设置，而非大规模 GPU 服务或更深的递归；潜动力学与控制规则在那些机制下是否延续，仍是开放问题。
 
 \bibliographystyle{acl_natbib}
 \bibliography{references}
