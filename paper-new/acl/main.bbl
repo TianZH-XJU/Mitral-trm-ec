@@ -1,5 +1,10 @@
-\begin{thebibliography}{57}
+\begin{thebibliography}{60}
 \providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Banino et~al.(2021)Banino, Balaguer, and Blundell}]{banino2021ponder}
+Andrea Banino, Jan Balaguer, and Charles Blundell. 2021.
+\newblock Pondernet: Learning to ponder.
+\newblock In \emph{ICML 2021 Workshop on Automated Machine Learning (AutoML)}.
 
 \bibitem[{Bulatov et~al.(2022)Bulatov, Kuratov, and
   Burtsev}]{bulatov2022recurrent}
@@ -46,6 +51,12 @@ Mar{\'i}a do~Campo~Bay{\'o}n and Pilar S{\'a}nchez-Gij{\'o}n. 2025.
 \newblock \href {https://doi.org/10.1017/nlp.2024.4} {Evaluating {NMT} using
   the non-inferiority principle}.
 \newblock \emph{Natural Language Processing}, 31(4):1042--1061.
+
+\bibitem[{Elbayad et~al.(2020)Elbayad, Gu, Grave, and Auli}]{elbayad2020depth}
+Maha Elbayad, Jiatao Gu, Edouard Grave, and Michael Auli. 2020.
+\newblock Depth-adaptive transformer.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
 
 \bibitem[{Fedus et~al.(2022)Fedus, Zoph, and Shazeer}]{fedus2022switch}
 William Fedus, Barret Zoph, and Noam Shazeer. 2022.
@@ -313,6 +324,14 @@ Adam Santoro, Ryan Faulkner, David Raposo, Jack Rae, Mike Chrzanowski,
 \newblock Relational recurrent neural networks.
 \newblock In \emph{Advances in Neural Information Processing Systems 31
   (NeurIPS 2018)}, pages 7310--7321.
+
+\bibitem[{Schuster et~al.(2022)Schuster, Fisch, Gupta, Dehghani, Bahri, Tran,
+  Tay, and Metzler}]{schuster2022calm}
+Tal Schuster, Adam Fisch, Jai Gupta, Mostafa Dehghani, Dara Bahri, Vinh~Q.
+  Tran, Yi~Tay, and Donald Metzler. 2022.
+\newblock Confident adaptive language modeling.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, pages 17456--17472.
 
 \bibitem[{Shaw et~al.(2021)Shaw, Chang, Pasupat, and
   Toutanova}]{shaw2021compositional}
