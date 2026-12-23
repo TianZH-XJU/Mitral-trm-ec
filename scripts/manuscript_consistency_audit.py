@@ -24,7 +24,7 @@ import json
 import re
 import sys
 
-TEX = "paper/acl/main.tex"
+TEX = "paper/legacy_v0/acl/main.tex"
 if len(sys.argv) > 1:
     TEX = sys.argv[1]
 FAILS = []

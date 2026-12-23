@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 SUPP = "runs/gate_exp/supp"
-FIGS = "paper/acl/figures"
+FIGS = "paper/legacy_v0/acl/figures"
 SEEDS = ("0", "1", "2")
 C = {"top1": "#1f77b4", "margin": "#ff7f0e", "entropy": "#2ca02c",
      "kl": "#d62728", "cos": "#9467bd", "dznorm": "#8c564b",

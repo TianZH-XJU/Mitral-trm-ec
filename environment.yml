@@ -1,0 +1,22 @@
+# Conda environment for TRACER.
+#
+#   conda env create -f environment.yml
+#   conda activate tracer
+#   pip install -e .                         # install the `tracer` package
+#
+# Tested with Python 3.12 on CPU-only machines. A GPU build of PyTorch works
+# as well; nothing in this repository requires a GPU.
+name: tracer
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.10,<3.13
+  - pip
+  - numpy>=1.24
+  - scipy>=1.10
+  - matplotlib>=3.7
+  - pandas>=2.0
+  - tqdm>=4.60
+  - pip:
+      - torch>=2.2
+      - pycma>=4.0        # CMA-ES for the step-size and threshold searches

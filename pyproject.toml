@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tracer-halting"
+version = "1.0.0"
+description = "TRACER: token-level analysis and control for recursive sequence models (causal halting with an executed-call audit, group-cluster bootstrap, latent trajectory summaries, step-size policy)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "TianZH-XJU and the Mitral-trm-ec contributors" }]
+keywords = ["recursive", "halting", "early-exit", "adaptive-computation", "seq2seq", "COGS"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+torch = ["torch>=2.2"]
+dev = ["torch>=2.2", "scipy>=1.10", "matplotlib>=3.7", "pandas>=2.0", "tqdm>=4.60", "pycma>=4.0"]
+
+[tool.setuptools]
+packages = ["tracer"]

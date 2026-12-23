@@ -1,7 +1,7 @@
 import io
 import re
 
-src = io.open('paper-new/acl/main.tex', encoding='utf-8').read()
+src = io.open('paper/acl/main.tex', encoding='utf-8').read()
 i = src.index('\\begin{tikzpicture}')
 j = src.index('\\end{tikzpicture}', i)
 blk = src[i:j]

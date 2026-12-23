@@ -15,7 +15,7 @@ inspects every text element and every image in the PDF and reports
   7. a per-page content map.
 
 Usage:
-  python scripts/visual_layout_check.py paper-new/acl/main.pdf [more.pdf ...]
+  python scripts/visual_layout_check.py paper/acl/main.pdf [more.pdf ...]
 """
 import io
 import json
@@ -185,7 +185,7 @@ def check_pdf(path):
 
 
 def main():
-    paths = sys.argv[1:] or ["paper-new/acl/main.pdf"]
+    paths = sys.argv[1:] or ["paper/acl/main.pdf"]
     reports = [check_pdf(p) for p in paths]
     out = "runs/gate_exp/supp/visual_layout_report.json"
     with io.open(out, "w", encoding="utf-8") as f:

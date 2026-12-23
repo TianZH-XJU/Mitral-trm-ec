@@ -1,0 +1,18 @@
+# Cite this repository. The paper is under double-blind review, so the author
+# list is withheld here; update this file and the README once it is published.
+cff-version: 1.2.0
+message: >-
+  If you use TRACER in your work, please cite both the repository and the
+  paper (see the citation section of README.md).
+title: "TRACER: Token-level Recursive Analysis, Control, and Evolutionary Refinement for Sequence Models"
+type: software
+authors:
+  - alias: "TianZH-XJU"
+    affiliation: "Mitral-trm-ec contributors"
+identifiers:
+  - type: "url"
+    value: "https://github.com/TianZH-XJU/Mitral-trm-ec"
+repository-code: "https://github.com/TianZH-XJU/Mitral-trm-ec"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-12-23"

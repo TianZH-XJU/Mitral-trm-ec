@@ -3,14 +3,24 @@
 __pycache__/
 *.pyc
 results.csv
-# *.pt  # 2026-10-25 事故后恢复跟踪：checkpoint 必须入 git
+# *.pt  # 2026-10-25 事故后恢复跟踪：checkpoint 必须入 git（发布用的权重在 checkpoints/，其余在 runs/）
 *.json.tmp
 # 大型参考仓库：本地保留（克隆方式见 scripts/download_all_data.sh）
 reference/coconut/
 reference/COGS/data/
-# CFQ dataset.json 4.5GB 超 GitHub 上限不入库（splits 已入库，下载见 configs/cfq_manifest.json）
+# CFQ dataset.json 4.5GB，GitHub 上限不入库（splits 已入库，下载见 configs/cfq_manifest.json）
 data/raw/CFQ/cfq/dataset.json
 *.tar.gz
 
 # local camera-ready test build artifacts
-paper-new/acl/_camcheck.*
+paper/acl/_camcheck.*
+
+# locally trained models and outputs of the minimal reproduction
+reproduce/output/
+reproduce/output_*/
+reproduce/results/
+
+# Python packaging and environments
+build/
+*.egg-info
+.ipynb_checkpoints/

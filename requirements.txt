@@ -1,0 +1,13 @@
+# Python dependencies for TRACER (lowest versions the code is expected to run with).
+# `environment.txt` holds the same list; `environment.yml` is the conda equivalent.
+#
+#   python -m venv .venv
+#   pip install -r requirements.txt
+#   pip install -e .
+torch>=2.2
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
+pandas>=2.0
+tqdm>=4.60
+pycma>=4.0

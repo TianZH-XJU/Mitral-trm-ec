@@ -3,13 +3,13 @@
 The TikZ method-overview figure is lifted verbatim from the English source and
 only its user-visible labels are translated (shorter strings in Chinese keep the
 picture inside the text width). All prose, tables and captions are the Chinese
-translation of paper-new/acl/main.tex; every number is carried over unchanged.
+translation of paper/acl/main.tex; every number is carried over unchanged.
 """
 import io
 import os
 
-SRC = 'paper-new/acl/main.tex'
-OUT_DIR = 'paper-new/acl/zh'
+SRC = 'paper/acl/main.tex'
+OUT_DIR = 'paper/acl/zh'
 OUT = os.path.join(OUT_DIR, 'zh_main.tex')
 
 src = io.open(SRC, encoding='utf-8').read()
@@ -76,7 +76,7 @@ for k, v in LABELS.items():
     else:
         tikz = tikz.replace(k, v)
 
-HEADER = r'''% 中文版：单栏排版，由 paper-new/acl/main.tex 翻译而来。
+HEADER = r'''% 中文版：单栏排版，由 paper/acl/main.tex 翻译而来。
 % 编译：xelatex zh_main -> bibtex zh_main -> xelatex zh_main x2
 \documentclass[12pt,a4paper]{article}
 \usepackage{ctex}
@@ -444,8 +444,8 @@ io.open(OUT, 'w', encoding='utf-8').write(zh)
 # bibtex cannot follow "../references"; keep local copies for the Chinese build
 io.open(os.path.join(OUT_DIR, 'references.bib'), 'w',
         encoding='utf-8').write(
-            io.open('paper-new/acl/references.bib', encoding='utf-8').read())
+            io.open('paper/acl/references.bib', encoding='utf-8').read())
 io.open(os.path.join(OUT_DIR, 'acl_natbib.bst'), 'w',
         encoding='utf-8').write(
-            io.open('paper-new/acl/acl_natbib.bst', encoding='utf-8').read())
+            io.open('paper/acl/acl_natbib.bst', encoding='utf-8').read())
 print('written', OUT, len(zh), 'chars')
