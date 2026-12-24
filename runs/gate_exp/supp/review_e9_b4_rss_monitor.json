@@ -1,0 +1,117 @@
+{
+  "script": "review_e9_b4_rss_monitor",
+  "record_created_utc": "2026-12-24T11:05:13.140411+00:00",
+  "evidence_status": "main_session_record",
+  "method": {
+    "monitor": "psutil.Process(target).memory_info().rss sampled in a separate main-session background process",
+    "target_selection": "psutil process_iter over command line; selected the review_e9_audit.py full process",
+    "sampling_interval_seconds": 5,
+    "namespace": "main session tools.process namespace",
+    "values": "RSS and peak recorded in MiB to the two decimals printed by the monitor"
+  },
+  "audit": {
+    "path": "runs/gate_exp/supp/review_e9_audit.json",
+    "sha256": "f66ce582a9ed3b348d8e0fcafe08bf375a87efecc97d19d644666fc042a6b1a2",
+    "audit_code_sha256": "bfb4577482226ab3c6a5fef7e9fb4ab40d4617eccefcbb39ba873b25cc909414",
+    "background_process_id": "process-ef521604478b-84f5eb606ab96885b049d1c4",
+    "exit_code": 0
+  },
+  "monitor_process": {
+    "background_process_id": "process-ef521604478b-6c0bfd8cf195e542a0a61d8d",
+    "exit_code": 0
+  },
+  "samples": [
+    {
+      "seconds_since_monitor_start": 0.0,
+      "rss_mib": 143.2,
+      "peak_mib_at_sample": 143.2
+    },
+    {
+      "seconds_since_monitor_start": 5.0,
+      "rss_mib": 143.38,
+      "peak_mib_at_sample": 143.38
+    },
+    {
+      "seconds_since_monitor_start": 10.0,
+      "rss_mib": 143.38,
+      "peak_mib_at_sample": 143.38
+    },
+    {
+      "seconds_since_monitor_start": 15.0,
+      "rss_mib": 143.39,
+      "peak_mib_at_sample": 143.39
+    },
+    {
+      "seconds_since_monitor_start": 20.0,
+      "rss_mib": 143.39,
+      "peak_mib_at_sample": 143.39
+    },
+    {
+      "seconds_since_monitor_start": 25.0,
+      "rss_mib": 227.4,
+      "peak_mib_at_sample": 227.4
+    },
+    {
+      "seconds_since_monitor_start": 30.0,
+      "rss_mib": 188.13,
+      "peak_mib_at_sample": 227.4
+    },
+    {
+      "seconds_since_monitor_start": 35.0,
+      "rss_mib": 266.22,
+      "peak_mib_at_sample": 266.22
+    },
+    {
+      "seconds_since_monitor_start": 40.0,
+      "rss_mib": 254.22,
+      "peak_mib_at_sample": 266.22
+    },
+    {
+      "seconds_since_monitor_start": 45.0,
+      "rss_mib": 321.79,
+      "peak_mib_at_sample": 321.79
+    },
+    {
+      "seconds_since_monitor_start": 50.0,
+      "rss_mib": 269.05,
+      "peak_mib_at_sample": 321.79
+    },
+    {
+      "seconds_since_monitor_start": 55.0,
+      "rss_mib": 291.77,
+      "peak_mib_at_sample": 321.79
+    },
+    {
+      "seconds_since_monitor_start": 60.0,
+      "rss_mib": 292.61,
+      "peak_mib_at_sample": 321.79
+    },
+    {
+      "seconds_since_monitor_start": 65.0,
+      "rss_mib": 272.24,
+      "peak_mib_at_sample": 321.79
+    },
+    {
+      "seconds_since_monitor_start": 70.0,
+      "rss_mib": 306.8,
+      "peak_mib_at_sample": 321.79
+    },
+    {
+      "seconds_since_monitor_start": 75.0,
+      "rss_mib": 280.65,
+      "peak_mib_at_sample": 321.79
+    }
+  ],
+  "final_peak_rss_mib": 321.79,
+  "last_observed_alive_sample_seconds": 75.0,
+  "exit_observed_before_sample_seconds": 80.0,
+  "failed_first_monitor_attempt": {
+    "reason": "used an MSYS ps PID that was not a Windows psutil PID; failed with psutil.NoSuchProcess",
+    "affected_audit": false
+  },
+  "limitations": [
+    "This is session monitoring evidence, not part of review_e9_audit.json.",
+    "RSS values are rounded to the two decimal places printed by the monitor.",
+    "The monitor proves the full audit stayed below the measured peak of 321.79 MiB; it does not alter numerical results."
+  ]
+}

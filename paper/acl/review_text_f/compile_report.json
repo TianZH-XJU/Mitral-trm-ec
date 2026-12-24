@@ -1,0 +1,103 @@
+{
+  "cycle": "F",
+  "purpose": "SRW 8-content-pages compression: pull the Conclusion's end back within page 8; layout-first per user decision, one redundant-sentence caption trim as the authorized fallback; zero paragraph changes",
+  "user_decisions": {
+    "method": "排版优先+兜底 (layout-first, then authorized minimal text trimming preserving all results/numbers/citations); paragraphs unchanged",
+    "pdf": "最小化改动 段落不变 (minimal-change canonical PDF sync, paragraphs unchanged)",
+    "commit": "一次性全部提交 (one commit of everything, excluding unrelated pre-existing untracked files)",
+    "srw_rule": "SRW 2025: 8 pages of content + unlimited references/appendices; Limitations does not count"
+  },
+  "measured_baseline": {
+    "source": "paper/acl/review_text_e/main.pdf (Cycle E verified compile, 12 pages)",
+    "conclusion_spill_lines_on_p9": 21,
+    "spill_content": "end of the depth-conclusion paragraph, latent paragraph, secondary-result paragraph, TRACER coda (PDF lines 572-592)",
+    "target": "Conclusion ends within page 8"
+  },
+  "edit_summary": {
+    "arraystretch_0.88_tables": ["tab:halt12", "tab:testgen", "tab:wall", "tab:latstat", "tab:opt5", "tab:alpha_confirm", "tab:trans"],
+    "scriptsize_from_footnotesize_tables": ["tab:halt12", "tab:wall", "tab:depth", "tab:models", "tab:latstat", "tab:opt5", "tab:alpha_confirm", "tab:trans"],
+    "scriptsize_preexisting": ["tab:testgen"],
+    "caption_skips_all_9_tables": {"abovecaptionskip": "1.5pt", "belowcaptionskip": "1pt"},
+    "caption_trim": "tab:testgen: removed the trailing sentence 'Only the GRU was evaluated on these splits, with thresholds chosen on a GRU training fold.' (duplicated nearly verbatim in Limitations line 710 and paraphrased in sec:data line 466; no result, number, citation, or claim removed)",
+    "paragraph_changes": "none",
+    "figures_tikz_bib_changes": "none",
+    "attempt_scripts_kept_as_evidence": ["f1_layout_attempt1.py", "f1_layout_attempt2.py", "f1_layout_attempt3.py", "f1_layout_attempt4.py", "f1_layout_attempt5.py"],
+    "attempt_recovery_lines": {"attempt1_arraystretch092": 4, "attempt2_scriptsize_p8tables": 4, "attempt3_scriptsize_rest_plus_skips": 8, "attempt4_tighter": 1, "attempt5_tighter": 0, "fallback_caption_trim": 2}
+  },
+  "compile_environment": {
+    "note": "Compiled inside the isolated candidate directory paper/acl/review_text_f/ only; started from a clean state (aux/bbl/blg/log/out/pdf removed first); no compile inside paper/acl/ itself.",
+    "commands_verbatim": [
+      "cd /c/Users/32085/Desktop/Mitral-trm-ec-main/paper/acl/review_text_f && rm -f main.aux main.bbl main.blg main.log main.out main.pdf",
+      "cd /c/Users/32085/Desktop/Mitral-trm-ec-main/paper/acl/review_text_f && pdflatex -interaction=nonstopmode main.tex",
+      "cd /c/Users/32085/Desktop/Mitral-trm-ec-main/paper/acl/review_text_f && bibtex main",
+      "cd /c/Users/32085/Desktop/Mitral-trm-ec-main/paper/acl/review_text_f && pdflatex -interaction=nonstopmode main.tex",
+      "cd /c/Users/32085/Desktop/Mitral-trm-ec-main/paper/acl/review_text_f && pdflatex -interaction=nonstopmode main.tex",
+      "cd /c/Users/32085/Desktop/Mitral-trm-ec-main/paper/acl/review_text_f && pdflatex -interaction=nonstopmode main.tex"
+    ],
+    "steps": [
+      {"step": 1, "tool": "clean", "exit_code": 0},
+      {"step": 2, "tool": "pdflatex", "exit_code": 0},
+      {"step": 3, "tool": "bibtex", "exit_code": 0},
+      {"step": 4, "tool": "pdflatex", "exit_code": 0},
+      {"step": 5, "tool": "pdflatex", "exit_code": 0},
+      {"step": 6, "tool": "pdflatex", "exit_code": 0, "note": "extra pass: pass 5 ended with 1 LaTeX Warning (Label(s) may have changed. Rerun...); final pass clean"}
+    ],
+    "exit_code_reproducibility": "All exit codes captured directly from the shell at run time; commands above are the verbatim re-runnable forms."
+  },
+  "final_log_health": {
+    "log_file": "paper/acl/review_text_f/main.log",
+    "pages": 11,
+    "page_count_note": "11 pages = the intended outcome of this compression cycle (12 -> 11): the Conclusion moved fully onto page 8 and the reference flow pulled back one page. Verified via pdftotext: page 8 ends with the Conclusion's final line ('...as much as adding depth.'); page 9 starts with the Limitations heading; Limitations and References (which do not count toward the 8-content-page limit) begin on page 9.",
+    "output_bytes": 577815,
+    "errors": 0,
+    "grep_pattern_errors": "^!",
+    "latex_warnings": 0,
+    "undefined_references": 0,
+    "undefined_citations": 0,
+    "rerun_warnings": 0,
+    "overfull_boxes": 1,
+    "underfull_boxes": 18,
+    "underfull_note": "18 vs 16 in the Cycle E compile: the additional boxes are cosmetic page-building/spacing effects of the tighter tables; the single overfull (14.28pt at the framework block) is unchanged from prior cycles.",
+    "font_warnings": 71,
+    "font_warning_metric_definition": "count of lines in main.log matching the grep pattern 'LaTeX Font Warning'",
+    "blg_warnings": 0
+  },
+  "hashes": {
+    "candidate_main_tex": "e7c68b92d7d4f3f8bf3189705cc4cfdb579060f7346eb964ccf7bdcf4ee8354b",
+    "candidate_main_tex_bytes": 57888,
+    "canonical_main_tex_baseline": "6405577c4b673ba8fea448a46c7425834a0e89d134f51b6db39130c2c78f9bed",
+    "references_bib": "aa8b6c528cf2c268d1c49c0e66ecaa09d2210e70acc3918500ac73865fdfc8a7",
+    "acl_sty": "19dfeddc2c0e448f3926a0bef048a9db3f3611b46265b760caabd7ada4f361de",
+    "acl_natbib_bst": "6fbb306202290f4b68e74ac1460a8b27398500cb6dfeb4492e74c457eae7cd1e",
+    "main_pdf": "bec3cf6f95438e4190ca7aeb9a1cdc9fecc1d13d91736da9ca1cbf324aa588af",
+    "main_pdf_bytes": 577815,
+    "main_aux": "a0a33b26928372c0c5957b8cd3a2d316630788b65c8183e7678f6d5364c73caf",
+    "main_bbl": "fb5c0a11b9abc5fac26a5207dd1db392af2aa7badd63b78f0f8ca0a17fe84128",
+    "main_bbl_note": "byte-identical to Cycles C/D/E bbl: no citation changes",
+    "main_blg": "5b7e78eaf4587e756e947849ca24c3d704e3bffbcecfa1d4bd117ca320283f22",
+    "main_out": "9551d8444985f86b87fd9ccb3528d59d4a8d93db1e7bda36d0515bee54b7bc2a",
+    "main_log_bytes": 49564
+  },
+  "figure_identity": {
+    "note": "All four figure PNGs are byte-identical to the canonical paper/acl/figures/ copies and to docs/review_e9_input_manifest_v3.json non_input_figure_assets.",
+    "crossarch_latent_figure_png": "fe28693b44ae4af035dc70fc4229e6543fcfa11cbf96ce340bbbc1263e2775a1",
+    "fig_depth_png": "b0a8b72354c4bf5207a71b200651959d0267b57eaf3e331242aca194375dba20",
+    "fig_transitions_png": "69d8bbe469b1912003848d912dc548509fe8d2f71ff259079c98d4805f39543d",
+    "optimizer_curves_png": "9200596d99a287b642593efe6e3650e23f4c8fec7425617c61da44f03414a709",
+    "referenced_by_main_tex": ["figures/fig_depth.png", "figures/fig_transitions.png"],
+    "inline_tikz_untouched": true
+  },
+  "scope_guards": {
+    "diff_vs_canonical": "11 hunks / 43 changed lines; all changes are table-local layout commands plus one caption sentence removal",
+    "paragraphs_changed": 0,
+    "prose_sentences_removed": "1 caption sentence (tab:testgen), information preserved verbatim in Limitations line 710",
+    "references_bib_changed": false,
+    "figures_changed": false,
+    "tikz_block_changed": false,
+    "table_data_changed": false,
+    "results_or_numbers_changed": false,
+    "title_changed": false,
+    "thresholds_margins_changed": false,
+    "canonical_paper_dir_touched_by_compile": false
+  }
+}

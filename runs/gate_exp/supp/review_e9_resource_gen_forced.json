@@ -1,0 +1,29 @@
+{
+  "script": "review_e9_resource_gate",
+  "kind": "gen",
+  "source_path": "runs/gate_exp/supp/e8_test_gen_baselines_per_sample_gen_s0.jsonl",
+  "source_sha256": "a0ec6040afbc1493e62a710c4e853f8721195a78f335334471fc64cdb9762773",
+  "audit_code_sha256": "dde252f921b94105ea5f5005efbac5623ecd6df62b6bf08cb209b3b90bf25dc7",
+  "resource_code_sha256": "a7ae1e9e77481d4e6bb61caedd6beed44d8ad46c89b190ecc33fa669df79926a",
+  "n": 21000,
+  "n_groups": 8431,
+  "resamples": 2000,
+  "work_count": 16862000,
+  "work_unit": "numpy_group_draws",
+  "elapsed_seconds_including_load": 0.6736641000024974,
+  "peak_rss_bytes": 498290688,
+  "endpoints": {
+    "point": 0.298011754815407,
+    "lo": 0.2968380972010559,
+    "hi": 0.29921829718447446
+  },
+  "model_loaded": false,
+  "decoder_run": false,
+  "statistic": "ratio",
+  "method": "default_rng_percentile",
+  "chunk_requested": 2000,
+  "chunk_used": 2000,
+  "adaptive": false,
+  "max_bootstrap_bytes": 134217728,
+  "source_unchanged_after_run": true
+}

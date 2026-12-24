@@ -1,0 +1,714 @@
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit, calc, backgrounds, shapes.geometric}
+
+% Okabe-Ito Color Palette (Strict RGB)
+\definecolor{oiBlue}{RGB}{0,114,178}
+\definecolor{oiOrange}{RGB}{213,94,0}
+\definecolor{oiGreen}{RGB}{0,158,115}
+\definecolor{oiGray}{RGB}{110,110,110}
+
+\emergencystretch=1.5em
+
+\title{TRACER: Token-level Recursive Analysis, Control, and Evolutionary Refinement for Sequence Models}
+
+\author{Anonymous Authors}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Recursive sequence models reapply a shared refinement operator to improve a prediction, yet standard deployments execute a fixed number of steps for every token, spending compute on tokens that have already settled. We present TRACER, a framework that measures token-level transitions, halts refinement on causal confidence, audits executed calls, and tests a step-size policy for latent updates. On COGS with frozen checkpoints, threshold halting is non-inferior on 9 of 12 architecture-seeds of a 256-example training subset while executing 26--32\% of the forced-$e_3$ call count, and forward hooks confirm that skipped refinements never run. For the GRU, the rule stays non-inferior to forced $e_3$ on the official test and generalization splits at 26--32\% of its calls, and matches forced $e_1$ on the test split with about half of its calls. Latent traces partition the architectures' latent states into two regimes: bounded gated states saturate after the first refinement, whereas unbounded accumulators continue changing across depths. A derivative-free search over latent step sizes, which we report as a secondary negative result, improves the 192-example inner-subset exact match by as much as four examples in a single search run and passes held-out confirmation on one of three seeds. We release the framework and its audit protocol.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+A recursive sequence model reuses a shared refinement cell, so an early mistake can be repaired at a later step without adding parameters. Looped Transformers show that repeating a fixed computation can implement algorithms a single pass cannot \citep{giannou2023looped,yang2024looped}, and Universal Transformers and recursive GRUs improve reasoning and semantic parsing \citep{dehghani2019universal,graves2016adaptive}. Standard deployments nevertheless fix the number of passes in advance, even though conditional computation and token-level routing let a model spend different amounts on different inputs \citep{fedus2022switch,raposo2024mixture}. Tokens differ in difficulty. On COGS \citep{kim2020cogs}, 87--91\% of GRU training examples remain correct across the first refinement and only 5--9\% are repaired by it. The question is whether tokens whose prediction is already stable need the remaining refinement steps.
+
+Accuracy at a fixed depth says little about the computation that produces it. Later passes can even flip a correct answer, a failure known as overthinking \citep{kaya2019shallowdeep}, and accuracy alone cannot tell whether the model stored new information or merely rewrote the same state. Trajectory diagnostics---fixed points, update directions, state velocity---are the standard vocabulary for recurrent dynamics \citep{sussillo2013blackbox,vyas2020population,haviv2019memory}, and similarity analysis warns that absolute coordinates from different systems are not directly comparable \citep{kriegeskorte2008rsa,kornblith2019cka}. We therefore record the latent state at every depth for four architectures and compare its norm, displacement, direction, and prediction change. Bounded-state models change most in the first refinement and then shrink their updates; the Transformer's updates stay nearly collinear while its state norm grows steadily. This contrast raises a second question: if latent-space iteration can change an outcome at constant compute \citep{lee2020iterative,geng2021rewrite}, is the fixed refinement rule itself optimal? A low-dimensional step size can be searched at a fixed budget without differentiating through the network \citep{stanley2002neat,such2017neuro}, and whether a policy frozen on one model still works on another is an empirical question of its own.
+
+We present TRACER, a framework that treats recursion as something to measure before it is controlled. Its first component halts a token on confidence available before the refinement it gates, in the spirit of confidence-gated exits \citep{liu2020fastbert,xin2020deebert,geifman2017selective}, and an active-subset executor with forward hooks confirms that skipped refinements are never computed. Its second component reduces each latent trajectory to a norm, a displacement, and an update direction, revealing where first-step gains saturate and where they do not. Its third component, a secondary result, searches a five-parameter step-size policy under an equal budget of 336 evaluations and finds gains that mostly do not survive held-out confirmation; non-inferiority testing supplies the statistical frame for claiming that less compute does not cost accuracy \citep{docampobayon2025noninferiority,gu2023evaluation}. On COGS, halting preserves accuracy at 26--32\% of the forced-$e_3$ call count on most seeds of a 256-example training subset and, for the GRU, on the official test and generalization splits; the traces reveal two distinct state regimes. We report both the empirical gains and the boundary conditions of these findings.
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Recurrent computation.} Neural programmer-interpreters made a shared core call subprograms and halt \citep{reed2016programmer}; neural Turing machines paired a controller with external memory \citep{graves2014neural}; end-to-end memory networks repeated attention over hops \citep{sukhbaatar2015memory}; relational recurrent networks added attention to the recurrent state \citep{santoro2018relational}. Transformer-XL carried state across segments \citep{dai2019transformerxl}, the recurrent memory transformer added memory tokens \citep{bulatov2022recurrent}, RWKV reformulated linear attention as recurrence \citep{peng2023rwkv}, and retentive networks connect the two as equivalent views \citep{sun2023retentive}. These works established that repeated computation improves predictions without proportional parameter growth, yet most evaluations stop at final accuracy: they report what deeper recursion achieves, not what each refinement contributes or whether the latent state changes at all.
+
+\paragraph{Dynamic depth.} BranchyNet placed early classifiers at intermediate layers \citep{teerapittayanon2016branchynet}, multi-scale dense networks made every layer an exit \citep{huang2018multiscale}, and spatially adaptive computation time allocated layers per image position \citep{figurnov2017spatially}. FastBERT and DeeBERT gate exits on confidence in pretrained language models \citep{liu2020fastbert,xin2020deebert}, patience-based exiting uses prediction stability \citep{zhou2020patience}, mixture-of-depths routes tokens through different layer counts \citep{raposo2024mixture}, and Switch Transformers scale conditional computation per token \citep{fedus2022switch}. These methods train the exit jointly with the network and report savings through the depth their controller selects. A frozen model offers no gate to train: a threshold must read signals already present at the decision point, whose quality is itself studied \citep{jiang2018trust,tian2023calibration}. Adaptive-depth Transformers and learned-halting models \citep{elbayad2020depth,banino2021ponder,schuster2022calm} train or calibrate the exit decision, whereas TRACER gates frozen checkpoints without parameter updates and audits skipped calls with forward hooks. Closest to our setting, recurrent-depth language models \citep{geiping2025recurrent} train a shared block for randomly sampled recursion depths, unroll it to arbitrary depth at test time, and demonstrate zero-shot per-token exits when the KL divergence between successive iterations falls below $5\times10^{-4}$. We study small supervised parsers of fixed maximum depth instead, and ask whether a causal gate is safe, what it saves in executed calls, and where it fails. Savings are real only if the decoder actually omits the gated refinement, which calls for counting executed calls rather than inferring depth.
+
+\paragraph{Iterative refinement.} Deterministic non-autoregressive modeling framed each pass as denoising \citep{lee2018deterministic}, latent refinement moved the update into a low-dimensional space \citep{lee2020iterative}, MR-P stopped when refinement converged \citep{cheng2022mrp}, and recent measurements quantify redundant rewrites across passes \citep{xiao2025empirical}; structured rewrites repair span-level errors in non-autoregressive translation \citep{geng2021rewrite}. In all of these, the pass count is fixed or chosen by a trained controller. We keep the passes fixed and ask whether the update applied at each one can be rescaled under a frozen model.
+
+\paragraph{Trajectory diagnostics and search.} Fixed points and state geometry describe recurrent dynamics \citep{sussillo2013blackbox,vyas2020population}, state velocity measures per-step movement \citep{haviv2019memory}, and dynamical similarity cautions that equivalent computations need not share a geometry \citep{ostrow2023dsa}; per-unit analyses show why LSTM cell and hidden states must be read apart \citep{karpathy2015rnn,horoi2020geometry}. These observations motivate within-model summaries and rule out ranking architectures by absolute state norm, whose scale also differs in state-space models \citep{gu2022s4,gu2023mamba}. On the control side, genetic algorithms, differential evolution, and CMA-ES are standard derivative-free optimizers \citep{whitley1994tutorial,storn1997de,das2011survey,hansen2001cma,hansen2003cma,rios2013df} long used for controllers and topologies \citep{stanley2002neat,such2017neuro}. Our search adjusts only the step size of an executed refinement, at matched budget, and asks whether the gain survives held-out data and another architecture.
+
+\section{Method}
+\label{sec:method}
+
+We start from a frozen recursive model with decoding depths $e_0$--$e_3$. The base step reads the source memory, the previous token, and the previous hidden state to produce $z^{(0)}$; a shared refinement cell maps $z^{(k)}$ to $z^{(k+1)}$ using the previous token, the base attention context, and a soft embedding of the current prediction. The checkpoints apply multi-depth supervision with weights $(0.1,0.2,0.3,0.4)$ and share one output head across depths. Every component below keeps these parameters fixed.
+
+\paragraph{Depth contributions.} For every token we compare predictions at adjacent depths and label the change as \emph{repair} (wrong$\to$right), \emph{harm} (right$\to$wrong), \emph{preserve}, or \emph{unresolved}. A single-depth accuracy score folds repaired and harmed tokens together; this split does not.
+
+\paragraph{Causal halting.} The transitions are token-specific, so we decide per token whether to spend another step. Two gates---after the base step and after the first refinement---compare the top-1 probability with fixed thresholds $\tau_0{=}0.85$ and $\tau_1{=}0.90$ for every model and seed; the pair was chosen on a single-architecture GRU training fold before the other architectures were evaluated. Each decision uses only signals computed before the refinement it gates, so a stopped token never reads the computation it skips; tokens passing both gates continue to $e_3$.
+
+\paragraph{Executed-call audit.} Predicted exit depth and executed calls are different quantities. The executor gathers active rows before each base call and continuing rows before each refinement call, scatters outputs back into the batch, and never enters finished or stopped rows into a call. We define $N_{\mathrm{cell}}$ as one base call per active row plus one call per executed refinement, and forward hooks on the decoder and refinement cells record the input row count of every call. When hook counts match $N_{\mathrm{cell}}$, the drop in counted calls reflects computation that really did not happen.
+
+\paragraph{Latent trajectories.} Halting decides when to stop, but the effect of each step on the state is a separate question. We record the latent vector at every generated position and depth---together with the predictive distribution and predicted token---under free-running greedy decoding on a fixed group-balanced sample; teacher forcing is reserved for training-time diagnostics. Each trajectory $z^{(0)},\dots,z^{(3)}$ is reduced to six summaries: normalized state norm $\lVert z_k\rVert/\sqrt d$, update norm, relative update, cosine between consecutive updates, total displacement from $z^{(0)}$, and the rate at which the predicted token changes across depths. Token-level values are averaged within each example, then resampled by a group-cluster bootstrap for 95\% intervals. LSTM hidden and cell states are kept separate; Mamba is a single-seed descriptive probe, excluded from the main statistics.
+
+\paragraph{Step-size policy.} At fixed depth we rescale each step as $z^{(k+1)}=z^{(k)}+\alpha^{(k)}\Delta z^{(k)}$ with $\alpha^{(k)}=\sigma(w_0+w_1\tilde H+w_2\tilde D+w_3\tilde A+w_4\,k/K)$: an intercept plus four causally available features---prediction entropy $H$, update magnitude $D$, update direction $A$, and depth $k/K$. Concretely, $H$ is the entropy of the predictive distribution at step $k$, $D=\lVert\Delta z^{(k)}\rVert_2/\sqrt{d}$ is the norm of the current unscaled update, $A$ is the cosine between consecutive updates (set to $0$ at the first refinement, where no previous update exists), and $K=3$; $\tilde{\cdot}$ denotes standardization by the mean and standard deviation of the $\alpha\equiv1$ trajectory on the inner training subset, frozen before the search. Five algorithms (random search, a genetic algorithm, a mutation-guided variant, differential evolution, and sep-CMA-ES) search these five coefficients under a common budget of 336 evaluations; model weights and step count stay fixed, so any accuracy change is a latent-dynamics effect at constant compute. For each model seed, the search freezes one selected inner-fold policy with its feature-normalization statistics and evaluates it on a 640-sample outer fold; separately, the GA policy frozen from GRU seed 0 is applied unchanged to Vanilla RNN, LSTM, and Transformer.
+
+Figure~\ref{fig:framework} summarizes the design. Panel~(a) separates prediction-level from execution-level questions: gates decide whether more refinement is worth running, and the hook audit verifies that skipped calls vanish from the executed path. Panel~(b) records what a refinement changes inside the model so halting can be read against state dynamics rather than accuracy alone. Panel~(c) holds depth fixed so the update rule is not confounded with extra steps, then tests the frozen policy on held-out data and unseen architectures.
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\fontsize{6.8pt}{8.2pt}\selectfont,
+    >=Stealth,
+    line width=0.65pt,
+    % Card Styles
+    cardBlue/.style={
+        draw=oiBlue, fill=oiBlue!14,
+        line width=1.15pt, rounded corners=2.5pt, inner sep=0pt
+    },
+    cardGray/.style={
+        draw=oiGray, fill=white,
+        line width=0.75pt, rounded corners=2.5pt, inner sep=0pt
+    },
+    cardGreen/.style={
+        draw=oiGreen, fill=oiGreen!12,
+        line width=0.75pt, rounded corners=2.5pt, inner sep=0pt
+    },
+    cardOrange/.style={
+        draw=oiOrange, fill=oiOrange!12,
+        line width=0.85pt, rounded corners=2.5pt, inner sep=0pt
+    },
+    hdr/.style={
+        font=\sffamily\fontsize{6.5pt}{7.7pt}\selectfont\bfseries,
+        text=white, align=center, inner xsep=2pt, inner ysep=2.2pt,
+        rounded corners=1.8pt
+    },
+    probe/.style={
+        circle, draw=oiBlue, fill=white, line width=0.95pt,
+        minimum size=4.4pt, inner sep=0pt
+    },
+    panelBadge/.style={
+        font=\sffamily\fontsize{7pt}{8pt}\selectfont\bfseries,
+        text=white, fill=oiGray!85!black, rounded corners=2pt, inner xsep=5pt, inner ysep=2pt
+    },
+    panelTitle/.style={
+        font=\sffamily\fontsize{7.5pt}{9pt}\selectfont\bfseries,
+        text=black, inner sep=0pt
+    },
+    tag/.style={font=\sffamily\fontsize{5.8pt}{6.8pt}\selectfont, inner sep=1pt}
+]
+
+% Two-tone Header Card Macro
+\newcommand{\richcard}[7]{
+    \node[#4] (#1) at (#2) {
+        \begin{minipage}{#3}
+            \centering
+            \tikz{\node[hdr, fill=#5, minimum width=#3, text width=\dimexpr#3-4pt\relax] {#6};}\\[-0.5pt]
+            \begin{minipage}{\dimexpr#3-8pt\relax}
+                \vspace{3pt}\centering #7 \vspace{3pt}
+            \end{minipage}
+        \end{minipage}
+    };
+}
+
+\def\xLeft{-0.25}
+\def\xRight{19.45}
+
+% ==============================================================================
+% PANEL (a): Causal Halting with an Executed-Call Audit
+% ==============================================================================
+\node[panelBadge, anchor=west] (badgeA) at (-0.05, 5.15) {(a)};
+\node[panelTitle, right=5pt of badgeA] (titleA) {Causal Halting with an Executed-Call Audit};
+
+% Legend placed directly after titleA with normal spacing
+\node[draw=oiGray, fill=white, minimum width=8pt, minimum height=5.5pt, inner sep=0pt, rounded corners=1pt, right=10pt of titleA] (l1) {};
+\node[tag, right=2pt of l1] (l1t) {Frozen Model ($e_0\text{--}e_3$)};
+\node[draw=oiBlue, fill=oiBlue!22, line width=0.9pt, minimum width=8pt, minimum height=5.5pt, inner sep=0pt, rounded corners=1pt, right=5pt of l1t] (l2) {};
+\node[tag, right=2pt of l2] (l2t) {TRACER Control};
+\node[draw=oiGreen, fill=oiGreen!18, minimum width=8pt, minimum height=5.5pt, inner sep=0pt, rounded corners=1pt, right=5pt of l2t] (l3) {};
+\node[tag, right=2pt of l3] (l3t) {Data / Bounded Regime};
+\node[draw=oiOrange, fill=oiOrange!18, minimum width=8pt, minimum height=5.5pt, inner sep=0pt, rounded corners=1pt, right=5pt of l3t] (l4) {};
+\node[tag, right=2pt of l4] (l4t) {Unbounded / Transfer Limit};
+
+\def\yA{2.88}
+
+% 1. Input Card (Green)
+\richcard{inA}{1.20, \yA}{2.40cm}{cardGreen}{oiGreen}{Input}{
+    \textit{``A rose helped a dog.''}\\[2.5pt]
+    \tikz{
+        \foreach \x/\lbl in {0/src., 0.88/prefix} {
+            \draw[draw=oiGreen, fill=white, rounded corners=0.8pt] (\x,0) rectangle ++(0.78, 0.22);
+            \node[font=\sffamily\fontsize{5.3pt}{5.3pt}\selectfont] at (\x+0.39, 0.11) {\lbl};
+        }
+    }\\[2pt]
+    Token Position $i$
+}
+
+% 2. Base Step e_0 (Gray)
+\richcard{baseA}{3.95, \yA}{2.05cm}{cardGray}{oiGray}{Base Step ($e_0$)}{
+    Frozen Decoder\\[2.5pt]
+    \tikz{
+        \foreach \k in {0,1,2,3,4} {
+            \draw[draw=oiGray, fill=oiGray!30] (\k*0.25,0) rectangle ++(0.19, 0.17);
+        }
+    }\\[2pt]
+    State $z^{(0)}$
+}
+
+% 3. Gate 0 (Blue - Ours)
+\richcard{gate0}{6.60, \yA}{2.30cm}{cardBlue}{oiBlue}{Gate 0 (Ours)}{
+    Causal Signal ($e_0$)\\[1.5pt]
+    \tikz{
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiOrange, anchor=south] at (1.12, 0.24) {$\tau_0=0.85$};
+        \draw[draw=oiGray!70, fill=white, rounded corners=0.6pt] (0,0) rectangle (1.55, 0.20);
+        \fill[oiBlue!55] (0.02,0.02) rectangle (1.30, 0.18);
+        \draw[draw=oiOrange, line width=0.95pt] (1.12, -0.03) -- (1.12, 0.24);
+    }\\[1.5pt]
+    $\mathrm{top}_1 \ge \tau_0$?
+}
+
+% 4. Refine e_1 (Gray)
+\richcard{ref1}{9.45, \yA}{2.30cm}{cardGray}{oiGray}{Refine ($e_1$)}{
+    Shared Cell\\[2.5pt]
+    \tikz{
+        \foreach \k in {0,1,2,3,4} {
+            \draw[draw=oiGray, fill=oiGray!48] (\k*0.25,0) rectangle ++(0.19, 0.17);
+        }
+    }\\[2pt]
+    $z^{(0)} \rightarrow z^{(1)}$
+}
+
+% 5. Gate 1 (Blue - Ours)
+\richcard{gate1}{12.30, \yA}{2.30cm}{cardBlue}{oiBlue}{Gate 1 (Ours)}{
+    Causal Signal ($e_1$)\\[1.5pt]
+    \tikz{
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiOrange, anchor=south] at (1.22, 0.24) {$\tau_1=0.90$};
+        \draw[draw=oiGray!70, fill=white, rounded corners=0.6pt] (0,0) rectangle (1.55, 0.20);
+        \fill[oiBlue!55] (0.02,0.02) rectangle (1.38, 0.18);
+        \draw[draw=oiOrange, line width=0.95pt] (1.22, -0.03) -- (1.22, 0.24);
+    }\\[1.5pt]
+    $\mathrm{top}_1 \ge \tau_1$?
+}
+
+% 6. Refine e_2, e_3 (Stacked Gray Cards)
+\node[draw=oiGray, fill=white, rounded corners=2.5pt, minimum width=2.35cm, minimum height=50pt] (refK_s2) at (15.27, \yA+0.12) {};
+\node[draw=oiGray, fill=white, rounded corners=2.5pt, minimum width=2.35cm, minimum height=50pt] (refK_s1) at (15.20, \yA+0.06) {};
+\richcard{refK}{15.13, \yA}{2.35cm}{cardGray}{oiGray}{Refine ($e_2, e_3$)}{
+    Shared Cell ($\times 2$)\\[2.5pt]
+    \tikz{
+        \foreach \k in {0,1,2,3,4} {
+            \draw[draw=oiGray, fill=oiGray!68] (\k*0.25,0) rectangle ++(0.19, 0.17);
+        }
+    }\\[2pt]
+    $z^{(1)} \rightarrow z^{(3)}$
+}
+
+% 7. Output Card (Green)
+\richcard{outA}{17.95, \yA}{2.35cm}{cardGreen}{oiGreen}{Output Token}{
+    \texttt{rose(x\_1) ...}\\[2.5pt]
+    \tikz{
+        \draw[draw=oiGreen, fill=white, rounded corners=1pt] (0,0) rectangle (1.65, 0.19);
+        \node[font=\sffamily\fontsize{5.3pt}{5.3pt}\selectfont, text=black] at (0.825, 0.095) {Audited $N_{\mathrm{cell}}$};
+    }\\[2pt]
+    Shared Head
+}
+
+% Main Pipeline Arrows
+\draw[->] (inA.east) -- (baseA.west);
+\draw[->] (baseA.east) -- (gate0.west);
+\draw[->] (gate0.east) -- node[tag, above=1pt] {pass} (ref1.west);
+\draw[->] (ref1.east) -- (gate1.west);
+\draw[->] (gate1.east) -- node[tag, above=1pt] {pass} (refK.west);
+\draw[->] (refK.east) -- (outA.west);
+
+% Top Early-Exit Rails (Blue)
+\draw[->, draw=oiBlue, line width=0.95pt]
+    (gate0.north) -- ++(0, 0.62) -| node[tag, pos=0.22, above=2.5pt, text=oiBlue] {\textbf{Halt}: $0$ refinements ($87\text{--}91\%$ stable)} ([xshift=-8pt]outA.north);
+
+\draw[->, draw=oiBlue, line width=0.95pt]
+    (gate1.north) -- ++(0, 0.30) -| node[tag, pos=0.20, above=2.5pt, text=oiBlue] {\textbf{Halt}: after $e_1$ ($1$ refinement)} ([xshift=8pt]outA.north);
+
+% Executed-Call Audit Bus (Bottom)
+\node[draw=oiBlue, fill=oiBlue!14, line width=1.05pt, rounded corners=2.5pt, inner xsep=8pt, inner ysep=3.2pt, align=center] (counter) at (9.45, 0.96) {
+    \textbf{\textcolor{oiBlue}{Executed-Call Audit (Forward Hooks):}} \quad
+    $N_{\mathrm{cell}} = \mathrm{base\ calls} + \mathrm{refinement\ calls}$
+};
+
+% Interception Probes on Frozen Modules
+\node[probe] (pr1) at (baseA.south) {};
+\node[probe] (pr2) at (ref1.south) {};
+\node[probe] (pr3) at (refK.south) {};
+
+\draw[dashed, draw=oiBlue, line width=0.8pt] (pr1) -- ++(0, -0.46) -| ([xshift=-2.6cm]counter.north);
+\draw[->, dashed, draw=oiBlue, line width=0.8pt] (pr2) -- (pr2 |- counter.north);
+\draw[dashed, draw=oiBlue, line width=0.8pt] (pr3) -- ++(0, -0.46) -| ([xshift=2.6cm]counter.north);
+\draw[->, dashed, draw=oiBlue, line width=0.8pt] (counter.east) -| (outA.south);
+
+\node[tag, text=oiGray, anchor=east] at (\xRight-0.25, 0.66) {Gates read only signals available before the step they control};
+
+% Background layers for Panel (a)
+\begin{pgfonlayer}{background}
+    \draw[draw=oiGray!65, fill=oiGray!4, line width=0.85pt, rounded corners=4pt]
+        (\xLeft, 0.54) rectangle (\xRight, 5.38);
+    \fill[oiGray!14, rounded corners=3.5pt] (\xLeft+0.02, 4.92) rectangle (\xRight-0.02, 5.36);
+    \draw[draw=oiGray!45, line width=0.5pt] (\xLeft, 4.92) -- (\xRight, 4.92);
+
+    \node[draw=oiGray, fill=oiGray!7, dashed, line width=0.7pt, rounded corners=3.5pt, inner sep=6.5pt,
+          fit=(baseA)(ref1)(refK)(refK_s2),
+          label={[tag, text=oiGray, anchor=south west]north west:\textbf{Frozen Recursive Sequence Model}}] {};
+\end{pgfonlayer}
+
+
+% ==============================================================================
+% PANEL (b): Latent-State Dynamics Across Architectures
+% ==============================================================================
+\node[panelBadge, anchor=west] (badgeB) at (-0.05, 0.08) {(b)};
+\node[panelTitle, right=5pt of badgeB] (titleB) {Latent-State Dynamics Across Architectures};
+
+\def\yB{-1.38}
+
+% 1. Checkpoints (Green)
+\richcard{inB}{1.35, \yB}{2.75cm}{cardGreen}{oiGreen}{Frozen Checkpoints}{
+    $\mathbf{4}$ Architectures $\times$ $\mathbf{3}$ Seeds\\[2.5pt]
+    \tikz{
+        \foreach \lbl/\x in {GRU/0, RNN/0.55, LSTM/1.10, Transf./1.75} {
+            \node[draw=oiGreen, fill=white, rounded corners=0.8pt, minimum height=10pt, inner xsep=2pt, font=\sffamily\fontsize{5.1pt}{5.1pt}\selectfont] at (\x+0.25, 0.1) {\lbl};
+        }
+    }\\[1.5pt]
+    $+1$ Mamba Probe
+}
+
+% 2. Free-Running Traces (Gray)
+\richcard{traceB}{4.70, \yB}{2.85cm}{cardGray}{oiGray}{Free-Running Traces}{
+    Greedy Decoding ($256$ ex.)\\[2.5pt]
+    \tikz{
+        \foreach \k/\d in {0/0, 1/0.62, 2/1.24, 3/1.86} {
+            \node[draw=oiGray, fill=oiGray!15, rounded corners=0.8pt, minimum width=13pt, minimum height=11pt, inner sep=0.5pt, font=\sffamily\fontsize{5.3pt}{5.3pt}\selectfont] at (\d+0.24, 0.1) {$z^{(\k)}$};
+        }
+        \draw[->, draw=oiGray] (0.50,0.1) -- (0.60,0.1);
+        \draw[->, draw=oiGray] (1.12,0.1) -- (1.22,0.1);
+        \draw[->, draw=oiGray] (1.74,0.1) -- (1.84,0.1);
+    }\\[1.5pt]
+    Depths $e_0 \dots e_3$
+}
+
+% 3. Six Trajectory Summaries (Blue - Ours)
+\richcard{sumB}{8.55, \yB}{3.85cm}{cardBlue}{oiBlue}{Six Trajectory Summaries (Ours)}{
+    Norm $\|z_k\|/\sqrt{d}$, Update, Cosine, Disp., $\Delta y$\\[2.5pt]
+    \tikz{
+        \draw[draw=oiGray!60, fill=white, rounded corners=0.6pt] (0,0) rectangle (2.65, 0.18);
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiBlue] at (1.325, 0.09) {20k Group-Bootstrap 95\% CI};
+    }\\[1.5pt]
+    Within-Model Metrics
+}
+
+% 4a. Regime 1: Bounded Gated (Green - Top Right Branch)
+\richcard{reg1B}{13.65, -0.82}{4.45cm}{cardGreen}{oiGreen}{Regime I: Bounded Gated States}{
+    \textbf{GRU, Vanilla RNN, LSTM-hid}\\
+    (norm $0.68\text{--}0.92$); updates shrink at $e_1$\\
+    $74\text{--}92\%$ of displacement in step $1$
+}
+
+% 4b. Regime 2: Unbounded Accumulators (Orange - Bottom Right Branch)
+\richcard{reg2B}{13.65, -2.02}{4.45cm}{cardOrange}{oiOrange}{Regime II: Unbounded Accumulators}{
+    \textbf{LSTM-cell, Transformer} \ (norm $5\text{--}8$)\\
+    $\cos=0.95$; norm grows steadily\\
+    updates remain collinear
+}
+
+% Explanatory Note on Far Right of Panel (b)
+\node[draw=oiGray!55, fill=white, dashed, rounded corners=2.5pt, text width=2.95cm, align=left, inner sep=4.5pt, font=\sffamily\fontsize{5.7pt}{7pt}\selectfont] (noteB) at (17.68, \yB) {
+    \textbf{Trajectory Audit Rule:}\\
+    Within-model summaries with bootstrap intervals; absolute state norms are never compared across models.
+};
+
+% Panel (b) Flow Arrows
+\draw[->] (inB.east) -- (traceB.west);
+\draw[->] (traceB.east) -- (sumB.west);
+\draw[->, draw=oiGreen, line width=0.9pt] (sumB.east) -- ++(0.35, 0) |- (reg1B.west);
+\draw[->, draw=oiOrange, line width=0.9pt] (sumB.east) -- ++(0.35, 0) |- (reg2B.west);
+\draw[->, dashed, draw=oiGray] (reg1B.east) -| (noteB.north);
+\draw[->, dashed, draw=oiGray] (reg2B.east) -| (noteB.south);
+
+% Background layers for Panel (b)
+\begin{pgfonlayer}{background}
+    \path let \p1 = (reg2B.south) in
+        node[draw=oiGray!65, fill=oiGray!4, line width=0.85pt, rounded corners=4pt, inner sep=0pt,
+             fit={(\xLeft, \y1-7pt) (\xRight, 0.32)}] (panelBBox) {};
+    \fill[oiGray!14, rounded corners=3.5pt] (\xLeft+0.02, -0.14) rectangle (\xRight-0.02, 0.30);
+    \draw[draw=oiGray!45, line width=0.5pt] (\xLeft, -0.14) -- (\xRight, -0.14);
+\end{pgfonlayer}
+
+
+% ==============================================================================
+% PANEL (c): Evolutionary Step-Size Control and Transfer
+% ==============================================================================
+\node[panelBadge, anchor=west] (badgeC) at (-0.05, -3.12) {(c)};
+\node[panelTitle, right=5pt of badgeC] (titleC) {Evolutionary Step-Size Control and Transfer};
+
+\def\yC{-4.55}
+
+% 1. Causal Signals (Green)
+\richcard{inC}{1.15, \yC}{2.35cm}{cardGreen}{oiGreen}{Causal Signals}{
+    State $z^{(k)}$ \& Prefix\\[2.5pt]
+    \tikz{
+        \foreach \lbl/\x in {$\tilde{H}$/0, $\tilde{D}$/0.46, $\tilde{A}$/0.92, $\frac{k}{K}$/1.38} {
+            \node[draw=oiGreen, fill=white, rounded corners=0.8pt, minimum width=11pt, minimum height=10pt, inner sep=0.5pt, font=\sffamily\fontsize{5.4pt}{5.4pt}\selectfont] at (\x+0.2, 0.1) {\lbl};
+        }
+    }\\[1.5pt]
+    Causal at Step $k$
+}
+
+% 2. Frozen Cell Update (Gray)
+\richcard{propC}{3.88, \yC}{2.15cm}{cardGray}{oiGray}{Frozen Cell Update}{
+    Unscaled Delta\\[2.5pt]
+    \tikz{
+        \draw[->, draw=oiGray, line width=1.15pt] (0,0.08) -- (1.40,0.08);
+        \node[font=\sffamily\fontsize{5.5pt}{5.5pt}\selectfont, text=oiGray, above] at (0.70, 0.08) {$\Delta z^{(k)}$};
+    }\\[1.5pt]
+    Depth \& Weights Fixed
+}
+
+% 3. 5-Param Policy (Blue - Ours)
+\richcard{stepC}{7.12, \yC}{3.40cm}{cardBlue}{oiBlue}{5-Param Policy (Ours)}{
+    $\alpha^{(k)} = \sigma\big(w_0 + w_1\tilde{H} + w_2\tilde{D}$\\
+    $\quad + w_3\tilde{A} + w_4\frac{k}{K}\big)$\\[2pt]
+    \tikz{
+        \draw[draw=oiGray!60, fill=white, rounded corners=0.6pt] (0,0) rectangle (1.90, 0.17);
+        \fill[oiBlue!65] (0.02,0.02) rectangle (1.22, 0.15);
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiBlue, anchor=west] at (1.96, 0.085) {$336$ evals ($45$ runs)};
+    }
+}
+
+% 4. Scaled Update (Blue - Ours)
+\richcard{modC}{10.95, \yC}{3.30cm}{cardBlue}{oiBlue}{Scaled Update (Ours)}{
+    $z^{(k+1)} = z^{(k)} + \alpha^{(k)}\Delta z^{(k)}$\\[2.5pt]
+    \tikz{
+        \draw[->, draw=oiGray!65, dashed, line width=0.8pt] (0,0.16) -- (1.05,0.16);
+        \draw[->, draw=oiBlue, line width=1.2pt] (0,0.03) -- (0.65,0.03);
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiBlue, anchor=west] at (1.12, 0.095) {Constant $N_{\mathrm{cell}}$};
+    }
+}
+
+% 5. Outer Confirm (Orange)
+\richcard{outC}{14.62, \yC}{3.05cm}{cardOrange}{oiOrange}{Outer Confirm}{
+    $640$ Held-Out Samples\\[2.5pt]
+    \tikz{
+        \draw[draw=oiOrange, fill=white, rounded corners=0.8pt] (0,0) rectangle (2.25, 0.18);
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiOrange] at (1.125, 0.09) {$1/3$ seeds pass NI};
+    }\\[1.5pt]
+    Frozen Policy Freeze
+}
+
+% 6. Cross-Architecture Transfer (Orange)
+\richcard{transC}{17.90, \yC}{2.65cm}{cardOrange}{oiOrange}{Transfer, No Search}{
+    RNN / LSTM / Transf.\\[2.5pt]
+    \tikz{
+        \draw[draw=oiOrange, fill=white, rounded corners=0.8pt] (0,0) rectangle (2.00, 0.18);
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiOrange] at (1.00, 0.09) {$4/9$ pass NI};
+    }\\[1.5pt]
+    Partial Transfer
+}
+
+% Panel (c) Flow Arrows
+\draw[->] (inC.east) -- (propC.west);
+\draw[->] (propC.east) -- (stepC.west);
+\draw[->] (stepC.east) -- (modC.west);
+\draw[->, draw=oiOrange, line width=0.85pt] (modC.east) -- (outC.west);
+\draw[->, dashed, draw=oiOrange, line width=0.85pt] (outC.east) -- (transC.west);
+
+% Background layers for Panel (c)
+\begin{pgfonlayer}{background}
+    \node[draw=oiBlue, fill=oiBlue!6, dashed, line width=0.85pt, rounded corners=3.5pt, inner sep=5.5pt,
+          fit=(stepC)(modC)] (zoneC) {};
+    \node[tag, text=oiBlue, anchor=north] (zoneCLabel) at ($(zoneC.south)+(0,-1.5pt)$) {\textbf{45 Equal-Budget Searches (336 Evals); Depth \& Weights Stay Fixed}};
+
+    \path let \p1 = (zoneCLabel.south) in
+        node[draw=oiGray!65, fill=oiGray!4, line width=0.85pt, rounded corners=4pt, inner sep=0pt,
+             fit={(\xLeft, \y1-6pt) (\xRight, -2.88)}] (panelCBox) {};
+    \fill[oiGray!14, rounded corners=3.5pt] (\xLeft+0.02, -3.34) rectangle (\xRight-0.02, -2.90);
+    \draw[draw=oiGray!45, line width=0.5pt] (\xLeft, -3.34) -- (\xRight, -3.34);
+\end{pgfonlayer}
+
+\end{tikzpicture}%
+}
+\caption{\textbf{TRACER measures recursive trajectories before gating or rescaling updates.} \textbf{(a)} A frozen recursive model produces depths $e_0\text{--}e_3$ (gray); two causal gates (blue, Ours) stop confident tokens before unexecuted steps run, while forward hooks audit $N_{\mathrm{cell}}$. \textbf{(b)} Free-running traces separate bounded gated states (green) from unbounded accumulators (orange). \textbf{(c)} At fixed depth, a five-parameter policy rescales $\Delta z^{(k)}$ via $\alpha^{(k)}$ before held-out confirmation and cross-architecture transfer (\S3).}
+\label{fig:framework}
+\end{figure*}
+
+
+\section{Experiments}
+\label{sec:exp}
+
+We evaluate TRACER on COGS, a semantic parsing benchmark that maps natural language to logical forms. Three questions share one setup: what do the extra steps execute, what do they change in the latent state, and does a step-size policy transfer?
+
+\subsection{Dataset and Protocol}
+\label{sec:data}
+
+COGS contains 24{,}155 training, 3{,}000 development, 3{,}000 test, and 21{,}000 generalization examples \citep{kim2020cogs}; the test and generalization splits were opened for the official evaluation after every threshold was frozen (Section~\ref{sec:res-halt}); they were not used to select any setting, and the other architectures are evaluated on the training subset only. Compositional generalization remains hard despite structured parsers \citep{herzig2021span,shaw2021compositional}, disentangled models \citep{zheng2022disentangled}, and scaling \citep{qiu2022evaluating,li2023slog,keysers2020measuring,furrer2020compositional}. The depth, halting, and latent studies read one fixed, group-balanced sample of 256 training examples across all models and seeds, used for model-level diagnostics with frozen weights; the search uses an inner subset fixed before search plus a single-pass outer fold of about 640 training examples; a further check applies the frozen threshold policy to the development, test, and generalization sets; the development set has prior diagnostic use and is not a fresh holdout.
+
+\subsection{Setup}
+\label{sec:setup}
+
+All experiments run on one local CPU workstation with wall-clock timing fixed at two threads. GRU, Vanilla RNN, LSTM, and Transformer are each trained at three seeds, plus a single-seed Mamba-1-Tiny boundary probe (Table~\ref{tab:models}): Adam at $10^{-3}$, batch size 32, 15 epochs, 64-dimensional embeddings and 128-dimensional hidden states for the GRU family, and width 128 for the recursive Transformer. Refinement runs up to three steps under multi-depth supervision $(0.1,0.2,0.3,0.4)$. Five algorithms search at three optimizer seeds each with 336 candidate evaluations per run. Non-inferiority (NI) holds when the lower bound of a 95\% bootstrap interval on $\Delta$EM reaches $-0.5$pp or above; the point estimate alone never decides it. Most intervals resample template groups, while the cross-architecture transfer intervals resample examples. We fixed this margin in advance as a reporting convention, not as a value derived from an application requirement. It is far below the spread between seeds: on the 256-example subset, forced-$e_3$ EM ranges over 4.7pp across the GRU seeds and over 11.3, 22.3 and 31.6pp for Vanilla RNN, Transformer and LSTM. One example of that subset is 0.39pp, however, so the subset alone cannot settle a margin of this size; we therefore recomputed every verdict at margins of $-1$, $-0.25$, $-0.1$ and $0$pp. Verdicts are reported per row and are not corrected for multiple comparisons.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Architectures. Mamba is a single-seed boundary probe.}
+\label{tab:models}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Model & Core structure & Params \\
+\midrule
+GRU & GRUCell + Bahdanau attn & 560K \\
+Vanilla RNN & RNNCell + dot attn & 343K \\
+LSTM & LSTMCell + dot attn & 689K \\
+Transformer & recursive, width 128 & 799K \\
+Mamba & Mamba-1 S6, 64 & 149K \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Design}
+\label{sec:design}
+
+The four studies run in a fixed order, each posed by the previous one. The \emph{depth study} decodes the 256 examples at $e_0$--$e_3$ for three seeds per architecture and counts repair, harm, preserve, and unresolved transitions between adjacent depths, locating where gains saturate. The \emph{halting study} places the two gates on the same rollout and compares halted decoding against forced $e_1$ and forced $e_3$, reporting EM, paired bootstrap intervals, and $N_{\mathrm{cell}}$; the executor with forward hooks verifies that skipped refinements trigger no calls, and forced-$e_0$/forced-$e_1$/forced-$e_3$ controls rule out accounting artifacts. On the test and generalization splits, four simpler halting rules serve as baselines: the first gate alone, entropy and margin gates matched to the stop rates of the frozen rule, and random halting at those rates, with every baseline setting matched on training examples only. Timing at batch sizes 1, 4, 8, and 32 measures how much of the call saving survives as wall-clock time; Transformer uses its own per-sample decoder and is reported separately. A descriptive sweep over threshold pairs and confidence signals (top-1, margin, entropy) on a single-architecture GRU fold places the frozen threshold on a flat non-inferiority plateau without reselecting it. The \emph{latent study} records $e_0$--$e_3$ trajectories for the four main architectures, keeping bounded gated states (GRU, Vanilla RNN, LSTM hidden) separate from growing accumulators (LSTM cell, Transformer); these are descriptive comparisons, not controlled cell ablations, since attention type and parameter count vary jointly. The \emph{search} ablates policy inputs in three groups---depth index, entropy, and latent-dynamics features---and records the selected $\alpha$ per depth, asking whether the gain comes from a depth schedule or content-dependent updates; the ablations do not uniquely favor either account. Seeds that meet neither non-inferiority nor a significant loss are reported as inconclusive, and negative cases are reported alongside positive ones.
+
+\section{Results and Analysis}
+\label{sec:results}
+
+This section answers the three questions in order: are the counted extra steps really executed, what changes inside the latent state, and does a tuned update rule survive transfer? Every claim is backed by a table or figure computed from the released result files.
+
+\subsection{Depth Gains Saturate After the First Refinement}
+\label{sec:res-depth}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_depth.png}
+\caption{Forced exact match by depth. Lines are seed means; shaded bands span three seeds (256 group-balanced examples).}
+\label{fig:depth}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Forced exact match by depth, seed-averaged (256 group-balanced examples).}
+\label{tab:depth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Architecture & $e_0$ & $e_1$ & $e_2$ & $e_3$ \\
+\midrule
+GRU & $0.749$ & $0.868$ & $0.870$ & $0.871$ \\
+Vanilla RNN & $0.298$ & $0.479$ & $0.491$ & $0.487$ \\
+LSTM & $0.215$ & $0.411$ & $0.415$ & $0.423$ \\
+Transformer & $0.654$ & $0.815$ & $0.803$ & $0.792$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:depth} and Table~\ref{tab:depth} show what depth adds. Exact match rises sharply from $e_0$ to $e_1$ and then flattens: on GRU, Vanilla RNN, and LSTM the first refinement delivers 94--98\% of the gain reached at $e_3$. Transformer also peaks by $e_1$---then slowly degrades, a hint that extra steps are not free even before we look at the latent state. Adjacent-depth transitions (Figure~\ref{fig:transitions}) explain the pattern: repairs concentrate in the first refinement, falling from 0.173 at $e_0\!\to\!e_1$ to 0.021 and then 0.011, while preserved predictions rise from 0.471 to 0.632. Harm stays below 0.02 on average but reaches 0.043 on Transformer at $e_1\!\to\!e_2$, so further refinement is not uniformly safe. Unresolved predictions hover near 0.35 (0.59 on LSTM)---inputs that extra compute could in principle fix but does not.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_transitions.png}
+\caption{Prediction transitions between adjacent depths, averaged over 12 architecture-seeds.}
+\label{fig:transitions}
+\end{figure}
+
+\subsection{Confidence Halting Saves Calls Without Losing Accuracy}
+\label{sec:res-halt}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Threshold halting on the 256-example evaluation subset. $\Delta$EM is relative to forced $e_3$; NI requires LCB$_{95}\geq-0.5$pp; $N_{\mathrm{cell}}$ is the halt-to-forced-$e_3$ call ratio. Nine seeds are non-inferior, two significantly worse ($\times$), one inconclusive ($?$). Intervals of $[0.00,0.00]$ mark rows without a discordant pair (see text).}
+\label{tab:halt12}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Architecture & Seed & forced-$e_3$ EM & halt EM & $\Delta$EM (pp) & 95\% CI & $N_{\mathrm{cell}}$ & NI \\
+\midrule
+GRU & $s_0$ & $0.879$ & $0.879$ & $+0.00$ & $[0.00,0.00]$ & 0.266 & \checkmark \\
+GRU & $s_1$ & $0.844$ & $0.844$ & $+0.00$ & $[0.00,0.00]$ & 0.268 & \checkmark \\
+GRU & $s_2$ & $0.891$ & $0.891$ & $+0.00$ & $[0.00,0.00]$ & 0.267 & \checkmark \\
+Vanilla RNN & $s_0$ & $0.434$ & $0.438$ & $+0.39$ & $[0.00,1.17]$ & 0.317 & \checkmark \\
+Vanilla RNN & $s_1$ & $0.547$ & $0.551$ & $+0.39$ & $[0.00,1.17]$ & 0.324 & \checkmark \\
+Vanilla RNN & $s_2$ & $0.480$ & $0.461$ & $-1.95$ & $[-3.91,-0.39]$ & 0.322 & $\times$ \\
+LSTM & $s_0$ & $0.629$ & $0.629$ & $+0.00$ & $[0.00,0.00]$ & 0.302 & \checkmark \\
+LSTM & $s_1$ & $0.312$ & $0.312$ & $+0.00$ & $[0.00,0.00]$ & 0.320 & \checkmark \\
+LSTM & $s_2$ & $0.328$ & $0.328$ & $+0.00$ & $[0.00,0.00]$ & 0.324 & \checkmark \\
+Transformer & $s_0$ & $0.871$ & $0.848$ & $-2.34$ & $[-5.47,0.78]$ & 0.260 & $?$ \\
+Transformer & $s_1$ & $0.648$ & $0.703$ & $+5.47$ & $[1.17,10.16]$ & 0.262 & \checkmark \\
+Transformer & $s_2$ & $0.855$ & $0.809$ & $-4.69$ & $[-7.81,-1.95]$ & 0.267 & $\times$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:halt12} gives the accuracy--compute result on the 256-example training subset. The fixed-threshold rule is non-inferior or better on 9 of 12 architecture-seeds, significantly worse on two (Vanilla RNN $s_2$: $-1.95$pp; Transformer $s_2$: $-4.69$pp), and inconclusive on one (Transformer $s_0$). The $N_{\mathrm{cell}}$ ratio of 0.260--0.324 means 68--74\% fewer executed decoder and refinement calls. The split tracks the depth curves: halting is safe exactly where accuracy saturates after $e_1$ (all GRU and LSTM seeds, Vanilla RNN $s_0$/$s_1$) and harmful where later depths still change predictions (Vanilla RNN $s_2$, both negative Transformer seeds peak at $e_1$ but keep moving). For six of the nine non-inferior seeds (all GRU and LSTM seeds), halted and forced-$e_3$ have the same exact-match outcome on every stored example, which makes the interval $[0.00,0.00]$. Such an interval reflects the absence of discordant pairs rather than a measured precision: with none in 256 examples, the 95\% upper bound on the rate of discordant examples is 1.16\%, so the subset alone cannot establish non-inferiority at a margin of 0.5pp. Verdicts follow the pre-defined non-inferiority bound rather than point estimates: across the three Transformer seeds, outcomes span $-4.69$pp to $+5.47$pp, showing high sensitivity to initialization.
+
+The call reduction is measured on executed calls rather than inferred from the intended depth. Across GRU, Vanilla RNN, and LSTM, all 12 settings under forced $e_0$, forced $e_1$, forced $e_3$, and threshold halting match the reference decoder exactly, forward-hook row counts satisfy both identities in all 24 checks, and under forced $e_0$ the instrumented decoder triggers zero refinement calls on all 52{,}458 generated tokens. Table~\ref{tab:wall} converts calls into time: the active-subset executor runs at 0.430--0.640 of forced-$e_3$ wall-clock, saving 36--42\% at $b{=}32$---less than the call saving because base steps, attention, output projection, and per-step Python work are shared by both decoding regimes and invisible to $N_{\mathrm{cell}}$. A per-sample Transformer executor gives 0.297 under a different protocol and is never combined with these ratios.
+
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\caption{The frozen rule on the official COGS splits, GRU seeds (EM in \%; $\Delta$ in pp). Every row is non-inferior to forced $e_3$ at the $-0.5$pp margin; at margin 0, all three test rows and generalization $s_2$ are non-inferior, generalization $s_0$ is worse, and generalization $s_1$ is inconclusive; the 95\% CIs of $\Delta$ vs.\ $e_3$ are $[0.00,0.00]$, $[0.00,0.17]$, $[0.00,0.17]$ (test) and $[-0.10,-0.02]$, $[-0.05,0.01]$, $[0.00,0.00]$ (gen). Calls are the call ratios against $e_3$/$e_1$. Only the GRU was evaluated on these splits, with thresholds chosen on a GRU training fold.}
+\label{tab:testgen}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Split & Seed & $e_1$ & $e_3$ & Halt & $\Delta_{e_3}$ & $\Delta_{e_1}$ & Calls \\
+\midrule
+test & $s_0$ & 95.27 & 95.60 & 95.60 & $+0.00$ & $+0.33$ & 0.26/0.52 \\
+test & $s_1$ & 96.80 & 96.70 & 96.77 & $+0.07$ & $-0.03$ & 0.26/0.51 \\
+test & $s_2$ & 96.93 & 96.80 & 96.87 & $+0.07$ & $-0.07$ & 0.26/0.52 \\
+gen & $s_0$ & 21.91 & 26.70 & 26.64 & $-0.06$ & $+4.74$ & 0.30/0.60 \\
+gen & $s_1$ & 26.84 & 31.79 & 31.77 & $-0.02$ & $+4.93$ & 0.32/0.64 \\
+gen & $s_2$ & 8.56 & 9.33 & 9.33 & $+0.00$ & $+0.77$ & 0.32/0.64 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:testgen} moves the comparison to the official splits for the GRU. Halting is non-inferior to forced $e_3$ on all six seed-split pairs at the $-0.5$pp margin and uses 26\% of its calls on test and 30--32\% on generalization. Forced $e_1$ is the stronger baseline on test: halting matches its exact match ($+0.33$, $-0.03$ and $-0.07$pp) with about half of its calls. On the generalization split, forced $e_1$ loses 0.8--5.0pp relative to forced $e_3$, and halting keeps the accuracy of forced $e_3$ with 60--64\% of the calls of forced $e_1$. At a margin of 0pp, generalization seed $s_0$ is significantly below forced $e_3$ ($-0.06$pp: 12 examples lost, none gained) and $s_1$ is inconclusive. Matched on training examples to the stop rates of the frozen rule, random halting falls to the accuracy of forced $e_0$ (about 92\% on test, 0.3\% on generalization). A margin gate differs from the top-1 gate on at most one stored example per seed-split pair (never on test), so this is agreement of exact-match outcomes rather than token sequences; an entropy gate is 0.2pp lower on test but 0.8pp above forced $e_3$ for one generalization seed. The first gate alone gives the same exact match on five of the six pairs at 4--7\% more calls. Ten of the 21 generalization categories stay near zero for every policy.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Halt/forced-$e_3$ median wall-clock ratio of the active-subset executor (two CPU threads, 2 warmup + 10 interleaved passes; $b{=}1$: 16 samples, $b{=}4/8/32$: 64). The per-sample Transformer executor (0.297) is a separate protocol.}
+\label{tab:wall}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & $b{=}1$ & $b{=}4$ & $b{=}8$ & $b{=}32$ \\
+\midrule
+GRU & 0.439 & 0.440 & 0.484 & 0.577 \\
+Vanilla RNN & 0.452 & 0.468 & 0.555 & 0.640 \\
+LSTM & 0.430 & 0.471 & 0.538 & 0.611 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Latent States Split into Two Regimes}
+\label{sec:res-latent}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\caption{Latent-dynamics summaries per architecture, seed mean [min--max] over three seeds (256 group-balanced samples, free-running greedy decoding). Norm is $\lVert z_k\rVert/\sqrt d$; pred.\ change is the per-depth rate from $e_1$ to $e_3$, a property of the prediction trajectory that the LSTM hidden and cell readouts share. Bounded gated states (GRU, Vanilla RNN, LSTM hidden) saturate after the first refinement; unbounded accumulators (LSTM cell state, norm 5--8, and Transformer) keep changing. The single-seed Mamba probe ($e_3=0.246$, below the 0.30 gate) is descriptive only.}
+\label{tab:latstat}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Architecture & State & norm ($e_0$) & update ($e_1$) & cosine ($e_2$) & pred.\ change \\
+\midrule
+GRU & hidden & 0.89 $[0.89,0.90]$ & 0.70 $[0.70,0.70]$ & 0.20 $[0.19,0.21]$ & 0.0057$\to$0.0005 \\
+Vanilla RNN & hidden & 0.92 $[0.92,0.92]$ & 0.87 $[0.86,0.89]$ & 0.09 $[0.07,0.10]$ & 0.0225$\to$0.0042 \\
+LSTM & hidden & 0.69 $[0.68,0.69]$ & 0.48 $[0.47,0.48]$ & 0.38 $[0.36,0.39]$ & 0.0246$\to$0.0041 \\
+LSTM & cell & 6.89 $[5.47,7.86]$ & 2.84 $[2.45,3.10]$ & 0.55 $[0.54,0.57]$ & 0.0246$\to$0.0041 \\
+Transformer & latent & 5.38 $[5.16,5.63]$ & 1.79 $[1.75,1.83]$ & 0.95 $[0.94,0.96]$ & 0.0092$\to$0.0027 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:latstat} summarizes the six trajectory metrics; token-level values are averaged within each example before a 20{,}000-resample group-cluster bootstrap. Two regimes separate cleanly. Bounded gated states stay between 0.68 and 0.92 in normalized norm, shrink their updates with depth, and carry 74--92\% of their total displacement in the first refinement. Unbounded accumulators (LSTM cell state, Transformer) have normalized state norms in the 5--8 range and keep changing. Direction separates the regimes most sharply: at $e_2$ the bounded group's update cosine is 0.07--0.39 while the Transformer reaches 0.95---its updates stay collinear and the norm keeps growing, which is exactly why halting hurts where its accuracy still moves. Prediction-change rates decline with depth in every architecture. These are within-model descriptors, not cross-architecture rankings: absolute norms are not comparable across models, and the Mamba probe (norm $\approx$1.3--1.5, no $e_3$ gate passed) is excluded from the four-architecture statistics.
+
+\subsection{Step-Size Search: A Secondary Result}
+\label{sec:res-search}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{The 45-search study (3 model seeds $\times$ 5 algorithms $\times$ 3 optimizer seeds, 336 evaluations each). Mean/median gain in pp over the $\alpha\equiv1$ baseline on the 192-example inner subset (one example $=0.52$pp); win rate over all runs; Conv.\ is the mean first evaluation reaching the run's final best (zero-gain runs excluded).}
+\label{tab:opt5}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Algorithm & Mean & Median & Std & Win & Conv. \\
+\midrule
+RS & $+0.64$ & $+0.52$ & 0.63 & 67\% & 100 \\
+GA & $+0.81$ & $+0.52$ & 0.64 & 89\% & 71 \\
+MGA & $+0.46$ & $+0.52$ & 0.17 & 89\% & 62 \\
+DE & $+0.81$ & $+0.52$ & 0.53 & 89\% & 129 \\
+sepCMA & $+0.41$ & $+0.52$ & 0.35 & 67\% & 87 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:opt5} aggregates all 45 searches. All five optimizers reach the same median gain of $+0.52$pp---exactly one inner-subset example---with means from $+0.41$pp (sep-CMA-ES) to $+0.81$pp (GA, DE) and win rates of 67--89\%. The five optimizers converge on average within 62--129 evaluations, after which additional budget yields no further accuracy gains. Three facts cap the conclusion: baseline EM has a standard deviation of 2.4pp across model seeds, several times the search effect; random search is competitive, so no optimizer wins consistently at three optimizer seeds; and the 192-example subset imposes a resolution floor of $\pm0.52$pp on any gain. Taken together, the search yields modest gains bounded by the evaluation granularity ($\pm0.52$pp).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Outer-fold confirmation of the three GRU step-size policies ($n{=}640$ per seed). Only seed 2 meets the $-0.5$pp bound; seed 0 misses it by 0.019pp and would meet it at $-1$pp. No seed is significantly worse ($?$: not non-inferior).}
+\label{tab:alpha_confirm}
+\begin{tabular}{@{}llccl@{}}
+\toprule
+Seed & Best & Outer $\Delta$EM (pp) & 95\% CI (pp) & NI \\
+\midrule
+$s_0$ & DE & $+0.000$ & $[-0.519,+0.527]$ & $?$ \\
+$s_1$ & GA & $-0.469$ & $[-1.357,+0.000]$ & $?$ \\
+$s_2$ & DE & $+0.000$ & $[-0.469,+0.538]$ & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\caption{Frozen GRU-$s_0$ step-size policy applied without target search: per-seed EM difference vs.\ forced $e_3$ (pp). $\checkmark$ $=$ non-inferior.}
+\label{tab:trans}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Target & Seed & $\Delta$EM & 95\% CI (pp) & NI \\
+\midrule
+Vanilla RNN & 0 & $-0.39$ & $[-1.17,0.00]$ & \\
+Vanilla RNN & 1 & $+1.17$ & $[-0.39,3.12]$ & \checkmark \\
+Vanilla RNN & 2 & $+0.39$ & $[0.00,1.17]$ & \checkmark \\
+LSTM & 0 & $-0.78$ & $[-1.95,0.00]$ & \\
+LSTM & 1 & $+0.78$ & $[-0.78,2.34]$ & \\
+LSTM & 2 & $-0.39$ & $[-1.17,0.00]$ & \\
+Transformer & 0 & $+2.34$ & $[0.00,4.69]$ & \checkmark \\
+Transformer & 1 & $+3.52$ & $[0.39,6.64]$ & \checkmark \\
+Transformer & 2 & $-0.39$ & $[-2.73,1.95]$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Most inner-subset gains do not survive freezing and evaluation on held-out data. On the 640-sample outer fold (Table~\ref{tab:alpha_confirm}), only seed 2 passes the non-inferiority bound at $-0.5$pp, and none does at $-0.25$pp or tighter; seed 0 misses it by 0.019pp, seed 1 does not meet it, and no seed is significantly worse. Policies are selected on the inner fold before the outer fold is read, so Table~\ref{tab:alpha_confirm} reports one selected policy per seed for diagnosis, not for selection. The stored outer labels are DE for $s_0$, GA for $s_1$, and DE for $s_2$; seven current $s_0$ search files and two current $s_2$ files tie the stored inner-best EM, and the selected genotypes were not stored. The table therefore reports selected-policy outcomes, not an algorithm comparison. Transfer is partial (Table~\ref{tab:trans}): the GA policy frozen on GRU seed 0, applied unchanged to nine target seeds, is non-inferior on four, inconclusive on five, and significantly worse on none. This is partial transfer under one protocol; nine target seeds do not support a ranking of architectures.
+
+Finally, the frozen threshold rule evaluated on the 3{,}000-example development set meets the $-0.5$pp bound on all three seeds, with $\Delta$EM of $-0.10$, $-0.07$ and $+0.20$pp against each seed's frozen base depth and call ratios within 0.003 of the training folds; none of the three meets the bound at a margin of $-0.1$pp or tighter.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+The benefit of recursion is not spread evenly across depths. On several seeds the model has settled after the first refinement; a causal threshold removes the remaining steps without losing accuracy on most architecture-seeds, while two seeds do lose accuracy (Vanilla RNN $s_2$ and Transformer $s_2$). Where each depth curve saturates decides what halting saves. For the GRU this also holds on the official test and generalization splits, at 26--32\% of the calls.
+
+Latent trajectories characterize the split. Bounded gated states shrink their updates after the first refinement; unbounded states keep accumulating along a consistent direction. The saturation pattern is characteristic of the bounded gated regime rather than a universal property of recursion, and absolute state norms should not be read as a ranking.
+
+As a secondary result, evolutionary search changes little: the median gain is one sample of the 192-example inner subset, no optimizer wins consistently, one of the three selected policies passes outer confirmation, and the GRU seed-0 GA transfer policy is non-inferior on four of nine transfers.
+
+TRACER records token-level predictions and latent states, decides whether another step is worth running, and tests how far a tuned update travels. Knowing when an extra step helps, and where a control rule fails, matters as much as adding depth.
+
+\section*{Limitations}
+To enable exhaustive token-level trajectory logging and 45-run evolutionary searches, we deliberately work with compact architectures and three random seeds per architecture. The primary task is a single semantic parsing dataset (COGS), and the observed patterns should not be assumed to carry to large language models or broader reasoning workloads. Experiments ran on CPU with a fixed two-thread setting, so the wall-clock numbers describe this setting rather than large-scale GPU serving or much deeper recursion; whether the latent dynamics and control rules persist in those regimes remains open. Only the GRU was evaluated on the official test and generalization splits, and its thresholds were chosen on a GRU training fold; the conclusions for the other architectures rest on the 256-example training subset.
+
+\bibliography{references}
+
+\end{document}

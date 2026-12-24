@@ -1,0 +1,3562 @@
+{
+  "script": "review_e9_audit",
+  "mode": "smoke",
+  "passed": false,
+  "n_checks": 336,
+  "checks": [
+    {
+      "name": "input_manifest",
+      "passed": true,
+      "details": {
+        "files": 125,
+        "errors": []
+      }
+    },
+    {
+      "name": "e9_report_schema",
+      "passed": true,
+      "details": []
+    },
+    {
+      "name": "cogs_manifest_train",
+      "passed": true,
+      "details": {
+        "rows": 24155,
+        "raw_sha256": "5255c18d464a4a7da3c327c6b52d6adcff30eab103a364732fb8f0a07504a635",
+        "normalized_sha256": "220b3804b562c0156ee986eff1bdd15c27e52142549362a64f57baf86e304c78",
+        "manifest_sha256": "220b3804b562c0156ee986eff1bdd15c27e52142549362a64f57baf86e304c78",
+        "manifest_rows": 24155
+      }
+    },
+    {
+      "name": "cogs_manifest_dev",
+      "passed": true,
+      "details": {
+        "rows": 3000,
+        "raw_sha256": "333d990473175c8dac0a00d03ef94b8cac81d00ed442f1ac42d07acda06c2f6c",
+        "normalized_sha256": "ab66388a309c7ac1ad210c781a6a0ce12281a9ef24619a12422a752cef61bc21",
+        "manifest_sha256": "ab66388a309c7ac1ad210c781a6a0ce12281a9ef24619a12422a752cef61bc21",
+        "manifest_rows": 3000
+      }
+    },
+    {
+      "name": "cogs_manifest_test",
+      "passed": true,
+      "details": {
+        "rows": 3000,
+        "raw_sha256": "7b623cd196d8479c2232600a3c8405a54c5ac3fc23fa30a1285f94bcf0922c0b",
+        "normalized_sha256": "68f8e51e9f6d9cd22d64efe68dd21d7ea5ba327e9a2359481030161aea757035",
+        "manifest_sha256": "68f8e51e9f6d9cd22d64efe68dd21d7ea5ba327e9a2359481030161aea757035",
+        "manifest_rows": 3000
+      }
+    },
+    {
+      "name": "cogs_manifest_gen",
+      "passed": true,
+      "details": {
+        "rows": 21000,
+        "raw_sha256": "44f5e1fbef41d3ecb58018ee40eef44d93d96c10c460195526fd81073974e11e",
+        "normalized_sha256": "d013d9eee0bafc153f8decc85f42814ac97260f84964d980e1e2b84577b82361",
+        "manifest_sha256": "d013d9eee0bafc153f8decc85f42814ac97260f84964d980e1e2b84577b82361",
+        "manifest_rows": 21000
+      }
+    },
+    {
+      "name": "gate_train_rows",
+      "passed": true,
+      "details": 2417
+    },
+    {
+      "name": "balanced_256_manifest",
+      "passed": true,
+      "details": []
+    },
+    {
+      "name": "outer_fold_s0",
+      "passed": true,
+      "details": {
+        "n": 645,
+        "groups": 140,
+        "first640_groups": 139,
+        "p3r3_id_order_match": true,
+        "p3r3_group_order_match": true,
+        "note": "P3R3 corroborates row order only; its outcomes are a different policy"
+      }
+    },
+    {
+      "name": "outer_fold_s1",
+      "passed": true,
+      "details": {
+        "n": 645,
+        "groups": 140,
+        "first640_groups": 139,
+        "p3r3_id_order_match": true,
+        "p3r3_group_order_match": true,
+        "note": "P3R3 corroborates row order only; its outcomes are a different policy"
+      }
+    },
+    {
+      "name": "outer_fold_s2",
+      "passed": true,
+      "details": {
+        "n": 645,
+        "groups": 140,
+        "first640_groups": 139,
+        "p3r3_id_order_match": true,
+        "p3r3_group_order_match": true,
+        "note": "P3R3 corroborates row order only; its outcomes are a different policy"
+      }
+    },
+    {
+      "name": "stage2_schema_gru_s0",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/stage2/gru_eval_s0.json",
+        "errors": []
+      }
+    },
+    {
+      "name": "stage2_schema_gru_s1",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/stage2/gru_eval_s1.json",
+        "errors": []
+      }
+    },
+    {
+      "name": "stage2_schema_gru_s2",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/stage2/gru_eval_s2.json",
+        "errors": []
+      }
+    },
+    {
+      "name": "stage2_schema_rnn_s0",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/stage2/rnn_eval_s0.json",
+        "errors": []
+      }
+    },
+    {
+      "name": "stage2_schema_rnn_s1",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/stage2/rnn_eval_s1.json",
+        "errors": []
+      }
+    },
+    {
+      "name": "stage2_schema_rnn_s2",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/stage2/rnn_eval_s2.json",
+        "errors": []
+      }
+    },
+    {
+      "name": "stage2_schema_lstm_s0",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/stage2/lstm_eval_s0.json",
+        "errors": []
+      }
+    },
+    {
+      "name": "stage2_schema_lstm_s1",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/stage2/lstm_eval_s1.json",
+        "errors": []
+      }
+    },
+    {
+      "name": "stage2_schema_lstm_s2",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/stage2/lstm_eval_s2.json",
+        "errors": []
+      }
+    },
+    {
+      "name": "stage2_schema_t1_s0",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/stage2/t1_eval_s0.json",
+        "errors": []
+      }
+    },
+    {
+      "name": "stage2_schema_t1_s1",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/stage2/t1_eval_s1.json",
+        "errors": []
+      }
+    },
+    {
+      "name": "stage2_schema_t1_s2",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/stage2/t1_eval_s2.json",
+        "errors": []
+      }
+    },
+    {
+      "name": "e4_schema_s0",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/supp/e4_dev_per_sample_s0.jsonl",
+        "errors": []
+      }
+    },
+    {
+      "name": "e4_schema_s1",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/supp/e4_dev_per_sample_s1.jsonl",
+        "errors": []
+      }
+    },
+    {
+      "name": "e4_schema_s2",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/supp/e4_dev_per_sample_s2.jsonl",
+        "errors": []
+      }
+    },
+    {
+      "name": "e8_schema_test_s0",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/supp/e8_test_gen_baselines_per_sample_test_s0.jsonl",
+        "errors": []
+      }
+    },
+    {
+      "name": "e8_schema_test_s1",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/supp/e8_test_gen_baselines_per_sample_test_s1.jsonl",
+        "errors": []
+      }
+    },
+    {
+      "name": "e8_schema_test_s2",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/supp/e8_test_gen_baselines_per_sample_test_s2.jsonl",
+        "errors": []
+      }
+    },
+    {
+      "name": "e8_schema_gen_s0",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/supp/e8_test_gen_baselines_per_sample_gen_s0.jsonl",
+        "errors": []
+      }
+    },
+    {
+      "name": "e8_schema_gen_s1",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/supp/e8_test_gen_baselines_per_sample_gen_s1.jsonl",
+        "errors": []
+      }
+    },
+    {
+      "name": "e8_schema_gen_s2",
+      "passed": true,
+      "details": {
+        "path": "runs/gate_exp/supp/e8_test_gen_baselines_per_sample_gen_s2.jsonl",
+        "errors": []
+      }
+    },
+    {
+      "name": "case_registry",
+      "passed": true,
+      "details": {
+        "rows": 51,
+        "per_example": 48
+      }
+    },
+    {
+      "name": "paper_table_mapping",
+      "passed": true,
+      "details": {
+        "aux_numbers": {
+          "tab:halt12": 3,
+          "tab:testgen": 4,
+          "tab:opt5": 7,
+          "tab:alpha_confirm": 8,
+          "tab:trans": 9
+        },
+        "source_positions": {
+          "tab:halt12": 40714,
+          "tab:testgen": 44729,
+          "tab:opt5": 50077,
+          "tab:alpha_confirm": 51517,
+          "tab:trans": 52071
+        }
+      }
+    },
+    {
+      "name": "search_file_count_s0",
+      "passed": true,
+      "details": 15
+    },
+    {
+      "name": "search_file_count_s1",
+      "passed": true,
+      "details": 15
+    },
+    {
+      "name": "search_file_count_s2",
+      "passed": true,
+      "details": 15
+    },
+    {
+      "name": "search_file_count_total",
+      "passed": true,
+      "details": 45
+    },
+    {
+      "name": "policy_tie_counts",
+      "passed": true,
+      "details": {
+        "0": 7,
+        "1": 1,
+        "2": 2
+      }
+    },
+    {
+      "name": "transfer_genotype_identity",
+      "passed": true,
+      "details": {
+        "gru_s0": true,
+        "gru_s1": true,
+        "gru_s2": true,
+        "rnn_s0": true,
+        "rnn_s1": true,
+        "rnn_s2": true,
+        "lstm_s0": true,
+        "lstm_s1": true,
+        "lstm_s2": true,
+        "t1_s0": true,
+        "t1_s1": true,
+        "t1_s2": true
+      }
+    },
+    {
+      "name": "current_de_candidates_differ_from_transfer_ga",
+      "passed": true,
+      "details": [
+        "runs/gate_exp/stage2/stage2_gru_s0_DE_oseed0.json",
+        "runs/gate_exp/stage2/stage2_gru_s0_DE_oseed1.json",
+        "runs/gate_exp/stage2/stage2_gru_s0_DE_oseed2.json"
+      ]
+    },
+    {
+      "name": "outer_log_label_s0",
+      "passed": true,
+      "details": "DE"
+    },
+    {
+      "name": "outer_log_label_s1",
+      "passed": true,
+      "details": "GA"
+    },
+    {
+      "name": "outer_log_label_s2",
+      "passed": true,
+      "details": "DE"
+    },
+    {
+      "name": "train_raw_working_normalized_identity",
+      "passed": true,
+      "details": {
+        "rows": 24155,
+        "raw_sha256": "5255c18d464a4a7da3c327c6b52d6adcff30eab103a364732fb8f0a07504a635",
+        "normalized_sha256": "220b3804b562c0156ee986eff1bdd15c27e52142549362a64f57baf86e304c78",
+        "manifest_sha256": "220b3804b562c0156ee986eff1bdd15c27e52142549362a64f57baf86e304c78",
+        "manifest_rows": 24155
+      }
+    },
+    {
+      "name": "dev_raw_working_normalized_identity",
+      "passed": true,
+      "details": {
+        "rows": 3000,
+        "raw_sha256": "333d990473175c8dac0a00d03ef94b8cac81d00ed442f1ac42d07acda06c2f6c",
+        "normalized_sha256": "ab66388a309c7ac1ad210c781a6a0ce12281a9ef24619a12422a752cef61bc21",
+        "manifest_sha256": "ab66388a309c7ac1ad210c781a6a0ce12281a9ef24619a12422a752cef61bc21",
+        "manifest_rows": 3000
+      }
+    },
+    {
+      "name": "cycle_a_e8_audit_crosscheck",
+      "passed": true,
+      "details": {
+        "mode": "full",
+        "passed": true,
+        "failures": 0,
+        "rows": 60
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s0/halting_vs_forced_e3/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s0/halting_vs_forced_e3/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s0/halting_vs_forced_e3/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 87.890625,
+        "stored": 87.891,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s0/halting_vs_forced_e3/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 87.890625,
+        "stored": 87.891,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s0/halting_vs_forced_e3/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 0,
+          "loss": 0,
+          "n_discordant": 0,
+          "p_value": 1.0
+        },
+        "stored": {
+          "loss_pairs": 0,
+          "gain_pairs": 0,
+          "n_discordant": 0
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s0/halting_vs_forced_e3/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 1.0,
+        "stored": 1.0
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s0/halting_vs_forced_e3/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 0.0,
+        "stored": 0.0,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s0/halting_vs_forced_e3/zero_upper95",
+      "passed": true,
+      "details": {
+        "recomputed": 1.1633876163163248,
+        "stored": 1.163,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s0/halting_vs_forced_e3/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.0,
+          "lo": 0.0,
+          "hi": 0.0
+        },
+        "alternative": {
+          "point": 0.0,
+          "lo": 0.0,
+          "hi": 0.0
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s0/halting_vs_forced_e1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s0/halting_vs_forced_e1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s0/halting_vs_forced_e1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 87.890625,
+        "stored": 87.891,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s0/halting_vs_forced_e1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 87.109375,
+        "stored": 87.109,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s0/halting_vs_forced_e1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 4,
+          "loss": 2,
+          "n_discordant": 6,
+          "p_value": 0.6875
+        },
+        "stored": {
+          "loss_pairs": 2,
+          "gain_pairs": 4,
+          "n_discordant": 6
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s0/halting_vs_forced_e1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 0.6875,
+        "stored": 0.6875000000000016
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s0/halting_vs_forced_e1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 0.78125,
+        "stored": 0.7812,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s0/halting_vs_forced_e1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.0078125,
+          "lo": -0.0078125,
+          "hi": 0.03125
+        },
+        "alternative": {
+          "point": 0.0078125,
+          "lo": -0.0078125,
+          "hi": 0.03125
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s1/halting_vs_forced_e3/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s1/halting_vs_forced_e3/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s1/halting_vs_forced_e3/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 84.375,
+        "stored": 84.375,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s1/halting_vs_forced_e3/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 84.375,
+        "stored": 84.375,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s1/halting_vs_forced_e3/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 0,
+          "loss": 0,
+          "n_discordant": 0,
+          "p_value": 1.0
+        },
+        "stored": {
+          "loss_pairs": 0,
+          "gain_pairs": 0,
+          "n_discordant": 0
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s1/halting_vs_forced_e3/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 1.0,
+        "stored": 1.0
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s1/halting_vs_forced_e3/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 0.0,
+        "stored": 0.0,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s1/halting_vs_forced_e3/zero_upper95",
+      "passed": true,
+      "details": {
+        "recomputed": 1.1633876163163248,
+        "stored": 1.163,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s1/halting_vs_forced_e3/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.0,
+          "lo": 0.0,
+          "hi": 0.0
+        },
+        "alternative": {
+          "point": 0.0,
+          "lo": 0.0,
+          "hi": 0.0
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s1/halting_vs_forced_e1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s1/halting_vs_forced_e1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s1/halting_vs_forced_e1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 84.375,
+        "stored": 84.375,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s1/halting_vs_forced_e1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 84.375,
+        "stored": 84.375,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s1/halting_vs_forced_e1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 3,
+          "loss": 3,
+          "n_discordant": 6,
+          "p_value": 1.0
+        },
+        "stored": {
+          "loss_pairs": 3,
+          "gain_pairs": 3,
+          "n_discordant": 6
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s1/halting_vs_forced_e1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 1.0,
+        "stored": 1.0
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s1/halting_vs_forced_e1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 0.0,
+        "stored": 0.0,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s1/halting_vs_forced_e1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.0,
+          "lo": -0.01171875,
+          "hi": 0.021582031249999967
+        },
+        "alternative": {
+          "point": 0.0,
+          "lo": -0.01171875,
+          "hi": 0.021582031249999967
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s2/halting_vs_forced_e3/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s2/halting_vs_forced_e3/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s2/halting_vs_forced_e3/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 89.0625,
+        "stored": 89.062,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s2/halting_vs_forced_e3/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 89.0625,
+        "stored": 89.062,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s2/halting_vs_forced_e3/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 0,
+          "loss": 0,
+          "n_discordant": 0,
+          "p_value": 1.0
+        },
+        "stored": {
+          "loss_pairs": 0,
+          "gain_pairs": 0,
+          "n_discordant": 0
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s2/halting_vs_forced_e3/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 1.0,
+        "stored": 1.0
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s2/halting_vs_forced_e3/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 0.0,
+        "stored": 0.0,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s2/halting_vs_forced_e3/zero_upper95",
+      "passed": true,
+      "details": {
+        "recomputed": 1.1633876163163248,
+        "stored": 1.163,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s2/halting_vs_forced_e3/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.0,
+          "lo": 0.0,
+          "hi": 0.0
+        },
+        "alternative": {
+          "point": 0.0,
+          "lo": 0.0,
+          "hi": 0.0
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s2/halting_vs_forced_e1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s2/halting_vs_forced_e1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s2/halting_vs_forced_e1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 89.0625,
+        "stored": 89.062,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s2/halting_vs_forced_e1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 89.0625,
+        "stored": 89.062,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s2/halting_vs_forced_e1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 4,
+          "loss": 4,
+          "n_discordant": 8,
+          "p_value": 1.0
+        },
+        "stored": {
+          "loss_pairs": 4,
+          "gain_pairs": 4,
+          "n_discordant": 8
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s2/halting_vs_forced_e1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 1.0,
+        "stored": 1.0
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s2/halting_vs_forced_e1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 0.0,
+        "stored": 0.0,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/GRU s2/halting_vs_forced_e1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.0,
+          "lo": -0.01953125,
+          "hi": 0.019726562499999933
+        },
+        "alternative": {
+          "point": 0.0,
+          "lo": -0.01953125,
+          "hi": 0.019726562499999933
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s0/halting_vs_forced_e3/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s0/halting_vs_forced_e3/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s0/halting_vs_forced_e3/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 43.75,
+        "stored": 43.75,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s0/halting_vs_forced_e3/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 43.359375,
+        "stored": 43.359,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s0/halting_vs_forced_e3/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 1,
+          "loss": 0,
+          "n_discordant": 1,
+          "p_value": 1.0
+        },
+        "stored": {
+          "loss_pairs": 0,
+          "gain_pairs": 1,
+          "n_discordant": 1
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s0/halting_vs_forced_e3/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 1.0,
+        "stored": 1.0
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s0/halting_vs_forced_e3/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 0.390625,
+        "stored": 0.3906,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s0/halting_vs_forced_e3/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.00390625,
+          "lo": 0.0,
+          "hi": 0.015625
+        },
+        "alternative": {
+          "point": 0.00390625,
+          "lo": 0.0,
+          "hi": 0.015625
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s0/halting_vs_forced_e1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s0/halting_vs_forced_e1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s0/halting_vs_forced_e1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 43.75,
+        "stored": 43.75,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s0/halting_vs_forced_e1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 40.234375,
+        "stored": 40.234,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s0/halting_vs_forced_e1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 12,
+          "loss": 3,
+          "n_discordant": 15,
+          "p_value": 0.03515625
+        },
+        "stored": {
+          "loss_pairs": 3,
+          "gain_pairs": 12,
+          "n_discordant": 15
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s0/halting_vs_forced_e1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 0.03515625,
+        "stored": 0.03515625000000004
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s0/halting_vs_forced_e1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 3.515625,
+        "stored": 3.5156,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s0/halting_vs_forced_e1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.03515625,
+          "lo": 0.01171875,
+          "hi": 0.0546875
+        },
+        "alternative": {
+          "point": 0.03515625,
+          "lo": 0.01171875,
+          "hi": 0.0546875
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s1/halting_vs_forced_e3/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s1/halting_vs_forced_e3/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s1/halting_vs_forced_e3/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 55.078125,
+        "stored": 55.078,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s1/halting_vs_forced_e3/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 54.6875,
+        "stored": 54.688,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s1/halting_vs_forced_e3/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 1,
+          "loss": 0,
+          "n_discordant": 1,
+          "p_value": 1.0
+        },
+        "stored": {
+          "loss_pairs": 0,
+          "gain_pairs": 1,
+          "n_discordant": 1
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s1/halting_vs_forced_e3/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 1.0,
+        "stored": 1.0
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s1/halting_vs_forced_e3/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 0.390625,
+        "stored": 0.3906,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s1/halting_vs_forced_e3/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.00390625,
+          "lo": 0.0,
+          "hi": 0.01171875
+        },
+        "alternative": {
+          "point": 0.00390625,
+          "lo": 0.0,
+          "hi": 0.01171875
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s1/halting_vs_forced_e1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s1/halting_vs_forced_e1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s1/halting_vs_forced_e1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 55.078125,
+        "stored": 55.078,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s1/halting_vs_forced_e1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 54.6875,
+        "stored": 54.688,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s1/halting_vs_forced_e1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 8,
+          "loss": 7,
+          "n_discordant": 15,
+          "p_value": 1.0
+        },
+        "stored": {
+          "loss_pairs": 7,
+          "gain_pairs": 8,
+          "n_discordant": 15
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s1/halting_vs_forced_e1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 1.0,
+        "stored": 1.0
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s1/halting_vs_forced_e1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 0.390625,
+        "stored": 0.3906,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s1/halting_vs_forced_e1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.00390625,
+          "lo": -0.02734375,
+          "hi": 0.03125
+        },
+        "alternative": {
+          "point": 0.00390625,
+          "lo": -0.02734375,
+          "hi": 0.03125
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s2/halting_vs_forced_e3/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s2/halting_vs_forced_e3/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s2/halting_vs_forced_e3/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 46.09375,
+        "stored": 46.094,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s2/halting_vs_forced_e3/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 48.046875,
+        "stored": 48.047,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s2/halting_vs_forced_e3/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 0,
+          "loss": 5,
+          "n_discordant": 5,
+          "p_value": 0.0625
+        },
+        "stored": {
+          "loss_pairs": 5,
+          "gain_pairs": 0,
+          "n_discordant": 5
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s2/halting_vs_forced_e3/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 0.0625,
+        "stored": 0.0625
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s2/halting_vs_forced_e3/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": -1.953125,
+        "stored": -1.9531,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s2/halting_vs_forced_e3/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": -0.01953125,
+          "lo": -0.0390625,
+          "hi": -0.0078125
+        },
+        "alternative": {
+          "point": -0.01953125,
+          "lo": -0.0390625,
+          "hi": -0.0078125
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s2/halting_vs_forced_e1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s2/halting_vs_forced_e1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s2/halting_vs_forced_e1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 46.09375,
+        "stored": 46.094,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s2/halting_vs_forced_e1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 48.828125,
+        "stored": 48.828,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s2/halting_vs_forced_e1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 1,
+          "loss": 8,
+          "n_discordant": 9,
+          "p_value": 0.0390625
+        },
+        "stored": {
+          "loss_pairs": 8,
+          "gain_pairs": 1,
+          "n_discordant": 9
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s2/halting_vs_forced_e1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 0.0390625,
+        "stored": 0.039062499999999965
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s2/halting_vs_forced_e1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": -2.734375,
+        "stored": -2.7344,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/Vanilla RNN s2/halting_vs_forced_e1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": -0.02734375,
+          "lo": -0.0546875,
+          "hi": -0.01171875
+        },
+        "alternative": {
+          "point": -0.02734375,
+          "lo": -0.0546875,
+          "hi": -0.01171875
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s0/halting_vs_forced_e3/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s0/halting_vs_forced_e3/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s0/halting_vs_forced_e3/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 62.890625,
+        "stored": 62.891,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s0/halting_vs_forced_e3/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 62.890625,
+        "stored": 62.891,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s0/halting_vs_forced_e3/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 0,
+          "loss": 0,
+          "n_discordant": 0,
+          "p_value": 1.0
+        },
+        "stored": {
+          "loss_pairs": 0,
+          "gain_pairs": 0,
+          "n_discordant": 0
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s0/halting_vs_forced_e3/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 1.0,
+        "stored": 1.0
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s0/halting_vs_forced_e3/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 0.0,
+        "stored": 0.0,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s0/halting_vs_forced_e3/zero_upper95",
+      "passed": true,
+      "details": {
+        "recomputed": 1.1633876163163248,
+        "stored": 1.163,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s0/halting_vs_forced_e3/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.0,
+          "lo": 0.0,
+          "hi": 0.0
+        },
+        "alternative": {
+          "point": 0.0,
+          "lo": 0.0,
+          "hi": 0.0
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s0/halting_vs_forced_e1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s0/halting_vs_forced_e1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s0/halting_vs_forced_e1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 62.890625,
+        "stored": 62.891,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s0/halting_vs_forced_e1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 63.28125,
+        "stored": 63.281,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s0/halting_vs_forced_e1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 9,
+          "loss": 10,
+          "n_discordant": 19,
+          "p_value": 1.0
+        },
+        "stored": {
+          "loss_pairs": 10,
+          "gain_pairs": 9,
+          "n_discordant": 19
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s0/halting_vs_forced_e1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 1.0,
+        "stored": 1.0
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s0/halting_vs_forced_e1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": -0.390625,
+        "stored": -0.3906,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s0/halting_vs_forced_e1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": -0.00390625,
+          "lo": -0.03720703125,
+          "hi": 0.02734375
+        },
+        "alternative": {
+          "point": -0.00390625,
+          "lo": -0.03720703125,
+          "hi": 0.02734375
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s1/halting_vs_forced_e3/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s1/halting_vs_forced_e3/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s1/halting_vs_forced_e3/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 31.25,
+        "stored": 31.25,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s1/halting_vs_forced_e3/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 31.25,
+        "stored": 31.25,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s1/halting_vs_forced_e3/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 0,
+          "loss": 0,
+          "n_discordant": 0,
+          "p_value": 1.0
+        },
+        "stored": {
+          "loss_pairs": 0,
+          "gain_pairs": 0,
+          "n_discordant": 0
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s1/halting_vs_forced_e3/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 1.0,
+        "stored": 1.0
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s1/halting_vs_forced_e3/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 0.0,
+        "stored": 0.0,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s1/halting_vs_forced_e3/zero_upper95",
+      "passed": true,
+      "details": {
+        "recomputed": 1.1633876163163248,
+        "stored": 1.163,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s1/halting_vs_forced_e3/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.0,
+          "lo": 0.0,
+          "hi": 0.0
+        },
+        "alternative": {
+          "point": 0.0,
+          "lo": 0.0,
+          "hi": 0.0
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s1/halting_vs_forced_e1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s1/halting_vs_forced_e1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s1/halting_vs_forced_e1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 31.25,
+        "stored": 31.25,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s1/halting_vs_forced_e1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 29.6875,
+        "stored": 29.688,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s1/halting_vs_forced_e1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 12,
+          "loss": 8,
+          "n_discordant": 20,
+          "p_value": 0.5034446716308594
+        },
+        "stored": {
+          "loss_pairs": 8,
+          "gain_pairs": 12,
+          "n_discordant": 20
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s1/halting_vs_forced_e1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 0.5034446716308594,
+        "stored": 0.5034446716308604
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s1/halting_vs_forced_e1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 1.5625,
+        "stored": 1.5625,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s1/halting_vs_forced_e1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.015625,
+          "lo": -0.015625,
+          "hi": 0.046875
+        },
+        "alternative": {
+          "point": 0.015625,
+          "lo": -0.015625,
+          "hi": 0.046875
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s2/halting_vs_forced_e3/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s2/halting_vs_forced_e3/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s2/halting_vs_forced_e3/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 32.8125,
+        "stored": 32.812,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s2/halting_vs_forced_e3/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 32.8125,
+        "stored": 32.812,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s2/halting_vs_forced_e3/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 0,
+          "loss": 0,
+          "n_discordant": 0,
+          "p_value": 1.0
+        },
+        "stored": {
+          "loss_pairs": 0,
+          "gain_pairs": 0,
+          "n_discordant": 0
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s2/halting_vs_forced_e3/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 1.0,
+        "stored": 1.0
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s2/halting_vs_forced_e3/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 0.0,
+        "stored": 0.0,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s2/halting_vs_forced_e3/zero_upper95",
+      "passed": true,
+      "details": {
+        "recomputed": 1.1633876163163248,
+        "stored": 1.163,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s2/halting_vs_forced_e3/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.0,
+          "lo": 0.0,
+          "hi": 0.0
+        },
+        "alternative": {
+          "point": 0.0,
+          "lo": 0.0,
+          "hi": 0.0
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s2/halting_vs_forced_e1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s2/halting_vs_forced_e1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s2/halting_vs_forced_e1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 32.8125,
+        "stored": 32.812,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s2/halting_vs_forced_e1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 30.46875,
+        "stored": 30.469,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s2/halting_vs_forced_e1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 12,
+          "loss": 6,
+          "n_discordant": 18,
+          "p_value": 0.237884521484375
+        },
+        "stored": {
+          "loss_pairs": 6,
+          "gain_pairs": 12,
+          "n_discordant": 18
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s2/halting_vs_forced_e1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 0.237884521484375,
+        "stored": 0.237884521484375
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s2/halting_vs_forced_e1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 2.34375,
+        "stored": 2.3438,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/LSTM s2/halting_vs_forced_e1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.0234375,
+          "lo": 0.0,
+          "hi": 0.05078125
+        },
+        "alternative": {
+          "point": 0.0234375,
+          "lo": 0.0,
+          "hi": 0.05078125
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s0/halting_vs_forced_e3/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s0/halting_vs_forced_e3/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s0/halting_vs_forced_e3/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 84.765625,
+        "stored": 84.766,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s0/halting_vs_forced_e3/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 87.109375,
+        "stored": 87.109,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s0/halting_vs_forced_e3/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 6,
+          "loss": 12,
+          "n_discordant": 18,
+          "p_value": 0.237884521484375
+        },
+        "stored": {
+          "loss_pairs": 12,
+          "gain_pairs": 6,
+          "n_discordant": 18
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s0/halting_vs_forced_e3/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 0.237884521484375,
+        "stored": 0.237884521484375
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s0/halting_vs_forced_e3/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": -2.34375,
+        "stored": -2.3438,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s0/halting_vs_forced_e3/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": -0.0234375,
+          "lo": -0.05078125,
+          "hi": 0.005957031249999967
+        },
+        "alternative": {
+          "point": -0.0234375,
+          "lo": -0.05078125,
+          "hi": 0.005957031249999967
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s0/halting_vs_forced_e1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s0/halting_vs_forced_e1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s0/halting_vs_forced_e1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 84.765625,
+        "stored": 84.766,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s0/halting_vs_forced_e1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 86.328125,
+        "stored": 86.328,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s0/halting_vs_forced_e1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 5,
+          "loss": 9,
+          "n_discordant": 14,
+          "p_value": 0.4239501953125
+        },
+        "stored": {
+          "loss_pairs": 9,
+          "gain_pairs": 5,
+          "n_discordant": 14
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s0/halting_vs_forced_e1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 0.4239501953125,
+        "stored": 0.4239501953125012
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s0/halting_vs_forced_e1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": -1.5625,
+        "stored": -1.5625,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s0/halting_vs_forced_e1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": -0.015625,
+          "lo": -0.04111328125,
+          "hi": 0.009863281249999967
+        },
+        "alternative": {
+          "point": -0.015625,
+          "lo": -0.04111328125,
+          "hi": 0.009863281249999967
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s1/halting_vs_forced_e3/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s1/halting_vs_forced_e3/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s1/halting_vs_forced_e3/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 70.3125,
+        "stored": 70.312,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s1/halting_vs_forced_e3/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 64.84375,
+        "stored": 64.844,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s1/halting_vs_forced_e3/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 25,
+          "loss": 11,
+          "n_discordant": 36,
+          "p_value": 0.028816719655878842
+        },
+        "stored": {
+          "loss_pairs": 11,
+          "gain_pairs": 25,
+          "n_discordant": 36
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s1/halting_vs_forced_e3/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 0.028816719655878842,
+        "stored": 0.028816719655878856
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s1/halting_vs_forced_e3/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 5.46875,
+        "stored": 5.4688,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s1/halting_vs_forced_e3/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.0546875,
+          "lo": 0.00576171875,
+          "hi": 0.1038085937499999
+        },
+        "alternative": {
+          "point": 0.0546875,
+          "lo": 0.00576171875,
+          "hi": 0.1038085937499999
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s1/halting_vs_forced_e1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s1/halting_vs_forced_e1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s1/halting_vs_forced_e1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 70.3125,
+        "stored": 70.312,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s1/halting_vs_forced_e1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 73.828125,
+        "stored": 73.828,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s1/halting_vs_forced_e1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 10,
+          "loss": 19,
+          "n_discordant": 29,
+          "p_value": 0.13604594767093658
+        },
+        "stored": {
+          "loss_pairs": 19,
+          "gain_pairs": 10,
+          "n_discordant": 29
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s1/halting_vs_forced_e1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 0.13604594767093658,
+        "stored": 0.13604594767093534
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s1/halting_vs_forced_e1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": -3.515625,
+        "stored": -3.5156,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s1/halting_vs_forced_e1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": -0.03515625,
+          "lo": -0.07626953125,
+          "hi": -0.00390625
+        },
+        "alternative": {
+          "point": -0.03515625,
+          "lo": -0.07626953125,
+          "hi": -0.00390625
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s2/halting_vs_forced_e3/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s2/halting_vs_forced_e3/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s2/halting_vs_forced_e3/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 80.859375,
+        "stored": 80.859,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s2/halting_vs_forced_e3/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 85.546875,
+        "stored": 85.547,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s2/halting_vs_forced_e3/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 2,
+          "loss": 14,
+          "n_discordant": 16,
+          "p_value": 0.004180908203125
+        },
+        "stored": {
+          "loss_pairs": 14,
+          "gain_pairs": 2,
+          "n_discordant": 16
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s2/halting_vs_forced_e3/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 0.004180908203125,
+        "stored": 0.004180908203124997
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s2/halting_vs_forced_e3/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": -4.6875,
+        "stored": -4.6875,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s2/halting_vs_forced_e3/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": -0.046875,
+          "lo": -0.07626953125,
+          "hi": -0.0234375
+        },
+        "alternative": {
+          "point": -0.046875,
+          "lo": -0.07626953125,
+          "hi": -0.0234375
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s2/halting_vs_forced_e1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s2/halting_vs_forced_e1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s2/halting_vs_forced_e1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 80.859375,
+        "stored": 80.859,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s2/halting_vs_forced_e1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 84.375,
+        "stored": 84.375,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s2/halting_vs_forced_e1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 4,
+          "loss": 13,
+          "n_discordant": 17,
+          "p_value": 0.049041748046875
+        },
+        "stored": {
+          "loss_pairs": 13,
+          "gain_pairs": 4,
+          "n_discordant": 17
+        }
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s2/halting_vs_forced_e1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 0.049041748046875,
+        "stored": 0.049041748046875173
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s2/halting_vs_forced_e1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": -3.515625,
+        "stored": -3.5156,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table3_256_subset/Transformer s2/halting_vs_forced_e1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": -0.03515625,
+          "lo": -0.0625,
+          "hi": -0.005761718750000033
+        },
+        "alternative": {
+          "point": -0.03515625,
+          "lo": -0.0625,
+          "hi": -0.005761718750000033
+        }
+      }
+    },
+    {
+      "name": "table7_step_size_outer_fold/GRU s0/policy_vs_alpha1/endpoint_only",
+      "passed": true,
+      "details": {
+        "reason": "paired policy/reference outcomes and selected genotype were not stored"
+      }
+    },
+    {
+      "name": "table7_step_size_outer_fold/GRU s0/policy_vs_alpha1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 0.0,
+        "stored": 0.0,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table7_step_size_outer_fold/GRU s0/policy_vs_alpha1/ci_0",
+      "passed": true,
+      "details": {
+        "recomputed": -0.519031141868509,
+        "stored": -0.519,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table7_step_size_outer_fold/GRU s0/policy_vs_alpha1/ci_1",
+      "passed": true,
+      "details": {
+        "recomputed": 0.5272407732864637,
+        "stored": 0.5272,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table7_step_size_outer_fold/GRU s0/policy_vs_alpha1/verdicts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "-1": "non-inferior",
+          "-0.5": "inconclusive",
+          "-0.25": "inconclusive",
+          "-0.1": "inconclusive",
+          "0": "inconclusive"
+        },
+        "stored": {
+          "-1": "non-inferior",
+          "-0.5": "inconclusive",
+          "-0.25": "inconclusive",
+          "-0.1": "inconclusive",
+          "0": "inconclusive"
+        }
+      }
+    },
+    {
+      "name": "table7_step_size_outer_fold/GRU s0/policy_vs_alpha1/n",
+      "passed": true,
+      "details": 640
+    },
+    {
+      "name": "table7_step_size_outer_fold/GRU s1/policy_vs_alpha1/endpoint_only",
+      "passed": true,
+      "details": {
+        "reason": "paired policy/reference outcomes and selected genotype were not stored"
+      }
+    },
+    {
+      "name": "table7_step_size_outer_fold/GRU s1/policy_vs_alpha1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": -0.46875000000000666,
+        "stored": -0.4688,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table7_step_size_outer_fold/GRU s1/policy_vs_alpha1/ci_0",
+      "passed": true,
+      "details": {
+        "recomputed": -1.356589147286813,
+        "stored": -1.3566,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table7_step_size_outer_fold/GRU s1/policy_vs_alpha1/ci_1",
+      "passed": true,
+      "details": {
+        "recomputed": 0.0,
+        "stored": 0.0,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table7_step_size_outer_fold/GRU s1/policy_vs_alpha1/verdicts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "-1": "inconclusive",
+          "-0.5": "inconclusive",
+          "-0.25": "inconclusive",
+          "-0.1": "inconclusive",
+          "0": "inconclusive"
+        },
+        "stored": {
+          "-1": "inconclusive",
+          "-0.5": "inconclusive",
+          "-0.25": "inconclusive",
+          "-0.1": "inconclusive",
+          "0": "inconclusive"
+        }
+      }
+    },
+    {
+      "name": "table7_step_size_outer_fold/GRU s1/policy_vs_alpha1/n",
+      "passed": true,
+      "details": 640
+    },
+    {
+      "name": "table7_step_size_outer_fold/GRU s2/policy_vs_alpha1/endpoint_only",
+      "passed": true,
+      "details": {
+        "reason": "paired policy/reference outcomes and selected genotype were not stored"
+      }
+    },
+    {
+      "name": "table7_step_size_outer_fold/GRU s2/policy_vs_alpha1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 0.0,
+        "stored": 0.0,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table7_step_size_outer_fold/GRU s2/policy_vs_alpha1/ci_0",
+      "passed": true,
+      "details": {
+        "recomputed": -0.46948356807511304,
+        "stored": -0.4695,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table7_step_size_outer_fold/GRU s2/policy_vs_alpha1/ci_1",
+      "passed": true,
+      "details": {
+        "recomputed": 0.5376344086021501,
+        "stored": 0.5376,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table7_step_size_outer_fold/GRU s2/policy_vs_alpha1/verdicts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "-1": "non-inferior",
+          "-0.5": "non-inferior",
+          "-0.25": "inconclusive",
+          "-0.1": "inconclusive",
+          "0": "inconclusive"
+        },
+        "stored": {
+          "-1": "non-inferior",
+          "-0.5": "non-inferior",
+          "-0.25": "inconclusive",
+          "-0.1": "inconclusive",
+          "0": "inconclusive"
+        }
+      }
+    },
+    {
+      "name": "table7_step_size_outer_fold/GRU s2/policy_vs_alpha1/n",
+      "passed": true,
+      "details": 640
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s0/policy_vs_alpha1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s0/policy_vs_alpha1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s0/policy_vs_alpha1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 42.96875,
+        "stored": 42.969,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s0/policy_vs_alpha1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 43.359375,
+        "stored": 43.359,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s0/policy_vs_alpha1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 0,
+          "loss": 1,
+          "n_discordant": 1,
+          "p_value": 1.0
+        },
+        "stored": {
+          "loss_pairs": 1,
+          "gain_pairs": 0,
+          "n_discordant": 1
+        }
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s0/policy_vs_alpha1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 1.0,
+        "stored": 1.0
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s0/policy_vs_alpha1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": -0.390625,
+        "stored": -0.3906,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s0/policy_vs_alpha1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": -0.00390625,
+          "lo": -0.01171875,
+          "hi": 0.0
+        },
+        "alternative": {
+          "point": -0.00390625,
+          "lo": -0.01171875,
+          "hi": 0.0
+        }
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s1/policy_vs_alpha1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s1/policy_vs_alpha1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s1/policy_vs_alpha1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 55.859375,
+        "stored": 55.859,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s1/policy_vs_alpha1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 54.6875,
+        "stored": 54.688,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s1/policy_vs_alpha1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 4,
+          "loss": 1,
+          "n_discordant": 5,
+          "p_value": 0.375
+        },
+        "stored": {
+          "loss_pairs": 1,
+          "gain_pairs": 4,
+          "n_discordant": 5
+        }
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s1/policy_vs_alpha1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 0.375,
+        "stored": 0.37500000000000044
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s1/policy_vs_alpha1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 1.171875,
+        "stored": 1.1719,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s1/policy_vs_alpha1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.01171875,
+          "lo": -0.00390625,
+          "hi": 0.02734375
+        },
+        "alternative": {
+          "point": 0.01171875,
+          "lo": -0.00390625,
+          "hi": 0.02734375
+        }
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s2/policy_vs_alpha1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s2/policy_vs_alpha1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s2/policy_vs_alpha1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 48.4375,
+        "stored": 48.438,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s2/policy_vs_alpha1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 48.046875,
+        "stored": 48.047,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s2/policy_vs_alpha1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 1,
+          "loss": 0,
+          "n_discordant": 1,
+          "p_value": 1.0
+        },
+        "stored": {
+          "loss_pairs": 0,
+          "gain_pairs": 1,
+          "n_discordant": 1
+        }
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s2/policy_vs_alpha1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 1.0,
+        "stored": 1.0
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s2/policy_vs_alpha1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 0.390625,
+        "stored": 0.3906,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Vanilla RNN s2/policy_vs_alpha1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.00390625,
+          "lo": 0.0,
+          "hi": 0.01171875
+        },
+        "alternative": {
+          "point": 0.00390625,
+          "lo": 0.0,
+          "hi": 0.01171875
+        }
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s0/policy_vs_alpha1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s0/policy_vs_alpha1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s0/policy_vs_alpha1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 62.109375,
+        "stored": 62.109,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s0/policy_vs_alpha1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 62.890625,
+        "stored": 62.891,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s0/policy_vs_alpha1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 0,
+          "loss": 2,
+          "n_discordant": 2,
+          "p_value": 0.5
+        },
+        "stored": {
+          "loss_pairs": 2,
+          "gain_pairs": 0,
+          "n_discordant": 2
+        }
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s0/policy_vs_alpha1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 0.5,
+        "stored": 0.5
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s0/policy_vs_alpha1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": -0.78125,
+        "stored": -0.7812,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s0/policy_vs_alpha1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": -0.0078125,
+          "lo": -0.01953125,
+          "hi": 0.0
+        },
+        "alternative": {
+          "point": -0.0078125,
+          "lo": -0.01953125,
+          "hi": 0.0
+        }
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s1/policy_vs_alpha1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s1/policy_vs_alpha1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s1/policy_vs_alpha1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 32.03125,
+        "stored": 32.031,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s1/policy_vs_alpha1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 31.25,
+        "stored": 31.25,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s1/policy_vs_alpha1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 3,
+          "loss": 1,
+          "n_discordant": 4,
+          "p_value": 0.625
+        },
+        "stored": {
+          "loss_pairs": 1,
+          "gain_pairs": 3,
+          "n_discordant": 4
+        }
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s1/policy_vs_alpha1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 0.625,
+        "stored": 0.6249999999999994
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s1/policy_vs_alpha1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 0.78125,
+        "stored": 0.7812,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s1/policy_vs_alpha1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.0078125,
+          "lo": -0.0078125,
+          "hi": 0.0234375
+        },
+        "alternative": {
+          "point": 0.0078125,
+          "lo": -0.0078125,
+          "hi": 0.0234375
+        }
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s2/policy_vs_alpha1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s2/policy_vs_alpha1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s2/policy_vs_alpha1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 32.421875,
+        "stored": 32.422,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s2/policy_vs_alpha1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 32.8125,
+        "stored": 32.812,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s2/policy_vs_alpha1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 0,
+          "loss": 1,
+          "n_discordant": 1,
+          "p_value": 1.0
+        },
+        "stored": {
+          "loss_pairs": 1,
+          "gain_pairs": 0,
+          "n_discordant": 1
+        }
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s2/policy_vs_alpha1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 1.0,
+        "stored": 1.0
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s2/policy_vs_alpha1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": -0.390625,
+        "stored": -0.3906,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/LSTM s2/policy_vs_alpha1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": -0.00390625,
+          "lo": -0.01376953125,
+          "hi": 0.0
+        },
+        "alternative": {
+          "point": -0.00390625,
+          "lo": -0.01376953125,
+          "hi": 0.0
+        }
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s0/policy_vs_alpha1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s0/policy_vs_alpha1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s0/policy_vs_alpha1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 89.453125,
+        "stored": 89.453,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s0/policy_vs_alpha1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 87.109375,
+        "stored": 87.109,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s0/policy_vs_alpha1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 8,
+          "loss": 2,
+          "n_discordant": 10,
+          "p_value": 0.109375
+        },
+        "stored": {
+          "loss_pairs": 2,
+          "gain_pairs": 8,
+          "n_discordant": 10
+        }
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s0/policy_vs_alpha1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 0.109375,
+        "stored": 0.109375
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s0/policy_vs_alpha1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 2.34375,
+        "stored": 2.3438,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s0/policy_vs_alpha1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.0234375,
+          "lo": 0.00390625,
+          "hi": 0.0546875
+        },
+        "alternative": {
+          "point": 0.0234375,
+          "lo": 0.00390625,
+          "hi": 0.0546875
+        }
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s1/policy_vs_alpha1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s1/policy_vs_alpha1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s1/policy_vs_alpha1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 68.359375,
+        "stored": 68.359,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s1/policy_vs_alpha1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 64.84375,
+        "stored": 64.844,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s1/policy_vs_alpha1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 13,
+          "loss": 4,
+          "n_discordant": 17,
+          "p_value": 0.049041748046875
+        },
+        "stored": {
+          "loss_pairs": 4,
+          "gain_pairs": 13,
+          "n_discordant": 17
+        }
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s1/policy_vs_alpha1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 0.049041748046875,
+        "stored": 0.049041748046875173
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s1/policy_vs_alpha1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": 3.515625,
+        "stored": 3.5156,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s1/policy_vs_alpha1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": 0.03515625,
+          "lo": 0.0018554687500000003,
+          "hi": 0.05859375
+        },
+        "alternative": {
+          "point": 0.03515625,
+          "lo": 0.0018554687500000003,
+          "hi": 0.05859375
+        }
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s2/policy_vs_alpha1/n",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s2/policy_vs_alpha1/n_groups",
+      "passed": true,
+      "details": {
+        "stored": 256,
+        "recomputed": 256
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s2/policy_vs_alpha1/policy_em",
+      "passed": true,
+      "details": {
+        "recomputed": 85.15625,
+        "stored": 85.156,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s2/policy_vs_alpha1/reference_em",
+      "passed": true,
+      "details": {
+        "recomputed": 85.546875,
+        "stored": 85.547,
+        "digits": 3
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s2/policy_vs_alpha1/discordance_counts",
+      "passed": true,
+      "details": {
+        "recomputed": {
+          "gain": 4,
+          "loss": 5,
+          "n_discordant": 9,
+          "p_value": 1.0
+        },
+        "stored": {
+          "loss_pairs": 5,
+          "gain_pairs": 4,
+          "n_discordant": 9
+        }
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s2/policy_vs_alpha1/mcnemar_p",
+      "passed": true,
+      "details": {
+        "recomputed": 1.0,
+        "stored": 0.9999999999999973
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s2/policy_vs_alpha1/d_em",
+      "passed": true,
+      "details": {
+        "recomputed": -0.390625,
+        "stored": -0.3906,
+        "digits": 4
+      }
+    },
+    {
+      "name": "table8_step_size_transfer/Transformer s2/policy_vs_alpha1/smoke_chunk_invariance",
+      "passed": true,
+      "details": {
+        "chunk": 7,
+        "alternative_chunk": 10,
+        "ci": {
+          "point": -0.00390625,
+          "lo": -0.0236328125,
+          "hi": 0.01953125
+        },
+        "alternative": {
+          "point": -0.00390625,
+          "lo": -0.0236328125,
+          "hi": 0.01953125
+        }
+      }
+    },
+    {
+      "name": "audit_completed",
+      "passed": false,
+      "details": {
+        "error": "TypeError",
+        "message": "audit_per_example_case() missing 1 required positional argument: 'chunk'"
+      }
+    }
+  ],
+  "failures": [
+    {
+      "name": "audit_completed",
+      "passed": false,
+      "details": {
+        "error": "TypeError",
+        "message": "audit_per_example_case() missing 1 required positional argument: 'chunk'"
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "name": "dev_usage_history_incomplete",
+      "details": {
+        "historical_ledger_marks_dev_used": true,
+        "note": "Existing E4 JSON does not prove a complete one-shot history; do not call dev fresh/untouched"
+      }
+    },
+    {
+      "name": "e9_note_overgeneralizes_clustering",
+      "details": {
+        "note": "Bootstrap intervals cluster examples by template key; McNemar p-values treat examples as independent units. loss_pairs = reference right and policy wrong; gain_pairs = the reverse.",
+        "reason": "transfer passes groups=None; outer rows copy endpoints and do not resample"
+      }
+    }
+  ],
+  "text_findings": [
+    {
+      "name": "abstract_at_most_one_example_contradicted",
+      "severity": "critical_text",
+      "details": {
+        "max_em_vs_alpha1": 0.02083333333333337,
+        "max_pp": 2.083333333333337,
+        "max_examples_of_192": 4.000000000000007,
+        "max_file": "runs/gate_exp/stage2/stage2_gru_s1_GA_oseed1.json",
+        "runs_over_one_example": 11,
+        "note": "Search JSON summary consistency only; 192-row fitness was not replayed"
+      },
+      "handling": "later reviewed text cycle; not edited in cycle B"
+    },
+    {
+      "name": "policy_chain_line71",
+      "severity": "critical_text",
+      "details": {
+        "phrase": "then applied unchanged to Vanilla RNN",
+        "evidence": "outer labels/ties and transfer genotype above"
+      },
+      "handling": "later reviewed text cycle; not edited in cycle B"
+    },
+    {
+      "name": "policy_chain_line694",
+      "severity": "critical_text",
+      "details": {
+        "phrase": "GA is the policy carried forward",
+        "evidence": "outer labels/ties and transfer genotype above"
+      },
+      "handling": "later reviewed text cycle; not edited in cycle B"
+    },
+    {
+      "name": "policy_chain_line705",
+      "severity": "critical_text",
+      "details": {
+        "phrase": "the same frozen policy",
+        "evidence": "outer labels/ties and transfer genotype above"
+      },
+      "handling": "later reviewed text cycle; not edited in cycle B"
+    }
+  ],
+  "method_differences": [],
+  "info": [],
+  "scope_note": "passed covers audit execution and numerical reproduction, not scientific claim strength",
+  "error": {
+    "type": "TypeError",
+    "message": "audit_per_example_case() missing 1 required positional argument: 'chunk'"
+  }
+}

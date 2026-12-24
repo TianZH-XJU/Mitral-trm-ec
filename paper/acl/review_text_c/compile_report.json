@@ -1,0 +1,75 @@
+{
+  "record_type": "review_text_c_compile_report",
+  "record_created_utc": "2026-12-24T11:11:05Z",
+  "candidate_directory": "paper/acl/review_text_c",
+  "purpose": "Isolated Cycle C candidate compilation; canonical paper/acl outputs were not touched.",
+  "commands": [
+    "pdflatex -interaction=nonstopmode -halt-on-error main.tex",
+    "bibtex main",
+    "pdflatex -interaction=nonstopmode -halt-on-error main.tex",
+    "pdflatex -interaction=nonstopmode -halt-on-error main.tex"
+  ],
+  "exit_codes": {
+    "pdflatex_pass1": 0,
+    "bibtex": 0,
+    "pdflatex_pass2": 0,
+    "pdflatex_pass3": 0
+  },
+  "toolchain": {
+    "pdflatex": "MiKTeX-pdfTeX 4.23 (MiKTeX 25.12), pdfTeX 3.141592653-2.6-1.40.28",
+    "bibtex": "MiKTeX-BibTeX 4.2 (MiKTeX 25.12), BibTeX 0.99e"
+  },
+  "artifacts": {
+    "main_tex_sha256": "a9232621834d6586815a10039ad39df23a1e055e9da05df47504b0cb3255244a",
+    "references_bib_sha256": "aa8b6c528cf2c268d1c49c0e66ecaa09d2210e70acc3918500ac73865fdfc8a7",
+    "pdf_path": "paper/acl/review_text_c/main.pdf",
+    "pdf_sha256": "9d7cc87e8a7c53b3e93b693c14e7edf9e3d883995b7598563fcac9a6ed6acfc5",
+    "pdf_bytes": 601506,
+    "pages": 12,
+    "pdf_version": "1.5"
+  },
+  "baseline": {
+    "canonical_main_tex_sha256": "d1a6ae5a8546dcda6a4d44c7fb3dcfd5c632fa2c3f4b7ba7a92ca258b6c0d83f",
+    "canonical_references_bib_sha256": "aa8b6c528cf2c268d1c49c0e66ecaa09d2210e70acc3918500ac73865fdfc8a7",
+    "candidate_copied_from_baseline": true,
+    "references_unchanged": true
+  },
+  "log_summary": {
+    "errors": 0,
+    "undefined_references": 0,
+    "undefined_citations": 0,
+    "overfull_boxes": 1,
+    "underfull_boxes": 14,
+    "font_warnings": 71,
+    "note": "Font-size substitution warnings are present in the pre-existing ACL/TikZ build style; they are recorded, not treated as compile errors."
+  },
+  "figure_identity": {
+    "crossarch_latent_figure.png": {
+      "canonical_sha256": "fe28693b44ae4af035dc70fc4229e6543fcfa11cbf96ce340bbbc1263e2775a1",
+      "candidate_sha256": "fe28693b44ae4af035dc70fc4229e6543fcfa11cbf96ce340bbbc1263e2775a1",
+      "identical": true
+    },
+    "fig_depth.png": {
+      "canonical_sha256": "b0a8b72354c4bf5207a71b200651959d0267b57eaf3e331242aca194375dba20",
+      "candidate_sha256": "b0a8b72354c4bf5207a71b200651959d0267b57eaf3e331242aca194375dba20",
+      "identical": true
+    },
+    "fig_transitions.png": {
+      "canonical_sha256": "69d8bbe469b1912003848d912dc548509fe8d2f71ff259079c98d4805f39543d",
+      "candidate_sha256": "69d8bbe469b1912003848d912dc548509fe8d2f71ff259079c98d4805f39543d",
+      "identical": true
+    },
+    "optimizer_curves.png": {
+      "canonical_sha256": "9200596d99a287b642593efe6e3650e23f4c8fec7425617c61da44f03414a709",
+      "candidate_sha256": "9200596d99a287b642593efe6e3650e23f4c8fec7425617c61da44f03414a709",
+      "identical": true
+    }
+  },
+  "side_effect_check": {
+    "canonical_main_tex_unchanged": true,
+    "canonical_references_unchanged": true,
+    "all_figures_identical": true,
+    "compilation_confined_to_candidate_directory": true
+  },
+  "status": "pass"
+}

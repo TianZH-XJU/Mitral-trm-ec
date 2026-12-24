@@ -1,0 +1,49 @@
+{
+  "cycle": "F",
+  "step": "F4b",
+  "decision_basis": "User decision at E7 closure, question (b): canonical PDF rebuild requested with minimal changes ('最小化改动 段落不变'). Per docs/review_text_e/closure_plan.md section 2(b) option 1: byte-promote the verified compile with pre-promotion snapshots and this record. No compilation was run inside paper/acl/ itself; promotion is a byte-copy of the Cycle F candidate compile outputs.",
+  "promoted_from": "paper/acl/review_text_f/ (Cycle F verified compile: 11 pages, 0 errors, 0 LaTeX warnings, 0 undefined refs/cites; compile report paper/acl/review_text_f/compile_report.json)",
+  "promotion_method": "byte-copy of six files: main.pdf, main.aux, main.bbl, main.blg, main.log, main.out",
+  "pre_promotion_snapshots": "docs/review_text_f/pre_promotion_snapshots/ (all six replaced files preserved byte-for-byte with their SHA-256 recorded below)",
+  "files": [
+    {
+      "path": "paper/acl/main.pdf",
+      "before_sha256": "dddf1ac29f676315c679675dcae5585be242fede6ac4ec4be35a3948ecfe7fd0",
+      "before_note": "the user's own 2026-12-24 02:31:42 build (599,225 bytes, 11 pages), stale relative to the C/D/E/F text applies",
+      "after_sha256": "bec3cf6f95438e4190ca7aeb9a1cdc9fecc1d13d91736da9ca1cbf324aa588af",
+      "after_bytes": 577815,
+      "after_note": "Cycle F verified compile, 11 pages; content (through Conclusion) ends on page 8; Limitations and References begin on page 9"
+    },
+    {
+      "path": "paper/acl/main.aux",
+      "before_sha256": "639f906cf41688c9d9dc2cc9ec1abbd63a4f4f2293ea6df816d76407eb81f469",
+      "after_sha256": "a0a33b26928372c0c5957b8cd3a2d316630788b65c8183e7678f6d5364c73caf"
+    },
+    {
+      "path": "paper/acl/main.bbl",
+      "before_sha256": "fb5c0a11b9abc5fac26a5207dd1db392af2aa7badd63b78f0f8ca0a17fe84128",
+      "after_sha256": "fb5c0a11b9abc5fac26a5207dd1db392af2aa7badd63b78f0f8ca0a17fe84128",
+      "note": "unchanged: the F edits touch no citations; this bbl has been byte-identical since the Cycle C applied compile"
+    },
+    {
+      "path": "paper/acl/main.blg",
+      "before_sha256": "5b7e78eaf4587e756e947849ca24c3d704e3bffbcecfa1d4bd117ca320283f22",
+      "after_sha256": "5b7e78eaf4587e756e947849ca24c3d704e3bffbcecfa1d4bd117ca320283f22",
+      "note": "unchanged"
+    },
+    {
+      "path": "paper/acl/main.log",
+      "before_sha256": "f849e3047c12dbf2d122497ccff19acbab02a4a54774b346a670c0a14dccdaf6",
+      "after_sha256": "5c1e63a27f52744cdf233913d23f40c5bc6f02d6376a212fc2f27bdfbfddb4c9",
+      "after_note": "the promoted log is the candidate compile's log (byte-identical to paper/acl/review_text_f/main.log); it uses relative paths (./main.tex). That no compile ran inside paper/acl/ is proven by the log's internal 20:56 stamp vs the 21:01:42 promotion mtimes and the untouched main.fdb_latexmk/main.fls (Nov 17)."
+    },
+    {
+      "path": "paper/acl/main.out",
+      "before_sha256": "9551d8444985f86b87fd9ccb3528d59d4a8d93db1e7bda36d0515bee54b7bc2a",
+      "after_sha256": "9551d8444985f86b87fd9ccb3528d59d4a8d93db1e7bda36d0515bee54b7bc2a",
+      "note": "unchanged: section structure identical"
+    }
+  ],
+  "post_condition": "paper/acl/main.pdf, main.aux, main.bbl, main.blg, main.log, main.out are byte-identical to the Cycle F candidate outputs; the canonical PDF now matches the canonical main.tex (e7c68b92d7d4f3f8bf3189705cc4cfdb579060f7346eb964ccf7bdcf4ee8354b); the user's previous build is preserved in docs/review_text_f/pre_promotion_snapshots/.",
+  "supersedes": "docs/review_text_d/staleness_record.md (which documented the pre-promotion staleness and pointed to the Cycle D candidate compile as the current verified compile)"
+}

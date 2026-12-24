@@ -1,0 +1,32 @@
+{
+  "script": "review_e9_resource_gate",
+  "kind": "e4",
+  "source_path": "runs/gate_exp/supp/e4_dev_per_sample_s0.jsonl",
+  "source_sha256": "953c2eb768f8044fcf054621763a067d82fcef6e28a8578e757ab33c6b302a57",
+  "audit_code_sha256": "90508c5cfd7e9e35192c0debe89fa3118cbc9623eec980ad93b6a6466acf6fea",
+  "resource_code_sha256": "a7ae1e9e77481d4e6bb61caedd6beed44d8ad46c89b190ecc33fa669df79926a",
+  "n": 3000,
+  "n_groups": 1733,
+  "resamples": 200,
+  "work_count": 346600,
+  "work_unit": "python_group_choices",
+  "elapsed_seconds_including_load": 0.12485740007832646,
+  "peak_rss_bytes": 39968768,
+  "endpoints": {
+    "em": {
+      "point": -0.0010000000000000009,
+      "lo": -0.0026782725142283637,
+      "hi": -0.00031786395422761515
+    },
+    "ratio": {
+      "point": 0.2571531471631206,
+      "lo": 0.2565279749231133,
+      "hi": 0.2577675575828401
+    }
+  },
+  "model_loaded": false,
+  "decoder_run": false,
+  "method": "python_random_paired_em_ratio",
+  "adaptive": false,
+  "source_unchanged_after_run": true
+}

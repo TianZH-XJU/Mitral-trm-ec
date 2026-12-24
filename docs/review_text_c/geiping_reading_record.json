@@ -1,0 +1,191 @@
+{
+  "record_type": "geiping_original_reading_record",
+  "record_created_utc": "2026-12-24T11:06:58Z",
+  "paper": {
+    "title": "Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach",
+    "authors": [
+      "Jonas Geiping",
+      "Sean McLeish",
+      "Neel Jain",
+      "John Kirchenbauer",
+      "Siddharth Singh",
+      "Brian R. Bartoldson",
+      "Bhavya Kailkhura",
+      "Abhinav Bhatele",
+      "Tom Goldstein"
+    ],
+    "arxiv_id": "2502.05171",
+    "version": "v2",
+    "version_date": "2025-02-17",
+    "pdf_creation_date": "2025-02-18"
+  },
+  "download": {
+    "canonical_url": "https://arxiv.org/abs/2502.05171",
+    "requested_pdf_url": "https://arxiv.org/pdf/2502.05171v2",
+    "effective_url": "https://arxiv.org/pdf/2502.05171v2",
+    "http_status": 200,
+    "redirects_followed": [],
+    "path": "docs/review_text_c/geiping_2502.05171v2.pdf",
+    "sha256": "96f4543683a06a470ccb0b6b0db27a98f283fde9467d175e838f03a629a76c7b",
+    "bytes": 11557797,
+    "file_type": "PDF document, version 1.5",
+    "pages": 37,
+    "page_size_points": [612, 792],
+    "extracted_text_path": "docs/review_text_c/geiping_2502.05171v2.txt",
+    "extracted_text_sha256": "78b4b2d0203f9f76da8d7e857b9e19120d4ac32b99d6b47799b667cdf61d037e",
+    "extraction_note": "pdftotext -layout; raw extracted text contains a few legacy non-UTF-8 bytes, so display readings used UTF-8 with replacement. Quotes were checked against the PDF with PyMuPDF page text.",
+    "quote_validation": {
+      "method": "PyMuPDF page.get_text('text')",
+      "normalization": "Collapse whitespace and remove end-of-line hyphenation (for example, 'un- rolling' to 'unrolling').",
+      "all_recorded_quotes_match": true
+    }
+  },
+  "reference_check": {
+    "bib_key": "geiping2025recurrent",
+    "author_list_matches_bib": true,
+    "title_matches_bib": true,
+    "eprint_matches_bib": true,
+    "venue_evidence_in_pdf": false,
+    "venue_note": "The PDF is an arXiv v2 preprint and does not state an acceptance venue. references.bib currently says Advances in Neural Information Processing Systems, 2025; this is external venue metadata, not established by the downloaded PDF. Per the C plan, this venue-only doubt does not require a BibTeX edit because the arXiv fields are self-sufficient."
+  },
+  "sections": [
+    "1. Scaling by Thinking in Continuous Space",
+    "2. Why Train Models with Recurrent Depth?",
+    "3. A scalable recurrent architecture",
+    "3.1. Macroscopic Design",
+    "3.2. Microscopic Design",
+    "3.3. Training Objective",
+    "4. Training a large-scale recurrent-depth Language Model",
+    "4.1. Training Setup",
+    "4.2. Compute Setup and Hardware",
+    "4.3. Importance of Norms and Initializations at Scale",
+    "5. Benchmark Results",
+    "5.1. Standard Benchmarks",
+    "5.2. Math and Coding Benchmarks Performance",
+    "5.3. Where does recurrence help most?",
+    "5.4. Improvements through Weight Averaging",
+    "6. Recurrent Depth simplifies LLMs",
+    "6.1. Zero-Shot Adaptive Compute at Test-Time",
+    "6.2. Zero-Shot KV-cache Sharing",
+    "6.3. Zero-Shot Continuous Chain-of-Thought",
+    "6.4. Zero-Shot Self-Speculative Decoding",
+    "7. What Mechanisms Emerge at Scale in Recurrent-Depth Models",
+    "8. Related Work Overview",
+    "9. Future Work",
+    "10. Conclusions",
+    "A. Additional Information",
+    "B. Latent Space Visualizations",
+    "C. Pretraining Data"
+  ],
+  "algorithms_and_key_equations": {
+    "numbered_algorithm_boxes": [],
+    "note": "No numbered Algorithm or pseudocode boxes were found. The architecture is specified in Section 3.1 and Equations (1)-(2) in Section 3.3; key empirical artifacts are Figures 1, 6, and 10 and Tables 1-3.",
+    "equations": [
+      {
+        "label": "architecture recurrence",
+        "page": 3,
+        "section": "3.1",
+        "text": "e = P(x); s0 ~ N(0, sigma^2 I); si = R(e, si-1); p = C(sr)"
+      },
+      {
+        "label": "training loss",
+        "page": 4,
+        "section": "3.3",
+        "text": "L(theta) = E_{x~X} E_{r~Pi} L(m(x,r), x)"
+      }
+    ]
+  },
+  "claims": {
+    "arbitrary_test_time_depth": {
+      "supported": true,
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Our model works by iterating a recurrent block, thereby unrolling to arbitrary depth at test-time."
+    },
+    "trained_for_variable_recursion": {
+      "supported": true,
+      "page": 4,
+      "section": "3.3 Training Objective",
+      "quote": "To ensure that the model can function when we scale up recurrent iterations at test-time, we randomly sample iteration counts during training, assigning a random number of iterations r to every input sequence"
+    },
+    "per_token_adaptive_compute_naturally_supported": {
+      "supported": true,
+      "page": 2,
+      "section": "Introduction",
+      "quote": "Additionally, we show that recurrent depth models naturally support a number of features at inference time that require substantial tuning and research effort in non-recurrent models, such as per-token adaptive compute, (self)-speculative decoding, and KV-cache sharing."
+    },
+    "zero_shot_exits": {
+      "supported": true,
+      "page": 10,
+      "section": "6.1 Zero-Shot Adaptive Compute at Test-Time",
+      "quote": "To test our model’s zero-shot exit abilities, we choose a simple exit criterion to evaluate convergence, the KL-divergence between two successive steps."
+    },
+    "exact_exit_trigger": {
+      "supported": true,
+      "page": 10,
+      "section": "6.1 Zero-Shot Adaptive Compute at Test-Time",
+      "quote": "If this divergence falls below 5 × 10−4, we stop iterating, sample the output token, and move to generate the next token."
+    },
+    "per_token_exits_demonstrated": {
+      "supported": true,
+      "page": 10,
+      "section": "6.1 and Figure 10",
+      "quote": "We show this zero-shot per-token adaptive compute behavior in Figure 10, where we plot the distribution of steps taken before the exit condition is hit."
+    },
+    "figure10_caption": {
+      "supported": true,
+      "page": 10,
+      "section": "Figure 10",
+      "quote": "Histograms of zero-shot, per-token adaptive exits based on KL difference between steps for questions from MMLU categories, with and without zero-shot continuous CoT. The mean of each distribution is given in the legends. The exit threshold is fixed to 5 × 10−4."
+    },
+    "preliminary_exit_performance_check": {
+      "supported": true,
+      "page": 10,
+      "section": "6.1 Zero-Shot Adaptive Compute at Test-Time",
+      "quote": "As a preliminary demonstration, we verify on MTBench that this adaptivity does not significantly impact performance in a conversational benchmark setting (standard: 5.63, early exits: 5.56 see Appendix Table 6)."
+    },
+    "test_time_scaling": {
+      "supported": true,
+      "page": 1,
+      "section": "Abstract and Figure 1",
+      "quote": "We scale a proof-of-concept model to 3.5 billion parameters and 800 billion tokens. We show that the resulting model can improve its performance on reasoning benchmarks, sometimes dramatically, up to a computation load equivalent to 50 billion parameters."
+    },
+    "key_scaling_figures": [
+      {
+        "page": 1,
+        "figure": "Figure 1",
+        "description": "Accuracy versus test-time recurrence/materialized parameters; OpenBookQA converges quickly, GSM8K CoT uses more compute."
+      },
+      {
+        "page": 7,
+        "figure": "Figure 6",
+        "description": "Pretraining loss over 800B tokens and validation perplexity at recurrence depths 1, 4, 8, 16, 32, 64."
+      },
+      {
+        "page": 7,
+        "table": "Table 1",
+        "description": "Zero-shot lm-eval-harness results across open-source models at several recurrence depths."
+      }
+    ],
+    "contrast_with_diffusion_per_sequence_iteration": {
+      "supported": true,
+      "page": 13,
+      "section": "8 Related Work Overview",
+      "quote": "we note that language diffusion models are usually run with a per-sequence, instead of a per-token, iteration count"
+    }
+  },
+  "current_main_tex_sentence_assessment": {
+    "line": 52,
+    "sentence": "Closest to our setting, recurrent-depth language models \\citep{geiping2025recurrent} iterate a block that was pretrained for this recursion to an arbitrary depth, and they demonstrate zero-shot per-token exits triggered by the change between adjacent iterations.",
+    "assessment": "Supported by the original paper, with one precision improvement available: the adjacent-iteration change is specifically the KL divergence between two successive steps with a fixed 5e-4 threshold, and the exit experiment is a zero-shot evaluation/preliminary demonstration rather than a trained exit head.",
+    "supported_attributes": {
+      "pretrained_for_recursion": true,
+      "arbitrary_depth": true,
+      "zero_shot": true,
+      "per_token": true,
+      "adaptive_exits": true,
+      "adjacent_iteration_change_trigger": true
+    },
+    "suggested_precision_for_c1": "State the KL-divergence/successive-step threshold and keep the contrast that TRACER gates a frozen sequence model and audits omitted calls, while Geiping trains a variable-depth recurrent language model and studies test-time compute scaling."
+  }
+}

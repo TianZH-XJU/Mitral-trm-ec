@@ -1,0 +1,68 @@
+572  the calls.                                                Hao Cheng and Zhihua Zhang. 2022. MR-
+573  Latent trajectories characterize the split.               lel decoding algorithm for iterative 
+574  Bounded gated states shrink their updates af-             autoregressive translation. In Findin
+                                                               tion for Computational Linguistics: A
+     ter the first refinement; unbounded states keep
+575                                                            285�296. Association for Computationa
+576  accumulating along a consistent direction. The
+577  saturation pattern is characteristic of the bounded       Zihang Dai, Zhilin Yang, Yiming Yang,
+                                                                  bonell, Quoc Le, and Ruslan Salakh
+     gated regime rather than a universal property of
+578                                                            Transformer-XL: Attentive language mo
+579  recursion, and absolute state norms should not be         a fixed-length context. In Proceeding
+580  read as a ranking.                                        Annual Meeting of the Association for
+581  As a secondary result, evolutionary search                Linguistics, pages 2978�2988. Associa
+                                                               putational Linguistics.              
+     changes little: the median gain is one sample of the
+582
+583  192-example inner subset, no optimizer wins con- Swagatam Das and Ponnuthurai Nagaratnam Sugan-
+584  sistently, one of the three selected policies passes      than. 2011. Differential evolution: A
+585  outer confirmation, and the GRU seed-0 GA trans-          state-of-the-art. IEEE Transactions o
+                                                               Computation, 15(1):4�31.             
+586  fer policy is non-inferior on four of nine transfers.
+587  TRACER records token-level predictions and Mostafa Dehghani, Stephan Gouws, Oriol Vinyals,     
+588  latent states, decides whether another step is worth      Jakob Uszkoreit, and Lukasz Kaiser. 2
+                                                               sal Transformers. In International Co
+589  running, and--as a secondary probe--tests how far         Learning Representations (ICLR).     
+590  a tuned update travels. Knowing when an extra
+591  step helps, and where a control rule fails, matters       Mar�a do Campo Bay�n and Pilar S�nche
+                                                                  Evaluating NMT using the non-infer
+     as much as adding depth.
+592                                                            Natural Language Processing, 31(4):10
+593  Limitations                                               Maha Elbayad, Jiatao Gu, Edouard Grav
+                                                               Auli. 2020. Depth-adaptive transforme
+594  To enable exhaustive token-level trajectory logging       national Conference on Learning Repre
+                                                               (ICLR).                              
+     and 45-run evolutionary searches, we deliberately
+595
+596  work with compact architectures and three random William Fedus, Barret Zoph, and Noam Shazeer. 
+597  seeds per architecture. The primary task is a single      Switch Transformers: Scaling to trill
+598  semantic parsing dataset (COGS), and the observed         models with simple and efficient spar
+                                                               Machine Learning Research, 23(120):1�
+599  patterns should not be assumed to carry to large
+600  language models or broader reasoning workloads. Michael Figurnov, Maxwell D. Collins, Yukun Zhu
+601  Experiments ran on CPU with a fixed two-thread            Li Zhang, Jonathan Huang, Dmitry Vetr
+                                                               lan Salakhutdinov. 2017. Spatially ad
+     setting, so the wall-clock numbers describe this
+602                                                            tion time for residual networks. In P
+603  setting rather than large-scale GPU serving or much       IEEE Conference on Computer Vision an
+604  deeper recursion; whether the latent dynamics and         Recognition (CVPR), pages 1039�1048. 
+605  control rules persist in those regimes remains open. Daniel Furrer, Marc van Zee, Nathan Scales
+606  Only the GRU was evaluated on the official test           Nathanael Sch�rli. 2020. Compositiona
+607  and generalization splits, and its thresholds were        tion in semantic parsing: Pre-trainin
+608  chosen on a GRU training fold; the conclusions            architectures. Preprint, arXiv:2007.0
+609  for the other architectures rest on the 256-example Yonatan Geifman and Ran El-Yaniv. 2017. Sel
+610  training subset.                                          tive classification for deep neural n
+                                                               vances in Neural Information Processi
+                                                               volume 30, pages 4878�4887.          
+611  References                                                Jonas Geiping, Sean McLeish, Neel Jai
+612  Andrea Banino, Jan Balaguer, and Charles Blundell.        bauer, Siddharth Singh, Brian R. Bart
+613  2021. Pondernet: Learning to ponder. In ICML              Kailkhura, Abhinav Bhatele, and Tom G
+614  2021 Workshop on Automated Machine Learning (Au-          2025. Scaling up test-time compute wi
+615  toML).                                                    soning: A recurrent depth approach. I
+                                                               Neural Information Processing Systems
+616  Aydar Bulatov, Yury Kuratov, and Mikhail Burtsev. Xinwei Geng, Xiaocheng Feng, and Bing Qin. 20
+617  2022. Recurrent memory transformer. In Ad-                Learning to rewrite for non-autoregre
+618  vances in Neural Information Processing Systems           chine translation. In Proceedings of 
+619  35 (NeurIPS 2022), pages 11079�11091.                     ference on Empirical Methods in Natur
+                                                            9

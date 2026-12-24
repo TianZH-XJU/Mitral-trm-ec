@@ -1,0 +1,42 @@
+total pages: 13
+--- page 7: 64 nonblank lines ---
+ head:      Table 3: Threshold halting on the 256-example evaluation subset. EM is relative t
+ head:      LCB95  -0.5pp; Ncell is the halt-to-forced-e3 call ratio. Nine seeds are non-infe
+ head:      one inconclusive (?). Intervals of [0.00, 0.00] mark rows without a discordant pa
+ head:      Architecture Seed forced-e3 EM halt EM EM (pp)                              95% C
+ tail: 505  ple before a 20,000-resample group-cluster boot- mizers converge on average withi
+ tail: 506  strap. Two regimes separate cleanly. Bounded uations, after which additional budg
+ tail:                                                                  7
+--- page 8: 57 nonblank lines ---
+ head:      Table 6: Latent-dynamics summaries per architecture, seedmean [min�max] over thre
+ head:      samples, free-running greedy decoding). Norm is zk/ d; pred. change is the per-de
+ head:      property of the prediction trajectory that the LSTM hidden and cell readouts shar
+ head:      Vanilla RNN, LSTM hidden) saturate after the first refinement; unbounded accumula
+ tail: 546  seed 1 does not meet it, and no seed is signifi- halting saves. For the GRU this 
+ tail: 547  cantly worse. Policies are selected on the inner official test and generalization
+ tail:                                                                  8
+--- page 9: 68 nonblank lines ---
+ head: 572  the calls.                                                Hao Cheng and Zhihua Zh
+ head: 573  Latent trajectories characterize the split.               lel decoding algorithm 
+ head: 574  Bounded gated states shrink their updates af-             autoregressive translat
+ head:                                                                tion for Computational 
+ tail: 618  vances in Neural Information Processing Systems           chine translation. In P
+ tail: 619  35 (NeurIPS 2022), pages 11079�11091.                     ference on Empirical Me
+ tail:                                                             9
+--- page 10: 62 nonblank lines ---
+ head: 675  Processing, pages 3297�3308. Association for Com- Heinrich Jiang, Been Kim, Melod
+ head: 676  putational Linguistics.                                      Gupta. 2018. To Trus
+ head: 677  Angeliki Giannou, Shashank Rajput, Jy-Yong Sohn,             Advances in Neural I
+ head: 678  Kangwook Lee, Jason D. Lee, and Dimitris Pa-                 volume 31, pages 554
+ tail: 729  age classification. In International Conference on           Haotang Deng, and Qi
+ tail: 730  Learning Representations (ICLR).                             distilling BERT with
+ tail:                                                               10
+--- page 11: 64 nonblank lines ---
+ head: 786  Proceedings of the 58th Annual Meeting of the Asso- Rainer Storn and Kenneth Pric
+ head: 787  ciation for Computational Linguistics, pages 6035�          lution � a simple and
+ head: 788  6044. Association for Computational Linguistics.            timization over conti
+ head:                                                                  Optimization, 11(4):3
+ tail: 839  topologies. Evolutionary Computation, 10(2):99� Computational Linguistics, pages 
+ tail: 840  127.                                                        ciation for Computati
+ tail:                                                              11
+[F5 correction: the 'total pages: 13' line above is an off-by-one pdftotext chunk count (13 form-feed chunks, the last empty); the E compile is 12 pages per pdfinfo, its log 'Output written (12 pages)', and its compile report. The substantive F0 measurement (21-line conclusion spill, PDF lines 572-592 on page 9) is unaffected and corroborated by f0_p9_full.txt.]

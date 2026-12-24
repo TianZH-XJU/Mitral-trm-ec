@@ -1,0 +1,76 @@
+{
+  "script": "review_e9_resource_gate_summary",
+  "status": "pass",
+  "scope": "Full-shaped stored-record benchmarks with reduced resamples; no model loading or decoding.",
+  "measurements": {
+    "gen_adaptive": {
+      "path": "runs/gate_exp/supp/review_e9_resource_gen_adaptive.json",
+      "n": 21000,
+      "n_groups": 8431,
+      "resamples": 2000,
+      "work_count": 16862000,
+      "work_unit": "numpy_group_draws",
+      "elapsed_seconds_including_load": 0.5987217999063432,
+      "peak_rss_bytes": 227479552,
+      "peak_rss_mib": 216.94140625,
+      "source_sha256": "a0ec6040afbc1493e62a710c4e853f8721195a78f335334471fc64cdb9762773",
+      "source_unchanged_after_run": true
+    },
+    "gen_forced": {
+      "path": "runs/gate_exp/supp/review_e9_resource_gen_forced.json",
+      "n": 21000,
+      "n_groups": 8431,
+      "resamples": 2000,
+      "work_count": 16862000,
+      "work_unit": "numpy_group_draws",
+      "elapsed_seconds_including_load": 0.6736641000024974,
+      "peak_rss_bytes": 498290688,
+      "peak_rss_mib": 475.20703125,
+      "source_sha256": "a0ec6040afbc1493e62a710c4e853f8721195a78f335334471fc64cdb9762773",
+      "source_unchanged_after_run": true
+    },
+    "e4": {
+      "path": "runs/gate_exp/supp/review_e9_resource_e4.json",
+      "n": 3000,
+      "n_groups": 1733,
+      "resamples": 200,
+      "work_count": 346600,
+      "work_unit": "python_group_choices",
+      "elapsed_seconds_including_load": 0.11761730001308024,
+      "peak_rss_bytes": 40091648,
+      "peak_rss_mib": 38.234375,
+      "source_sha256": "953c2eb768f8044fcf054621763a067d82fcef6e28a8578e757ab33c6b302a57",
+      "source_unchanged_after_run": true
+    }
+  },
+  "gen_chunk_comparison": {
+    "adaptive_chunk_used": 663,
+    "forced_chunk_used": 2000,
+    "requested_chunk": 2000,
+    "endpoints_exactly_equal": true,
+    "endpoints": {
+      "point": 0.298011754815407,
+      "lo": 0.2968380972010559,
+      "hi": 0.29921829718447446
+    },
+    "temporary_array_cap_bytes": 134217728,
+    "note": "The cap covers pick/gather temporaries, not interpreter and input RSS."
+  },
+  "full_workload": {
+    "numpy_group_draws": 3534840000,
+    "gen_numpy_group_draws": 2529300000,
+    "python_e4_group_choices": 103980000
+  },
+  "throughput_projections": {
+    "gen_adaptive_seconds": 89.80826998595148,
+    "gen_forced_seconds": 101.04961500037462,
+    "all_numpy_at_gen_adaptive_throughput_seconds": 125.51214370661476,
+    "e4_three_seeds_seconds": 35.28519000392407,
+    "gen_scale_factor": 150.0,
+    "e4_scale_factor": 300.0,
+    "caution": "Linear throughput estimates include repeated load time and are planning estimates, not measured full-run times or upper bounds."
+  },
+  "decision": "Resource gate passes for the fixed full audit; use adaptive chunking and main-session process monitoring.",
+  "model_loaded": false,
+  "decoder_run": false
+}

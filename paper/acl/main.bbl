@@ -1,4 +1,4 @@
-\begin{thebibliography}{60}
+\begin{thebibliography}{61}
 \providecommand{\natexlab}[1]{#1}
 
 \bibitem[{Banino et~al.(2021)Banino, Balaguer, and Blundell}]{banino2021ponder}
@@ -86,6 +86,15 @@ Yonatan Geifman and Ran El-Yaniv. 2017.
 \newblock Selective classification for deep neural networks.
 \newblock In \emph{Advances in Neural Information Processing Systems},
   volume~30, pages 4878--4887.
+
+\bibitem[{Geiping et~al.(2025)Geiping, McLeish, Jain, Kirchenbauer, Singh,
+  Bartoldson, Kailkhura, Bhatele, and Goldstein}]{geiping2025recurrent}
+Jonas Geiping, Sean McLeish, Neel Jain, John Kirchenbauer, Siddharth Singh,
+  Brian~R. Bartoldson, Bhavya Kailkhura, Abhinav Bhatele, and Tom Goldstein.
+  2025.
+\newblock \href {https://arxiv.org/abs/2502.05171} {Scaling up test-time
+  compute with latent reasoning: A recurrent depth approach}.
+\newblock In \emph{Advances in Neural Information Processing Systems}.
 
 \bibitem[{Geng et~al.(2021)Geng, Feng, and Qin}]{geng2021rewrite}
 Xinwei Geng, Xiaocheng Feng, and Bing Qin. 2021.

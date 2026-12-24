@@ -32,7 +32,7 @@
 \maketitle
 
 \begin{abstract}
-Recursive sequence models reapply a shared refinement operator to improve a prediction, yet standard deployments execute a fixed number of steps for every token, spending compute on tokens that have already settled. We present TRACER, a framework that measures token-level transitions, halts refinement on causal confidence, audits executed calls, and searches latent step sizes under a fixed budget. On COGS with frozen checkpoints, threshold halting is non-inferior on 9 of 12 architecture-seeds while executing 26--32\% of the forced-$e_3$ call count; forward hooks confirm that skipped refinements never run, and a single-pass evaluation on the held-out 3{,}000-example development set reproduces the call ratios within 0.003. Latent traces partition the architectures' latent states into two regimes: bounded gated states saturate after the first refinement, whereas unbounded accumulators continue changing across depths. A 45-run derivative-free search yields a median gain of 0.52pp---one example on the 192-example inner subset---and a policy frozen on the GRU transfers to 4 of 9 target seeds without significant loss. We release the framework and its audit protocol.
+Recursive sequence models reapply a shared refinement operator to improve a prediction, yet standard deployments execute a fixed number of steps for every token, spending compute on tokens that have already settled. We present TRACER, a framework that measures token-level transitions, halts refinement on causal confidence, audits executed calls, and tests a step-size policy for latent updates. On COGS with frozen checkpoints, threshold halting is non-inferior on 9 of 12 architecture-seeds of a 256-example training subset while executing 26--32\% of the forced-$e_3$ call count, and forward hooks confirm that skipped refinements never run. For the GRU, the rule stays non-inferior to forced $e_3$ on the official test and generalization splits at 26--32\% of its calls, and matches forced $e_1$ on the test split with about half of its calls. Latent traces partition the architectures' latent states into two regimes: bounded gated states saturate after the first refinement, whereas unbounded accumulators continue changing across depths. A derivative-free search over latent step sizes, which we report as a secondary negative result, improves the 192-example inner-subset exact match by as much as four examples in a single search run and passes held-out confirmation on one of three seeds. We release the framework and its audit protocol.
 \end{abstract}
 
 \section{Introduction}
@@ -40,16 +40,16 @@ Recursive sequence models reapply a shared refinement operator to improve a pred
 
 A recursive sequence model reuses a shared refinement cell, so an early mistake can be repaired at a later step without adding parameters. Looped Transformers show that repeating a fixed computation can implement algorithms a single pass cannot \citep{giannou2023looped,yang2024looped}, and Universal Transformers and recursive GRUs improve reasoning and semantic parsing \citep{dehghani2019universal,graves2016adaptive}. Standard deployments nevertheless fix the number of passes in advance, even though conditional computation and token-level routing let a model spend different amounts on different inputs \citep{fedus2022switch,raposo2024mixture}. Tokens differ in difficulty. On COGS \citep{kim2020cogs}, 87--91\% of GRU training examples remain correct across the first refinement and only 5--9\% are repaired by it. The question is whether tokens whose prediction is already stable need the remaining refinement steps.
 
-Accuracy at a fixed depth says little about the computation that produces it. Later passes can even flip a correct answer, a failure known as overthinking \citep{kaya2019shallowdeep}, and accuracy alone cannot tell whether the model stored new information or merely rewrote the same state. Trajectory diagnostics---fixed points, update directions, state velocity---are the standard vocabulary for recurrent dynamics \citep{sussillo2013blackbox,vyas2020population,haviv2019memory}, and similarity analysis warns that absolute coordinates from different systems are not directly comparable \citep{kriegeskorte2008rsa,kornblith2019cka}. We therefore record the latent state at every depth for four architectures and compare its norm, displacement, direction, and prediction change. Bounded-state models change most in the first refinement and then shrink their updates; the Transformer's updates stay nearly collinear while its state norm grows steadily. This contrast raises a second question: if latent-space iteration can change an outcome at constant compute \citep{lee2020iterative,geng2021rewrite}, is the fixed refinement rule itself optimal? A low-dimensional step size can be searched at a fixed budget without differentiating through the network \citep{stanley2002neat,such2017neuro}, and whether a policy frozen on one model still works on another is an empirical question of its own.
+Accuracy at a fixed depth says little about the computation that produces it. Later passes can even flip a correct answer, a failure known as overthinking \citep{kaya2019shallowdeep}, and accuracy alone cannot tell whether the model stored new information or merely rewrote the same state. Trajectory diagnostics---fixed points, update directions, state velocity---are the standard vocabulary for recurrent dynamics \citep{sussillo2013blackbox,vyas2020population,haviv2019memory}, and similarity analysis warns that absolute coordinates from different systems are not directly comparable \citep{kriegeskorte2008rsa,kornblith2019cka}. We therefore record the latent state at every depth for four architectures and compare its norm, displacement, direction, and prediction change. Bounded-state models change most in the first refinement and then shrink their updates; the Transformer's updates stay nearly collinear while its state norm grows steadily. This contrast raises a second question: if latent-space iteration can change an outcome at constant compute \citep{lee2020iterative,geng2021rewrite}, is the fixed refinement rule itself optimal? As a secondary probe, a low-dimensional step size can be searched at a fixed budget without differentiating through the network \citep{stanley2002neat,such2017neuro}, and whether a policy frozen on one model still works on another is an empirical question of its own.
 
-We present TRACER, a framework that treats recursion as something to measure before it is controlled. Its first component halts a token on confidence available before the refinement it gates, in the spirit of confidence-gated exits \citep{liu2020fastbert,xin2020deebert,geifman2017selective}, and an active-subset executor with forward hooks confirms that skipped refinements are never computed. Its second component reduces each latent trajectory to a norm, a displacement, and an update direction, revealing where first-step gains saturate and where they do not. Its third component searches a five-parameter step-size policy under an equal budget of 336 evaluations and tests the frozen policy on held-out data and three unseen architectures; non-inferiority testing supplies the statistical frame for claiming that less compute does not cost accuracy \citep{docampobayon2025noninferiority,gu2023evaluation}. On COGS, halting preserves accuracy at 26--32\% of the forced-$e_3$ call count on most seeds, the traces reveal two distinct state regimes, and the search returns a median gain of one inner-subset sample that transfers only partially. We report both the empirical gains and the boundary conditions of these findings.
+We present TRACER, a framework that treats recursion as something to measure before it is controlled. Its first component halts a token on confidence available before the refinement it gates, in the spirit of confidence-gated exits \citep{liu2020fastbert,xin2020deebert,geifman2017selective}, and an active-subset executor with forward hooks confirms that skipped refinements are never computed. Its second component reduces each latent trajectory to a norm, a displacement, and an update direction, revealing where first-step gains saturate and where they do not. A secondary component searches a five-parameter step-size policy under an equal budget of 336 evaluations and finds gains that mostly do not survive held-out confirmation; non-inferiority testing supplies the statistical frame for claiming that less compute does not cost accuracy \citep{docampobayon2025noninferiority,gu2023evaluation}. On COGS, halting preserves accuracy at 26--32\% of the forced-$e_3$ call count on most seeds of a 256-example training subset and, for the GRU, on the official test and generalization splits; the traces reveal two distinct state regimes. We report both the empirical gains and the boundary conditions of these findings.
 
 \section{Related Work}
 \label{sec:related}
 
 \paragraph{Recurrent computation.} Neural programmer-interpreters made a shared core call subprograms and halt \citep{reed2016programmer}; neural Turing machines paired a controller with external memory \citep{graves2014neural}; end-to-end memory networks repeated attention over hops \citep{sukhbaatar2015memory}; relational recurrent networks added attention to the recurrent state \citep{santoro2018relational}. Transformer-XL carried state across segments \citep{dai2019transformerxl}, the recurrent memory transformer added memory tokens \citep{bulatov2022recurrent}, RWKV reformulated linear attention as recurrence \citep{peng2023rwkv}, and retentive networks connect the two as equivalent views \citep{sun2023retentive}. These works established that repeated computation improves predictions without proportional parameter growth, yet most evaluations stop at final accuracy: they report what deeper recursion achieves, not what each refinement contributes or whether the latent state changes at all.
 
-\paragraph{Dynamic depth.} BranchyNet placed early classifiers at intermediate layers \citep{teerapittayanon2016branchynet}, multi-scale dense networks made every layer an exit \citep{huang2018multiscale}, and spatially adaptive computation time allocated layers per image position \citep{figurnov2017spatially}. FastBERT and DeeBERT gate exits on confidence in pretrained language models \citep{liu2020fastbert,xin2020deebert}, patience-based exiting uses prediction stability \citep{zhou2020patience}, mixture-of-depths routes tokens through different layer counts \citep{raposo2024mixture}, and Switch Transformers scale conditional computation per token \citep{fedus2022switch}. These methods train the exit jointly with the network and report savings through the depth their controller selects. A frozen model offers no gate to train: a threshold must read signals already present at the decision point, whose quality is itself studied \citep{jiang2018trust,tian2023calibration}. Adaptive-depth Transformers and learned-halting models \citep{elbayad2020depth,banino2021ponder,schuster2022calm} train or calibrate the exit decision, whereas TRACER gates frozen checkpoints without parameter updates and audits skipped calls with forward hooks. Savings are real only if the decoder actually omits the gated refinement, which calls for counting executed calls rather than inferring depth.
+\paragraph{Dynamic depth.} BranchyNet placed early classifiers at intermediate layers \citep{teerapittayanon2016branchynet}, multi-scale dense networks made every layer an exit \citep{huang2018multiscale}, and spatially adaptive computation time allocated layers per image position \citep{figurnov2017spatially}. FastBERT and DeeBERT gate exits on confidence in pretrained language models \citep{liu2020fastbert,xin2020deebert}, patience-based exiting uses prediction stability \citep{zhou2020patience}, mixture-of-depths routes tokens through different layer counts \citep{raposo2024mixture}, and Switch Transformers scale conditional computation per token \citep{fedus2022switch}. These methods train the exit jointly with the network and report savings through the depth their controller selects. A frozen model offers no gate to train: a threshold must read signals already present at the decision point, whose quality is itself studied \citep{jiang2018trust,tian2023calibration}. Adaptive-depth Transformers and learned-halting models \citep{elbayad2020depth,banino2021ponder,schuster2022calm} train or calibrate the exit decision, whereas TRACER gates frozen checkpoints without parameter updates and audits skipped calls with forward hooks. Closest to our setting, recurrent-depth language models \citep{geiping2025recurrent} train a shared block for randomly sampled recursion depths, unroll it to arbitrary depth at test time, and demonstrate zero-shot per-token exits when the KL divergence between successive iterations falls below $5\times10^{-4}$. We study small supervised parsers of fixed maximum depth instead, and ask whether a causal gate is safe, what it saves in executed calls, and where it fails. Savings are real only if the decoder actually omits the gated refinement, which calls for counting executed calls rather than inferring depth.
 
 \paragraph{Iterative refinement.} Deterministic non-autoregressive modeling framed each pass as denoising \citep{lee2018deterministic}, latent refinement moved the update into a low-dimensional space \citep{lee2020iterative}, MR-P stopped when refinement converged \citep{cheng2022mrp}, and recent measurements quantify redundant rewrites across passes \citep{xiao2025empirical}; structured rewrites repair span-level errors in non-autoregressive translation \citep{geng2021rewrite}. In all of these, the pass count is fixed or chosen by a trained controller. We keep the passes fixed and ask whether the update applied at each one can be rescaled under a frozen model.
 
@@ -62,13 +62,13 @@ We start from a frozen recursive model with decoding depths $e_0$--$e_3$. The ba
 
 \paragraph{Depth contributions.} For every token we compare predictions at adjacent depths and label the change as \emph{repair} (wrong$\to$right), \emph{harm} (right$\to$wrong), \emph{preserve}, or \emph{unresolved}. A single-depth accuracy score folds repaired and harmed tokens together; this split does not.
 
-\paragraph{Causal halting.} The transitions are token-specific, so we decide per token whether to spend another step. Two gates---after the base step and after the first refinement---compare the top-1 probability with fixed thresholds $\tau_0{=}0.85$ and $\tau_1{=}0.90$ for every model and seed. Each decision uses only signals computed before the refinement it gates, so a stopped token never reads the computation it skips; tokens passing both gates continue to $e_3$.
+\paragraph{Causal halting.} The transitions are token-specific, so we decide per token whether to spend another step. Two gates---after the base step and after the first refinement---compare the top-1 probability with fixed thresholds $\tau_0{=}0.85$ and $\tau_1{=}0.90$ for every model and seed; the pair was chosen on a single-architecture GRU training fold before the other architectures were evaluated. Each decision uses only signals computed before the refinement it gates, so a stopped token never reads the computation it skips; tokens passing both gates continue to $e_3$.
 
 \paragraph{Executed-call audit.} Predicted exit depth and executed calls are different quantities. The executor gathers active rows before each base call and continuing rows before each refinement call, scatters outputs back into the batch, and never enters finished or stopped rows into a call. We define $N_{\mathrm{cell}}$ as one base call per active row plus one call per executed refinement, and forward hooks on the decoder and refinement cells record the input row count of every call. When hook counts match $N_{\mathrm{cell}}$, the drop in counted calls reflects computation that really did not happen.
 
 \paragraph{Latent trajectories.} Halting decides when to stop, but the effect of each step on the state is a separate question. We record the latent vector at every generated position and depth---together with the predictive distribution and predicted token---under free-running greedy decoding on a fixed group-balanced sample; teacher forcing is reserved for training-time diagnostics. Each trajectory $z^{(0)},\dots,z^{(3)}$ is reduced to six summaries: normalized state norm $\lVert z_k\rVert/\sqrt d$, update norm, relative update, cosine between consecutive updates, total displacement from $z^{(0)}$, and the rate at which the predicted token changes across depths. Token-level values are averaged within each example, then resampled by a group-cluster bootstrap for 95\% intervals. LSTM hidden and cell states are kept separate; Mamba is a single-seed descriptive probe, excluded from the main statistics.
 
-\paragraph{Step-size policy.} At fixed depth we rescale each step as $z^{(k+1)}=z^{(k)}+\alpha^{(k)}\Delta z^{(k)}$ with $\alpha^{(k)}=\sigma(w_0+w_1\tilde H+w_2\tilde D+w_3\tilde A+w_4\,k/K)$: an intercept plus four causally available features---prediction entropy $H$, update magnitude $D$, update direction $A$, and depth $k/K$. Concretely, $H$ is the entropy of the predictive distribution at step $k$, $D=\lVert\Delta z^{(k)}\rVert_2/\sqrt{d}$ is the norm of the current unscaled update, $A$ is the cosine between consecutive updates (set to $0$ at the first refinement, where no previous update exists), and $K=3$; $\tilde{\cdot}$ denotes standardization by the mean and standard deviation of the $\alpha\equiv1$ trajectory on the inner training subset, frozen before the search. Five algorithms (random search, a genetic algorithm, a mutation-guided variant, differential evolution, and sep-CMA-ES) search these five coefficients under a common budget of 336 evaluations; model weights and step count stay fixed, so any accuracy change is a latent-dynamics effect at constant compute. For each model seed, the best inner-fold policy is frozen with its feature-normalization statistics, confirmed once on a 640-sample outer fold, then applied unchanged to Vanilla RNN, LSTM, and Transformer.
+\paragraph{Step-size policy.} At fixed depth we rescale each step as $z^{(k+1)}=z^{(k)}+\alpha^{(k)}\Delta z^{(k)}$ with $\alpha^{(k)}=\sigma(w_0+w_1\tilde H+w_2\tilde D+w_3\tilde A+w_4\,k/K)$: an intercept plus four causally available features---prediction entropy $H$, update magnitude $D$, update direction $A$, and depth $k/K$. Concretely, $H$ is the entropy of the predictive distribution at step $k$, $D=\lVert\Delta z^{(k)}\rVert_2/\sqrt{d}$ is the norm of the current unscaled update, $A$ is the cosine between consecutive updates (set to $0$ at the first refinement, where no previous update exists), and $K=3$; $\tilde{\cdot}$ denotes standardization by the mean and standard deviation of the $\alpha\equiv1$ trajectory on the inner training subset, frozen before the search. Five algorithms (random search, a genetic algorithm, a mutation-guided variant, differential evolution, and sep-CMA-ES) search these five coefficients under a common budget of 336 evaluations; model weights and step count stay fixed, so any accuracy change is a latent-dynamics effect at constant compute. For each model seed, the search freezes one selected inner-fold policy with its feature-normalization statistics and evaluates it on a 640-sample outer fold; separately, the GA policy frozen from GRU seed 0 is applied unchanged to Vanilla RNN, LSTM, and Transformer.
 
 Figure~\ref{fig:framework} summarizes the design. Panel~(a) separates prediction-level from execution-level questions: gates decide whether more refinement is worth running, and the hook audit verifies that skipped calls vanish from the executed path. Panel~(b) records what a refinement changes inside the model so halting can be read against state dynamics rather than accuracy alone. Panel~(c) holds depth fixed so the update rule is not confounded with extra steps, then tests the frozen policy on held-out data and unseen architectures.
 
@@ -458,21 +458,23 @@ Figure~\ref{fig:framework} summarizes the design. Panel~(a) separates prediction
 \section{Experiments}
 \label{sec:exp}
 
-We evaluate TRACER on COGS, a semantic parsing benchmark that maps natural language to logical forms. Three questions share one setup: what do the extra steps execute, what do they change in the latent state, and does a step-size policy transfer?
+We evaluate TRACER on COGS, a semantic parsing benchmark that maps natural language to logical forms. Two primary questions share one setup: what do the extra steps execute, and what do they change in the latent state. A secondary probe asks whether a step-size policy transfers.
 
 \subsection{Dataset and Protocol}
 \label{sec:data}
 
-COGS contains 24{,}155 training, 3{,}000 development, 3{,}000 test, and 21{,}000 generalization examples \citep{kim2020cogs}; the official test and generalization splits remain sealed. Compositional generalization remains hard despite structured parsers \citep{herzig2021span,shaw2021compositional}, disentangled models \citep{zheng2022disentangled}, and scaling \citep{qiu2022evaluating,li2023slog,keysers2020measuring,furrer2020compositional}. The depth, halting, and latent studies read one fixed, group-balanced sample of 256 training examples across all models and seeds, used for model-level diagnostics with frozen weights; the search uses an inner subset fixed before search plus a single-pass outer fold of about 640 training examples; a final check applies the frozen threshold policy once to the held-out 3{,}000-example development set and marks it used.
+COGS contains 24{,}155 training, 3{,}000 development, 3{,}000 test, and 21{,}000 generalization examples \citep{kim2020cogs}; the test and generalization splits were opened for the official evaluation after every threshold was frozen (Section~\ref{sec:res-halt}); they were not used to select any setting, and the other architectures are evaluated on the training subset only. Compositional generalization remains hard despite structured parsers \citep{herzig2021span,shaw2021compositional}, disentangled models \citep{zheng2022disentangled}, and scaling \citep{qiu2022evaluating,li2023slog,keysers2020measuring,furrer2020compositional}. The depth, halting, and latent studies read one fixed, group-balanced sample of 256 training examples across all models and seeds, used for model-level diagnostics with frozen weights; the search uses an inner subset fixed before search plus a single-pass outer fold of about 640 training examples; a further check applies the frozen threshold policy to the development, test, and generalization sets; the development set has prior diagnostic use and is not a fresh holdout.
 
 \subsection{Setup}
 \label{sec:setup}
 
-All experiments run on one local CPU workstation with wall-clock timing fixed at two threads. GRU, Vanilla RNN, LSTM, and Transformer are each trained at three seeds, plus a single-seed Mamba-1-Tiny boundary probe (Table~\ref{tab:models}): Adam at $10^{-3}$, batch size 32, 15 epochs, 64-dimensional embeddings and 128-dimensional hidden states for the GRU family, and width 128 for the recursive Transformer. Refinement runs up to three steps under multi-depth supervision $(0.1,0.2,0.3,0.4)$. Five algorithms search at three optimizer seeds each with 336 candidate evaluations per run. Non-inferiority (NI) holds when the lower bound of a 95\% group-cluster bootstrap interval on $\Delta$EM reaches $-0.5$pp or above; the point estimate alone never decides it.
+All experiments run on one local CPU workstation with wall-clock timing fixed at two threads. GRU, Vanilla RNN, LSTM, and Transformer are each trained at three seeds, plus a single-seed Mamba-1-Tiny boundary probe (Table~\ref{tab:models}): Adam at $10^{-3}$, batch size 32, 15 epochs, 64-dimensional embeddings and 128-dimensional hidden states for the GRU family, and width 128 for the recursive Transformer. Refinement runs up to three steps under multi-depth supervision $(0.1,0.2,0.3,0.4)$. Five algorithms search at three optimizer seeds each with 336 candidate evaluations per run. Non-inferiority (NI) holds when the lower bound of a 95\% bootstrap interval on $\Delta$EM reaches $-0.5$pp or above; the point estimate alone never decides it. Most intervals resample template groups, while the cross-architecture transfer intervals resample examples. We fixed this margin in advance as a reporting convention, not as a value derived from an application requirement. It is far below the spread between seeds: on the 256-example subset, forced-$e_3$ EM ranges over 4.7pp across the GRU seeds and over 11.3, 22.3 and 31.6pp for Vanilla RNN, Transformer and LSTM. One example of that subset is 0.39pp, however, so the subset alone cannot settle a margin of this size; we therefore recomputed every verdict at margins of $-1$, $-0.25$, $-0.1$ and $0$pp. Verdicts are reported per row and are not corrected for multiple comparisons.
 
 \begin{table}[t]
 \centering
-\footnotesize
+\setlength{\abovecaptionskip}{1.5pt}
+\setlength{\belowcaptionskip}{1pt}
+\scriptsize
 \caption{Architectures. Mamba is a single-seed boundary probe.}
 \label{tab:models}
 \begin{tabular}{@{}llc@{}}
@@ -491,12 +493,12 @@ Mamba & Mamba-1 S6, 64 & 149K \\
 \subsection{Design}
 \label{sec:design}
 
-The four studies run in a fixed order, each posed by the previous one. The \emph{depth study} decodes the 256 examples at $e_0$--$e_3$ for three seeds per architecture and counts repair, harm, preserve, and unresolved transitions between adjacent depths, locating where gains saturate. The \emph{halting study} places the two gates on the same rollout and compares halted decoding against forced $e_3$ and each seed's best fixed depth, reporting EM, paired bootstrap intervals, and $N_{\mathrm{cell}}$; the executor with forward hooks verifies that skipped refinements trigger no calls, and forced-$e_0$/forced-$e_1$/forced-$e_3$ controls rule out accounting artifacts. Timing at batch sizes 1, 4, 8, and 32 measures how much of the call saving survives as wall-clock time; Transformer uses its own per-sample decoder and is reported separately. A descriptive sweep over threshold pairs and confidence signals (top-1, margin, entropy) on a single-architecture GRU fold places the frozen threshold on a flat non-inferiority plateau without reselecting it. The \emph{latent study} records $e_0$--$e_3$ trajectories for the four main architectures, keeping bounded gated states (GRU, Vanilla RNN, LSTM hidden) separate from growing accumulators (LSTM cell, Transformer); these are descriptive comparisons, not controlled cell ablations, since attention type and parameter count vary jointly. The \emph{search} ablates policy inputs in three groups---depth index, entropy, and latent-dynamics features---and records the selected $\alpha$ per depth, asking whether the gain comes from a depth schedule or content-dependent updates; the ablations do not uniquely favor either account. Seeds that meet neither non-inferiority nor a significant loss are reported as inconclusive, and negative cases are reported alongside positive ones.
+The four studies run in a fixed order, each posed by the previous one, the last a secondary study. The \emph{depth study} decodes the 256 examples at $e_0$--$e_3$ for three seeds per architecture and counts repair, harm, preserve, and unresolved transitions between adjacent depths, locating where gains saturate. The \emph{halting study} places the two gates on the same rollout and compares halted decoding against forced $e_1$ and forced $e_3$, reporting EM, paired bootstrap intervals, and $N_{\mathrm{cell}}$; the executor with forward hooks verifies that skipped refinements trigger no calls, and forced-$e_0$/forced-$e_1$/forced-$e_3$ controls rule out accounting artifacts. On the test and generalization splits, four simpler halting rules serve as baselines: the first gate alone, entropy and margin gates matched to the stop rates of the frozen rule, and random halting at those rates, with every baseline setting matched on training examples only. Timing at batch sizes 1, 4, 8, and 32 measures how much of the call saving survives as wall-clock time; Transformer uses its own per-sample decoder and is reported separately. A descriptive sweep over threshold pairs and confidence signals (top-1, margin, entropy) on a single-architecture GRU fold places the frozen threshold on a flat non-inferiority plateau without reselecting it. The \emph{latent study} records $e_0$--$e_3$ trajectories for the four main architectures, keeping bounded gated states (GRU, Vanilla RNN, LSTM hidden) separate from growing accumulators (LSTM cell, Transformer); these are descriptive comparisons, not controlled cell ablations, since attention type and parameter count vary jointly. The \emph{search} ablates policy inputs in three groups---depth index, entropy, and latent-dynamics features---and records the selected $\alpha$ per depth, asking whether the gain comes from a depth schedule or content-dependent updates; the ablations do not uniquely favor either account. Seeds that meet neither non-inferiority nor a significant loss are reported as inconclusive, and negative cases are reported alongside positive ones.
 
 \section{Results and Analysis}
 \label{sec:results}
 
-This section answers the three questions in order: are the counted extra steps really executed, what changes inside the latent state, and does a tuned update rule survive transfer? Every claim is backed by a table or figure computed from the released result files.
+This section answers the two primary questions in order---are the counted extra steps really executed, and what changes inside the latent state---and closes with the secondary search on whether a tuned update rule survives transfer. Every claim is backed by a table or figure computed from the released result files.
 
 \subsection{Depth Gains Saturate After the First Refinement}
 \label{sec:res-depth}
@@ -510,7 +512,9 @@ This section answers the three questions in order: are the counted extra steps r
 
 \begin{table}[t]
 \centering
-\footnotesize
+\setlength{\abovecaptionskip}{1.5pt}
+\setlength{\belowcaptionskip}{1pt}
+\scriptsize
 \caption{Forced exact match by depth, seed-averaged (256 group-balanced examples).}
 \label{tab:depth}
 \begin{tabular}{@{}lcccc@{}}
@@ -539,8 +543,11 @@ Figure~\ref{fig:depth} and Table~\ref{tab:depth} show what depth adds. Exact mat
 
 \begin{table*}[t]
 \centering
-\footnotesize
-\caption{Threshold halting on the 256-example evaluation subset. $\Delta$EM is relative to forced $e_3$; NI requires LCB$_{95}\geq-0.5$pp; $N_{\mathrm{cell}}$ is the halt-to-forced-$e_3$ call ratio. Nine seeds are non-inferior, two significantly worse ($\times$), one inconclusive ($?$).}
+\setlength{\abovecaptionskip}{1.5pt}
+\setlength{\belowcaptionskip}{1pt}
+\scriptsize
+\renewcommand{\arraystretch}{0.88}
+\caption{Threshold halting on the 256-example evaluation subset. $\Delta$EM is relative to forced $e_3$; NI requires LCB$_{95}\geq-0.5$pp; $N_{\mathrm{cell}}$ is the halt-to-forced-$e_3$ call ratio. Nine seeds are non-inferior, two significantly worse ($\times$), one inconclusive ($?$). Intervals of $[0.00,0.00]$ mark rows without a discordant pair (see text).}
 \label{tab:halt12}
 \begin{tabular}{@{}llcccccc@{}}
 \toprule
@@ -562,13 +569,44 @@ Transformer & $s_2$ & $0.855$ & $0.809$ & $-4.69$ & $[-7.81,-1.95]$ & 0.267 & $\
 \end{tabular}
 \end{table*}
 
-Table~\ref{tab:halt12} is the primary accuracy--compute result. The fixed-threshold rule is non-inferior or better on 9 of 12 architecture-seeds, significantly worse on two (Vanilla RNN $s_2$: $-1.95$pp; Transformer $s_2$: $-4.69$pp), and inconclusive on one (Transformer $s_0$). The $N_{\mathrm{cell}}$ ratio of 0.260--0.324 means 68--74\% fewer executed decoder and refinement calls. The split tracks the depth curves: halting is safe exactly where accuracy saturates after $e_1$ (all GRU and LSTM seeds, Vanilla RNN $s_0$/$s_1$) and harmful where later depths still change predictions (Vanilla RNN $s_2$, both negative Transformer seeds peak at $e_1$ but keep moving). For six of the nine non-inferior seeds (all GRU and LSTM seeds), halted and forced-$e_3$ decoding agree on every example, so the bootstrap interval degenerates to $[0.00,0.00]$. Verdicts follow the pre-defined non-inferiority bound rather than point estimates: across the three Transformer seeds, outcomes span $-4.69$pp to $+5.47$pp, showing high sensitivity to initialization.
+Table~\ref{tab:halt12} gives the accuracy--compute result on the 256-example training subset. The fixed-threshold rule is non-inferior or better on 9 of 12 architecture-seeds, significantly worse on two (Vanilla RNN $s_2$: $-1.95$pp; Transformer $s_2$: $-4.69$pp), and inconclusive on one (Transformer $s_0$). The $N_{\mathrm{cell}}$ ratio of 0.260--0.324 means 68--74\% fewer executed decoder and refinement calls. The split tracks the depth curves: halting is safe exactly where accuracy saturates after $e_1$ (all GRU and LSTM seeds, Vanilla RNN $s_0$/$s_1$) and harmful where later depths still change predictions (Vanilla RNN $s_2$, both negative Transformer seeds peak at $e_1$ but keep moving). For six of the nine non-inferior seeds (all GRU and LSTM seeds), halted and forced-$e_3$ have the same exact-match outcome on every stored example, which makes the interval $[0.00,0.00]$. Such an interval reflects the absence of discordant pairs rather than a measured precision: with none in 256 examples, the 95\% upper bound on the rate of discordant examples is 1.16\%, so the subset alone cannot establish non-inferiority at a margin of 0.5pp. Verdicts follow the pre-defined non-inferiority bound rather than point estimates: across the three Transformer seeds, outcomes span $-4.69$pp to $+5.47$pp, showing high sensitivity to initialization.
 
 The call reduction is measured on executed calls rather than inferred from the intended depth. Across GRU, Vanilla RNN, and LSTM, all 12 settings under forced $e_0$, forced $e_1$, forced $e_3$, and threshold halting match the reference decoder exactly, forward-hook row counts satisfy both identities in all 24 checks, and under forced $e_0$ the instrumented decoder triggers zero refinement calls on all 52{,}458 generated tokens. Table~\ref{tab:wall} converts calls into time: the active-subset executor runs at 0.430--0.640 of forced-$e_3$ wall-clock, saving 36--42\% at $b{=}32$---less than the call saving because base steps, attention, output projection, and per-step Python work are shared by both decoding regimes and invisible to $N_{\mathrm{cell}}$. A per-sample Transformer executor gives 0.297 under a different protocol and is never combined with these ratios.
 
+
 \begin{table}[t]
 \centering
-\footnotesize
+\setlength{\abovecaptionskip}{1.5pt}
+\setlength{\belowcaptionskip}{1pt}
+\scriptsize
+\renewcommand{\arraystretch}{0.88}
+\setlength{\tabcolsep}{2.5pt}
+\caption{The frozen rule on the official COGS splits, GRU seeds (EM in \%; $\Delta$ in pp). Every row is non-inferior to forced $e_3$ at the $-0.5$pp margin; at margin 0, all three test rows and generalization $s_2$ are non-inferior, generalization $s_0$ is worse, and generalization $s_1$ is inconclusive; the 95\% CIs of $\Delta$ vs.\ $e_3$ are $[0.00,0.00]$, $[0.00,0.17]$, $[0.00,0.17]$ (test) and $[-0.10,-0.02]$, $[-0.05,0.01]$, $[0.00,0.00]$ (gen). Calls are the call ratios against $e_3$/$e_1$.}
+\label{tab:testgen}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Split & Seed & $e_1$ & $e_3$ & Halt & $\Delta_{e_3}$ & $\Delta_{e_1}$ & Calls \\
+\midrule
+test & $s_0$ & 95.27 & 95.60 & 95.60 & $+0.00$ & $+0.33$ & 0.26/0.52 \\
+test & $s_1$ & 96.80 & 96.70 & 96.77 & $+0.07$ & $-0.03$ & 0.26/0.51 \\
+test & $s_2$ & 96.93 & 96.80 & 96.87 & $+0.07$ & $-0.07$ & 0.26/0.52 \\
+gen & $s_0$ & 21.91 & 26.70 & 26.64 & $-0.06$ & $+4.74$ & 0.30/0.60 \\
+gen & $s_1$ & 26.84 & 31.79 & 31.77 & $-0.02$ & $+4.93$ & 0.32/0.64 \\
+gen & $s_2$ & 8.56 & 9.33 & 9.33 & $+0.00$ & $+0.77$ & 0.32/0.64 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:testgen} moves the comparison to the official splits for the GRU. Halting is non-inferior to forced $e_3$ on all six seed-split pairs at the $-0.5$pp margin and uses 26\% of its calls on test and 30--32\% on generalization. Forced $e_1$ is the stronger baseline on test: halting matches its exact match ($+0.33$, $-0.03$ and $-0.07$pp) with about half of its calls. On the generalization split, forced $e_1$ loses 0.8--5.0pp relative to forced $e_3$, and halting keeps the accuracy of forced $e_3$ with 60--64\% of the calls of forced $e_1$. At a margin of 0pp, generalization seed $s_0$ is significantly below forced $e_3$ ($-0.06$pp: 12 examples lost, none gained) and $s_1$ is inconclusive. Matched on training examples to the stop rates of the frozen rule, random halting falls to the accuracy of forced $e_0$ (about 92\% on test, 0.3\% on generalization). A margin gate differs from the top-1 gate on at most one stored example per seed-split pair (never on test), so this is agreement of exact-match outcomes rather than token sequences; an entropy gate is 0.2pp lower on test but 0.8pp above forced $e_3$ for one generalization seed. The first gate alone gives the same exact match on five of the six pairs at 3.45--6.78\% more calls. Ten of the 21 generalization categories stay near zero for every policy.
+
+Separately, the frozen threshold rule evaluated on the 3{,}000-example development set meets the $-0.5$pp bound on all three seeds, with $\Delta$EM of $-0.10$, $-0.07$ and $+0.20$pp against each seed's frozen base depth and call ratios within 0.003 of the training folds; none of the three meets the bound at a margin of $-0.1$pp or tighter.
+
+\begin{table}[t]
+\centering
+\setlength{\abovecaptionskip}{1.5pt}
+\setlength{\belowcaptionskip}{1pt}
+\scriptsize
+\renewcommand{\arraystretch}{0.88}
 \caption{Halt/forced-$e_3$ median wall-clock ratio of the active-subset executor (two CPU threads, 2 warmup + 10 interleaved passes; $b{=}1$: 16 samples, $b{=}4/8/32$: 64). The per-sample Transformer executor (0.297) is a separate protocol.}
 \label{tab:wall}
 \begin{tabular}{@{}lcccc@{}}
@@ -587,7 +625,10 @@ LSTM & 0.430 & 0.471 & 0.538 & 0.611 \\
 
 \begin{table*}[t]
 \centering
-\footnotesize
+\setlength{\abovecaptionskip}{1.5pt}
+\setlength{\belowcaptionskip}{1pt}
+\scriptsize
+\renewcommand{\arraystretch}{0.88}
 \setlength{\tabcolsep}{2.5pt}
 \caption{Latent-dynamics summaries per architecture, seed mean [min--max] over three seeds (256 group-balanced samples, free-running greedy decoding). Norm is $\lVert z_k\rVert/\sqrt d$; pred.\ change is the per-depth rate from $e_1$ to $e_3$, a property of the prediction trajectory that the LSTM hidden and cell readouts share. Bounded gated states (GRU, Vanilla RNN, LSTM hidden) saturate after the first refinement; unbounded accumulators (LSTM cell state, norm 5--8, and Transformer) keep changing. The single-seed Mamba probe ($e_3=0.246$, below the 0.30 gate) is descriptive only.}
 \label{tab:latstat}
@@ -606,12 +647,15 @@ Transformer & latent & 5.38 $[5.16,5.63]$ & 1.79 $[1.75,1.83]$ & 0.95 $[0.94,0.9
 
 Table~\ref{tab:latstat} summarizes the six trajectory metrics; token-level values are averaged within each example before a 20{,}000-resample group-cluster bootstrap. Two regimes separate cleanly. Bounded gated states stay between 0.68 and 0.92 in normalized norm, shrink their updates with depth, and carry 74--92\% of their total displacement in the first refinement. Unbounded accumulators (LSTM cell state, Transformer) have normalized state norms in the 5--8 range and keep changing. Direction separates the regimes most sharply: at $e_2$ the bounded group's update cosine is 0.07--0.39 while the Transformer reaches 0.95---its updates stay collinear and the norm keeps growing, which is exactly why halting hurts where its accuracy still moves. Prediction-change rates decline with depth in every architecture. These are within-model descriptors, not cross-architecture rankings: absolute norms are not comparable across models, and the Mamba probe (norm $\approx$1.3--1.5, no $e_3$ gate passed) is excluded from the four-architecture statistics.
 
-\subsection{Step-Size Search: Small Gains, Partial Transfer}
+\subsection{Step-Size Search: A Secondary Result}
 \label{sec:res-search}
 
 \begin{table}[t]
 \centering
-\footnotesize
+\setlength{\abovecaptionskip}{1.5pt}
+\setlength{\belowcaptionskip}{1pt}
+\scriptsize
+\renewcommand{\arraystretch}{0.88}
 \caption{The 45-search study (3 model seeds $\times$ 5 algorithms $\times$ 3 optimizer seeds, 336 evaluations each). Mean/median gain in pp over the $\alpha\equiv1$ baseline on the 192-example inner subset (one example $=0.52$pp); win rate over all runs; Conv.\ is the mean first evaluation reaching the run's final best (zero-gain runs excluded).}
 \label{tab:opt5}
 \begin{tabular}{@{}lccccc@{}}
@@ -631,15 +675,18 @@ Table~\ref{tab:opt5} aggregates all 45 searches. All five optimizers reach the s
 
 \begin{table}[t]
 \centering
-\footnotesize
-\caption{Outer-fold confirmation of the three GRU step-size policies ($n{=}640$ per seed). Only seed 2 meets the non-inferiority bound; seed 0 misses it by 0.019pp.}
+\setlength{\abovecaptionskip}{1.5pt}
+\setlength{\belowcaptionskip}{1pt}
+\scriptsize
+\renewcommand{\arraystretch}{0.88}
+\caption{Outer-fold confirmation of the three GRU step-size policies ($n{=}640$ per seed). Only seed 2 meets the $-0.5$pp bound; seed 0 misses it by 0.019pp and would meet it at $-1$pp. No seed is significantly worse ($?$: not non-inferior).}
 \label{tab:alpha_confirm}
 \begin{tabular}{@{}llccl@{}}
 \toprule
 Seed & Best & Outer $\Delta$EM (pp) & 95\% CI (pp) & NI \\
 \midrule
-$s_0$ & DE & $+0.000$ & $[-0.519,+0.527]$ & $\times$ \\
-$s_1$ & GA & $-0.469$ & $[-1.357,+0.000]$ & $\times$ \\
+$s_0$ & DE & $+0.000$ & $[-0.519,+0.527]$ & $?$ \\
+$s_1$ & GA & $-0.469$ & $[-1.357,+0.000]$ & $?$ \\
 $s_2$ & DE & $+0.000$ & $[-0.469,+0.538]$ & \checkmark \\
 \bottomrule
 \end{tabular}
@@ -647,7 +694,10 @@ $s_2$ & DE & $+0.000$ & $[-0.469,+0.538]$ & \checkmark \\
 
 \begin{table}[t]
 \centering
-\footnotesize
+\setlength{\abovecaptionskip}{1.5pt}
+\setlength{\belowcaptionskip}{1pt}
+\scriptsize
+\renewcommand{\arraystretch}{0.88}
 \setlength{\tabcolsep}{2pt}
 \caption{Frozen GRU-$s_0$ step-size policy applied without target search: per-seed EM difference vs.\ forced $e_3$ (pp). $\checkmark$ $=$ non-inferior.}
 \label{tab:trans}
@@ -668,40 +718,21 @@ Transformer & 2 & $-0.39$ & $[-2.73,1.95]$ & \\
 \end{tabular}
 \end{table}
 
-Most inner-subset gains do not survive freezing and evaluation on held-out data. On the 640-sample outer fold (Table~\ref{tab:alpha_confirm}), only seed 2 passes the non-inferiority bound; seed 0 misses it by 0.019pp and seed 1 clearly fails, so inner-subset gains do not reliably become outer gains. Policies are selected on the inner fold before the outer fold is read, so Table~\ref{tab:alpha_confirm} reports outer-fold outcomes for diagnosis, not for selection: for $s_0$, GA and DE reach the same inner-subset best and GA is the policy carried forward, even though DE is the best outer-fold algorithm listed for $s_0$. Transfer is partial (Table~\ref{tab:trans}): the GA policy frozen on GRU seed 0, applied unchanged to nine target seeds, is non-inferior on four, inconclusive on five, and significantly worse on none. This is partial transfer under one protocol; nine target seeds do not support a ranking of architectures.
-
-\begin{table}[t]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{2.2pt}
-\caption{Single-pass confirmation on held-out data: official COGS development set ($n{=}3{,}000$; group-cluster paired bootstrap, 20{,}000 resamples), evaluated once with the frozen pre-defined threshold. Compute ratios match the held-out folds (0.2575/0.2570/0.5212) within 0.0003 on seeds 0--1; seed 2 differs by 0.003 (0.6\% relative). The base is each seed's best fixed depth ($e_3$ for $s_0,s_1$; $e_1$ for $s_2$), so the $s_2$ ratio divides by half as many forced calls as the other two and is roughly twice theirs.}
-\label{tab:devconfirm}
-\begin{tabular}{@{}lcccccc@{}}
-\toprule
-Seed/base & Base & Halt & $\Delta$EM & 95\% CI (pp) & Ratio & NI \\
-\midrule
-$s_0$/$e_3$ & 95.53 & 95.43 & $-0.10$ & $[-0.23,0.00]$ & 0.2572 & \checkmark \\
-$s_1$/$e_3$ & 97.13 & 97.07 & $-0.07$ & $[-0.17,0.00]$ & 0.2573 & \checkmark \\
-$s_2$/$e_1$ & 96.77 & 96.97 & $+0.20$ & $[-0.10,+0.51]$ & 0.5182 & \checkmark \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Finally, the frozen threshold rule evaluated once on the held-out 3{,}000-example development set (Table~\ref{tab:devconfirm}) confirms all three seeds with $|\Delta\mathrm{EM}|\le 0.20$pp, and the executed-call ratios match the held-out folds to within 0.003---the savings themselves transfer across splits almost exactly. Taken together, the step-size search yields small, resolution-limited gains, and the frozen update policy transfers on only part of the targets.
+Most inner-subset gains do not survive freezing and evaluation on held-out data. On the 640-sample outer fold (Table~\ref{tab:alpha_confirm}), only seed 2 passes the non-inferiority bound at $-0.5$pp, and none does at $-0.25$pp or tighter; seed 0 misses it by 0.019pp, seed 1 does not meet it, and no seed is significantly worse. Policies are selected on the inner fold before the outer fold is read, so Table~\ref{tab:alpha_confirm} reports one selected policy per seed for diagnosis, not for selection. The stored outer labels are DE for $s_0$, GA for $s_1$, and DE for $s_2$; seven current $s_0$ search files and two current $s_2$ files tie the stored inner-best EM, and the selected genotypes were not stored. The table therefore reports selected-policy outcomes, not an algorithm comparison. Transfer is partial (Table~\ref{tab:trans}): the GA policy frozen on GRU seed 0, applied unchanged to nine target seeds, is non-inferior on four, inconclusive on five, and significantly worse on none. This is partial transfer under one protocol; nine target seeds do not support a ranking of architectures.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-The benefit of recursion is not spread evenly across depths. On several seeds the model has settled after the first refinement; a causal threshold removes the remaining steps without losing accuracy on most architecture-seeds, while two seeds that still benefit from later depth do lose accuracy. Where each depth curve saturates decides what halting saves.
+The benefit of recursion is not spread evenly across depths. On several seeds the model has settled after the first refinement; a causal threshold removes the remaining steps without losing accuracy on most architecture-seeds, while two seeds do lose accuracy (Vanilla RNN $s_2$ and Transformer $s_2$). Where each depth curve saturates decides what halting saves. For the GRU this also holds on the official test and generalization splits, at 26--32\% of the calls.
 
 Latent trajectories characterize the split. Bounded gated states shrink their updates after the first refinement; unbounded states keep accumulating along a consistent direction. The saturation pattern is characteristic of the bounded gated regime rather than a universal property of recursion, and absolute state norms should not be read as a ranking.
 
-Evolutionary search moves the fixed step size only slightly: the median gain is one sample of the 192-example inner subset, no optimizer wins consistently, the selected policy passes outer confirmation on one of three seeds, and the same frozen policy is non-inferior on four of nine transfers. This gap reflects a substantive limit of the approach.
+As a secondary result, evolutionary search changes little: the median gain is one sample of the 192-example inner subset, no optimizer wins consistently, one of the three selected policies passes outer confirmation, and the GRU seed-0 GA transfer policy is non-inferior on four of nine transfers.
 
-TRACER records token-level predictions and latent states, decides whether another step is worth running, and tests how far a tuned update travels. Knowing when an extra step helps---and whether a control rule still holds on a new model---matters as much as adding depth; each adaptive rule should state the conditions under which it holds and the places where it fails.
+TRACER records token-level predictions and latent states, decides whether another step is worth running, and---as a secondary probe---tests how far a tuned update travels. Knowing when an extra step helps, and where a control rule fails, matters as much as adding depth.
 
 \section*{Limitations}
-To enable exhaustive token-level trajectory logging and 45-run evolutionary searches, we deliberately work with compact architectures and three random seeds per architecture. The primary task is a single semantic parsing dataset (COGS), and the observed patterns should not be assumed to carry to large language models or broader reasoning workloads. Experiments ran on CPU with a fixed two-thread setting, so the wall-clock numbers describe this setting rather than large-scale GPU serving or much deeper recursion; whether the latent dynamics and control rules persist in those regimes remains open.
+To enable exhaustive token-level trajectory logging and 45-run evolutionary searches, we deliberately work with compact architectures and three random seeds per architecture. The primary task is a single semantic parsing dataset (COGS), and the observed patterns should not be assumed to carry to large language models or broader reasoning workloads. Experiments ran on CPU with a fixed two-thread setting, so the wall-clock numbers describe this setting rather than large-scale GPU serving or much deeper recursion; whether the latent dynamics and control rules persist in those regimes remains open. Only the GRU was evaluated on the official test and generalization splits, and its thresholds were chosen on a GRU training fold; the conclusions for the other architectures rest on the 256-example training subset.
 
 \bibliography{references}
 

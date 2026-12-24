@@ -1,0 +1,88 @@
+{
+  "cycle": "E",
+  "purpose": "Candidate compile of the comment-4 reframing edits (review_text_e): keep evolutionary search as a secondary finding, foreground early halting and latent dynamics",
+  "user_decision_Q1_title": "KEEP current title. The user declined the retitle option; edit E1a was NOT applied. Applied edits: E1b, E1c, E1d, E1e, E1f, E1g, E1h.",
+  "edit_summary": {
+    "E1b_line43": "inserted 'As a secondary probe,' before the step-size search sentence in the intro motivation; citations and frozen-policy-transfer clause unchanged.",
+    "E1c_line45": "'Its third component, a secondary result, searches' -> 'A secondary component searches'; '336 evaluations' and 'gains that mostly do not survive held-out confirmation' kept verbatim; NI-citation sentence unchanged.",
+    "E1d_line461": "'Three questions share one setup: ... and does a step-size policy transfer?' -> 'Two primary questions share one setup: what do the extra steps execute, and what do they change in the latent state. A secondary probe asks whether a step-size policy transfers.'",
+    "E1e_line494": "'The four studies run in a fixed order, each posed by the previous one.' -> '... previous one, the last a secondary study.'; protocol content of all four studies unchanged.",
+    "E1f_line499": "'This section answers the three questions in order: ...' -> 'This section answers the two primary questions in order---are the counted extra steps really executed, and what changes inside the latent state---and closes with the secondary search on whether a tuned update rule survives transfer.'; 'Every claim is backed by a table or figure computed from the released result files.' kept verbatim.",
+    "E1g_lines_591_696": "Relocated the dev-set halting confirmation paragraph from the end of sec:res-search to the end of the sec:res-halt prose (after the tab:testgen paragraph, before the tab:wall float); byte-identical except leading 'Finally,' -> 'Separately,'. Net line count unchanged (2 inserted, 2 deleted).",
+    "E1h_line707": "'...and tests how far a tuned update travels' -> '...and---as a secondary probe---tests how far a tuned update travels' in the conclusion.",
+    "deliberate_no_ops": ["L35 'a secondary negative result' (already secondary)", "L632 subsection title 'A Secondary Result' (already secondary)", "L694 factual paragraph (Cycle-C evidence-locked)", "L705 'As a secondary result...' (already secondary)", "method Step-size policy paragraph (reproducibility, not emphasis)", "Limitations (scope honesty)", "framework prose (describes the frozen figure)"]
+  },
+  "compile_environment": {
+    "note": "Compiled inside the isolated candidate directory paper/acl/review_text_e/ only; no compile was run inside paper/acl/ itself.",
+    "commands_verbatim": [
+      "cd /c/Users/32085/Desktop/Mitral-trm-ec-main/paper/acl/review_text_e && pdflatex -interaction=nonstopmode main.tex",
+      "cd /c/Users/32085/Desktop/Mitral-trm-ec-main/paper/acl/review_text_e && bibtex main",
+      "cd /c/Users/32085/Desktop/Mitral-trm-ec-main/paper/acl/review_text_e && pdflatex -interaction=nonstopmode main.tex",
+      "cd /c/Users/32085/Desktop/Mitral-trm-ec-main/paper/acl/review_text_e && pdflatex -interaction=nonstopmode main.tex",
+      "cd /c/Users/32085/Desktop/Mitral-trm-ec-main/paper/acl/review_text_e && pdflatex -interaction=nonstopmode main.tex"
+    ],
+    "steps": [
+      {"step": 1, "tool": "pdflatex", "exit_code": 0},
+      {"step": 2, "tool": "bibtex", "exit_code": 0},
+      {"step": 3, "tool": "pdflatex", "exit_code": 0},
+      {"step": 4, "tool": "pdflatex", "exit_code": 0},
+      {"step": 5, "tool": "pdflatex", "exit_code": 0, "note": "extra pass: pass 4 ended with 1 LaTeX Warning (Label(s) may have changed. Rerun...); final pass clean"}
+    ],
+    "exit_code_reproducibility": "All exit codes captured directly from the shell at run time ($? after each command); commands above are the verbatim re-runnable forms."
+  },
+  "final_log_health": {
+    "log_file": "paper/acl/review_text_e/main.log",
+    "pages": 12,
+    "page_count_note": "12 pages, identical to the Cycle D candidate; the plan's page-stability requirement holds; no fallback needed.",
+    "output_bytes": 601641,
+    "errors": 0,
+    "grep_pattern_errors": "^!",
+    "latex_warnings": 0,
+    "undefined_references": 0,
+    "undefined_citations": 0,
+    "rerun_warnings": 0,
+    "overfull_boxes": 1,
+    "underfull_boxes": 16,
+    "underfull_note": "16 vs 14 in the Cycle D candidate: the only difference is two additional cosmetic 'Underfull \\vbox (badness 10000) while \\output is active' page-building warnings caused by the paragraph relocation reflow; hbox warning positions are unchanged; no float placement failures ('Float too large' absent).",
+    "font_warnings": 71,
+    "font_warning_metric_definition": "count of lines in main.log matching the grep pattern 'LaTeX Font Warning'; package-load and unrelated 'font' mentions are excluded by this pattern (71 lines match it)",
+    "blg_warnings": 0
+  },
+  "hashes": {
+    "candidate_main_tex": "6405577c4b673ba8fea448a46c7425834a0e89d134f51b6db39130c2c78f9bed",
+    "candidate_main_tex_bytes": 57102,
+    "canonical_main_tex_baseline": "28f0338ed3005ffedc809ec30d0144e34dac0bb843f6c4772a1854050fa5cc6f",
+    "references_bib": "aa8b6c528cf2c268d1c49c0e66ecaa09d2210e70acc3918500ac73865fdfc8a7",
+    "acl_sty": "19dfeddc2c0e448f3926a0bef048a9db3f3611b46265b760caabd7ada4f361de",
+    "acl_natbib_bst": "6fbb306202290f4b68e74ac1460a8b27398500cb6dfeb4492e74c457eae7cd1e",
+    "main_pdf": "d4f19662a96b8ca919c6be1d61717e4ff3e97acb70698da2aa15cfcb0e178431",
+    "main_pdf_bytes": 601641,
+    "main_aux": "2b50fbbeecebea19d10c3819a6e1247870247c73b5bc2274db5766fc087defd1",
+    "main_bbl": "fb5c0a11b9abc5fac26a5207dd1db392af2aa7badd63b78f0f8ca0a17fe84128",
+    "main_bbl_note": "byte-identical to the Cycle C/D bbl (fb5c0a11...): the edits touch no citations",
+    "main_blg": "5b7e78eaf4587e756e947849ca24c3d704e3bffbcecfa1d4bd117ca320283f22",
+    "main_out": "9551d8444985f86b87fd9ccb3528d59d4a8d93db1e7bda36d0515bee54b7bc2a",
+    "main_log_bytes": 49556
+  },
+  "figure_identity": {
+    "note": "All four figure PNGs are byte-identical to the canonical paper/acl/figures/ copies and to the hashes recorded in docs/review_e9_input_manifest_v3.json non_input_figure_assets.",
+    "crossarch_latent_figure_png": "fe28693b44ae4af035dc70fc4229e6543fcfa11cbf96ce340bbbc1263e2775a1",
+    "fig_depth_png": "b0a8b72354c4bf5207a71b200651959d0267b57eaf3e331242aca194375dba20",
+    "fig_transitions_png": "69d8bbe469b1912003848d912dc548509fe8d2f71ff259079c98d4805f39543d",
+    "optimizer_curves_png": "9200596d99a287b642593efe6e3650e23f4c8fec7425617c61da44f03414a709",
+    "referenced_by_main_tex": ["figures/fig_depth.png", "figures/fig_transitions.png"],
+    "inline_tikz_untouched": true
+  },
+  "scope_guards": {
+    "diff_vs_canonical": "8 hunks: 43c43, 45c45, 461c461, 494c494, 499c499, 591a592-593 (insert), 696-697d697 (delete), 707c707; 16 changed diff lines total; net line count 714 unchanged",
+    "references_bib_changed": false,
+    "figures_changed": false,
+    "tikz_block_changed": false,
+    "tables_changed": false,
+    "results_or_numbers_changed": false,
+    "title_changed": false,
+    "comment_4_evidence": "docs/review_text_d/comment4_user_text.md (verbatim reviewer text); treatment is this cycle",
+    "out_of_scope_respected": "no figure/TikZ/PNG edits; no new experiments; no model loading or decoding; no E8/E9 reruns; frozen thresholds 0.85/0.90 and NI margins untouched; no bib edits; no section reordering beyond the E1g paragraph relocation; no condensing; no deletions of results",
+    "canonical_paper_dir_touched_by_compile": false
+  }
+}

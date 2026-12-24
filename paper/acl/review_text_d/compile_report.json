@@ -1,0 +1,100 @@
+{
+  "cycle": "D",
+  "purpose": "Candidate compile of the one-line first-gate call-cost clause fix (review_text_d)",
+  "change_summary": "paper/acl/main.tex line 590: 'at 4--7\\% more calls' -> 'at 3.45--6.78\\% more calls'; no other change.",
+  "evidence_for_range": {
+    "primary_source": "runs/gate_exp/supp/e8_test_gen_baselines.json",
+    "per_sample_source": "runs/gate_exp/supp/e8_test_gen_baselines_per_sample_{test,gen}_s{0,1,2}.jsonl (pol[name] = [exact_match, executed calls])",
+    "derived_table": "results/review_e8_combined.csv (gate0_only vs halting calls_per_example, 6 pairs)",
+    "computation": "extra_calls_pct = (sum(gate0_only calls) / sum(halting calls) - 1) * 100 over all examples of the seed-split, using exact integer per-sample totals; per_sample_format = 'pol[name] = [exact_match (0/1), executed calls]'",
+    "ratios_percent": {
+      "test_s0": 3.5890192929503018,
+      "test_s1": 3.4477563757667085,
+      "test_s2": 4.138986791982635,
+      "gen_s0": 6.083277561650502,
+      "gen_s1": 5.564616278714096,
+      "gen_s2": 6.775987188794064
+    },
+    "exact_totals": {
+      "test_s0": {"n": 3000, "halting_calls": 139481, "gate0_only_calls": 144487},
+      "test_s1": {"n": 3000, "halting_calls": 139395, "gate0_only_calls": 144201},
+      "test_s2": {"n": 3000, "halting_calls": 140445, "gate0_only_calls": 146258, "halting_em": 2906, "gate0_only_em": 2904},
+      "gen_s0": {"n": 21000, "halting_calls": 1444879, "gate0_only_calls": 1532775},
+      "gen_s1": {"n": 21000, "halting_calls": 1634650, "gate0_only_calls": 1725612},
+      "gen_s2": {"n": 21000, "halting_calls": 1658548, "gate0_only_calls": 1770931}
+    },
+    "rounded_range_percent": [3.45, 6.78],
+    "rounding_note": "The exact per-sample ratios (3.4478 min, 6.7760 max), the primary-JSON 3-decimal calls_per_example ratios (3.4478 min, 6.7766 max), and the CSV rounded ratios all round to the same range 3.45--6.78% used in the paper text.",
+    "five_of_six_pairs_claim_holds": true,
+    "note": "test s2 is the pair where gate0-only exact match differs from halting (2904/3000 = 96.800 vs 2906/3000 = 96.867); the 'five of the six pairs' half of the sentence is unchanged and correct.",
+    "audit": "runs/gate_exp/supp/review_e8_audit.json passed=true, 900 checks, 0 failures"
+  },
+  "compile_environment": {
+    "note": "Compiled inside the isolated candidate directory paper/acl/review_text_d/ only; no compile was run inside paper/acl/ itself; canonical paper/acl/ was not touched by this compile.",
+    "commands_verbatim": [
+      "cd /c/Users/32085/Desktop/Mitral-trm-ec-main/paper/acl/review_text_d && pdflatex -interaction=nonstopmode main.tex",
+      "cd /c/Users/32085/Desktop/Mitral-trm-ec-main/paper/acl/review_text_d && bibtex main",
+      "cd /c/Users/32085/Desktop/Mitral-trm-ec-main/paper/acl/review_text_d && pdflatex -interaction=nonstopmode main.tex",
+      "cd /c/Users/32085/Desktop/Mitral-trm-ec-main/paper/acl/review_text_d && pdflatex -interaction=nonstopmode main.tex",
+      "cd /c/Users/32085/Desktop/Mitral-trm-ec-main/paper/acl/review_text_d && pdflatex -interaction=nonstopmode main.tex"
+    ],
+    "steps": [
+      {"step": 1, "tool": "pdflatex", "exit_code": 0},
+      {"step": 2, "tool": "bibtex", "exit_code": 0},
+      {"step": 3, "tool": "pdflatex", "exit_code": 0},
+      {"step": 4, "tool": "pdflatex", "exit_code": 0},
+      {"step": 5, "tool": "pdflatex", "exit_code": 0, "note": "extra pass: pass 4 ended with 'Label(s) may have changed. Rerun to get cross-references right.'"}
+    ],
+    "exit_code_reproducibility": "All exit codes were captured directly from the shell at run time ($? after each command); the commands above are the verbatim re-runnable forms."
+  },
+  "final_log_health": {
+    "log_file": "paper/acl/review_text_d/main.log",
+    "pages": 12,
+    "output_bytes": 601431,
+    "errors": 0,
+    "grep_pattern_errors": "^!",
+    "latex_warnings": 0,
+    "undefined_references": 0,
+    "undefined_citations": 0,
+    "rerun_warnings": 0,
+    "overfull_boxes": 1,
+    "underfull_boxes": 14,
+    "font_warnings": 71,
+    "font_warning_metric_definition": "count of lines in main.log matching the grep pattern 'LaTeX Font Warning'; package-load and unrelated 'font' mentions are excluded by this pattern (71 lines match it)",
+    "blg_warnings": 0,
+    "blg_check": "grep -c 'Warning--' main.blg -> 0; bibtex stdout contained no error or warning lines"
+  },
+  "hashes": {
+    "candidate_main_tex": "28f0338ed3005ffedc809ec30d0144e34dac0bb843f6c4772a1854050fa5cc6f",
+    "candidate_main_tex_bytes": 56958,
+    "canonical_main_tex_baseline": "a9232621834d6586815a10039ad39df23a1e055e9da05df47504b0cb3255244a",
+    "references_bib": "aa8b6c528cf2c268d1c49c0e66ecaa09d2210e70acc3918500ac73865fdfc8a7",
+    "acl_sty": "19dfeddc2c0e448f3926a0bef048a9db3f3611b46265b760caabd7ada4f361de",
+    "acl_natbib_bst": "6fbb306202290f4b68e74ac1460a8b27398500cb6dfeb4492e74c457eae7cd1e",
+    "main_pdf": "3cdcf5861c49314689b1068f0f8d484ab69637fa8f3a0768d7b4651dc70ac1ec",
+    "main_pdf_bytes": 601431,
+    "main_aux": "90b0b5d9c42ad821633213c6ba3c8819ce5440a65809bc004cd029424a3e220d",
+    "main_bbl": "fb5c0a11b9abc5fac26a5207dd1db392af2aa7badd63b78f0f8ca0a17fe84128",
+    "main_blg": "5b7e78eaf4587e756e947849ca24c3d704e3bffbcecfa1d4bd117ca320283f22",
+    "main_out": "9551d8444985f86b87fd9ccb3528d59d4a8d93db1e7bda36d0515bee54b7bc2a",
+    "main_log_bytes": 49406
+  },
+  "figure_identity": {
+    "note": "All four figure PNGs are byte-identical to the canonical paper/acl/figures/ copies and to the hashes recorded in the Cycle C applied compile report.",
+    "crossarch_latent_figure_png": "fe28693b44ae4af035dc70fc4229e6543fcfa11cbf96ce340bbbc1263e2775a1",
+    "fig_depth_png": "b0a8b72354c4bf5207a71b200651959d0267b57eaf3e331242aca194375dba20",
+    "fig_transitions_png": "69d8bbe469b1912003848d912dc548509fe8d2f71ff259079c98d4805f39543d",
+    "optimizer_curves_png": "9200596d99a287b642593efe6e3650e23f4c8fec7425617c61da44f03414a709",
+    "referenced_by_main_tex": ["figures/fig_depth.png", "figures/fig_transitions.png"],
+    "inline_tikz_untouched": true
+  },
+  "scope_guards": {
+    "changed_line_count_vs_canonical": 1,
+    "changed_line_number": 590,
+    "references_bib_changed": false,
+    "figures_changed": false,
+    "tikz_block_changed": false,
+    "comment_4_content": "none; comment 4 original text is recorded separately in docs/review_text_d/comment4_user_text.md and its treatment is deferred to Cycle E",
+    "canonical_paper_dir_touched_by_compile": false
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "record_type": "review_text_c_applied_compile_report",
+  "record_created_utc": "2026-12-24T11:25:24Z",
+  "status": "pass",
+  "application": {
+    "method": "After C3 PASS, the reviewed candidate main.tex was copied onto the canonical working-tree main.tex; references.bib was not changed.",
+    "pre_apply_main_snapshot": "docs/review_text_c/main_pre_apply_snapshot.tex",
+    "pre_apply_main_sha256": "d1a6ae5a8546dcda6a4d44c7fb3dcfd5c632fa2c3f4b7ba7a92ca258b6c0d83f",
+    "pre_apply_references_snapshot": "docs/review_text_c/references_pre_apply_snapshot.bib",
+    "pre_apply_references_sha256": "aa8b6c528cf2c268d1c49c0e66ecaa09d2210e70acc3918500ac73865fdfc8a7",
+    "canonical_main_before_sha256": "d1a6ae5a8546dcda6a4d44c7fb3dcfd5c632fa2c3f4b7ba7a92ca258b6c0d83f",
+    "canonical_main_after_sha256": "a9232621834d6586815a10039ad39df23a1e055e9da05df47504b0cb3255244a",
+    "canonical_references_sha256": "aa8b6c528cf2c268d1c49c0e66ecaa09d2210e70acc3918500ac73865fdfc8a7",
+    "references_unchanged": true,
+    "approved_changed_lines": [
+      35,
+      52,
+      71,
+      466,
+      471,
+      565,
+      574,
+      590,
+      694,
+      696,
+      705
+    ],
+    "comment_4_status": "BLOCKED pending user original text; no content applied"
+  },
+  "applied_compile": {
+    "directory": "paper/acl/review_text_c_applied",
+    "commands": [
+      "pdflatex -interaction=nonstopmode -halt-on-error main.tex",
+      "bibtex main",
+      "pdflatex -interaction=nonstopmode -halt-on-error main.tex",
+      "pdflatex -interaction=nonstopmode -halt-on-error main.tex",
+      "pdflatex -interaction=nonstopmode -halt-on-error main.tex"
+    ],
+    "exit_codes": {
+      "pdflatex_pass1": 0,
+      "bibtex": 0,
+      "pdflatex_pass2": 0,
+      "pdflatex_pass3": 0,
+      "pdflatex_pass4": 0
+    },
+    "toolchain": {
+      "pdflatex": "MiKTeX-pdfTeX 4.23 (MiKTeX 25.12), pdfTeX 3.141592653-2.6-1.40.28",
+      "bibtex": "MiKTeX-BibTeX 4.2 (MiKTeX 25.12), BibTeX 0.99e"
+    },
+    "main_tex_sha256": "a9232621834d6586815a10039ad39df23a1e055e9da05df47504b0cb3255244a",
+    "references_bib_sha256": "aa8b6c528cf2c268d1c49c0e66ecaa09d2210e70acc3918500ac73865fdfc8a7",
+    "pdf_path": "paper/acl/review_text_c_applied/main.pdf",
+    "pdf_sha256": "b6d5b967e6d6219479037a5c549e7a61a6572f049d745254090c1970f1f9f0ad",
+    "pdf_bytes": 601418,
+    "pages": 12,
+    "pdf_version": "1.5",
+    "log_summary": {
+      "errors": 0,
+      "undefined_references": 0,
+      "undefined_citations": 0,
+      "overfull_boxes": 1,
+      "underfull_boxes": 14,
+      "font_warnings": 71,
+      "label_rerun_warnings": 0,
+      "note": "The extra final pdflatex pass removed the C3 minor label-rerun warning. Font-size substitutions are pre-existing ACL/TikZ style behavior."
+    }
+  },
+  "figure_identity": {
+    "crossarch_latent_figure.png": {
+      "canonical_sha256": "fe28693b44ae4af035dc70fc4229e6543fcfa11cbf96ce340bbbc1263e2775a1",
+      "applied_copy_sha256": "fe28693b44ae4af035dc70fc4229e6543fcfa11cbf96ce340bbbc1263e2775a1",
+      "identical": true
+    },
+    "fig_depth.png": {
+      "canonical_sha256": "b0a8b72354c4bf5207a71b200651959d0267b57eaf3e331242aca194375dba20",
+      "applied_copy_sha256": "b0a8b72354c4bf5207a71b200651959d0267b57eaf3e331242aca194375dba20",
+      "identical": true
+    },
+    "fig_transitions.png": {
+      "canonical_sha256": "69d8bbe469b1912003848d912dc548509fe8d2f71ff259079c98d4805f39543d",
+      "applied_copy_sha256": "69d8bbe469b1912003848d912dc548509fe8d2f71ff259079c98d4805f39543d",
+      "identical": true
+    },
+    "optimizer_curves.png": {
+      "canonical_sha256": "9200596d99a287b642593efe6e3650e23f4c8fec7425617c61da44f03414a709",
+      "applied_copy_sha256": "9200596d99a287b642593efe6e3650e23f4c8fec7425617c61da44f03414a709",
+      "identical": true
+    }
+  },
+  "manifest_integrity": {
+    "manifest": "docs/review_e9_input_manifest_v2.json",
+    "manifest_sha256": "4abff364e3692ac2312e8932241e849e7c542dde23d17e156610ee06c558ba58",
+    "file_count": 125,
+    "changed_files": [
+      {
+        "path": "paper/acl/main.tex",
+        "manifest_sha256": "d1a6ae5a8546dcda6a4d44c7fb3dcfd5c632fa2c3f4b7ba7a92ca258b6c0d83f",
+        "actual_sha256": "a9232621834d6586815a10039ad39df23a1e055e9da05df47504b0cb3255244a",
+        "manifest_bytes": 56274,
+        "actual_bytes": 56952
+      }
+    ],
+    "expected_changed_paths": [
+      "paper/acl/main.tex"
+    ],
+    "only_expected_file_changed": true
+  }
+}

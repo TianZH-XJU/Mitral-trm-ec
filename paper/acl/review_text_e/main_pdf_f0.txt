@@ -1,0 +1,1194 @@
+     TRACER: Token-level Recursive Analysis, Control, and Evolutionary
+                            Refinement for Sequence Models
+
+                                        Anonymous ACL submission
+
+001                  Abstract                              though conditional computation and token-level           043
+
+                                                           routing let a model spend different amounts on           044
+
+002  Recursive sequence models reapply a shared re-        different inputs (Fedus et al., 2022; Raposo et al.,     045
+
+003  finement operator to improve a prediction, yet        2024). Tokens differ in difficulty. On COGS (Kim         046
+
+004  standard deployments execute a fixed number           and Linzen, 2020), 87­91% of GRU training ex-            047
+005  of steps for every token, spending compute on
+                                                           amples remain correct across the first refinement        048
+006  tokens that have already settled. We present
+
+007  TRACER, a framework that measures token-              and only 5­9% are repaired by it. The question is        049
+
+008  level transitions, halts refinement on causal         whether tokens whose prediction is already stable        050
+
+009  confidence, audits executed calls, and tests a        need the remaining refinement steps.                     051
+
+010  step-size policy for latent updates. On COGS          Accuracy at a fixed depth says little about the          052
+
+011  with frozen checkpoints, threshold halting is         computation that produces it. Later passes can           053
+
+012  non-inferior on 9 of 12 architecture-seeds of a       even flip a correct answer, a failure known as over-     054
+
+013  256-example training subset while executing           thinking (Kaya et al., 2019), and accuracy alone         055
+014  26­32% of the forced-e3 call count, and for-          cannot tell whether the model stored new informa-        056
+015  ward hooks confirm that skipped refinements
+
+016  never run. For the GRU, the rule stays non-           tion or merely rewrote the same state. Trajectory        057
+
+017  inferior to forced e3 on the official test and        diagnostics--fixed points, update directions, state      058
+
+018  generalization splits at 26­32% of its calls, and     velocity--are the standard vocabulary for recur-         059
+
+019  matches forced e1 on the test split with about        rent dynamics (Sussillo and Barak, 2013; Vyas            060
+
+020  half of its calls. Latent traces partition the        et al., 2020; Haviv et al., 2019), and similarity anal-  061
+
+021  architectures' latent states into two regimes:        ysis warns that absolute coordinates from different      062
+022  bounded gated states saturate after the first
+                                                           systems are not directly comparable (Kriegeskorte        063
+023  refinement, whereas unbounded accumulators
+
+024  continue changing across depths. A derivative-        et al., 2008; Kornblith et al., 2019). We therefore      064
+
+025  free search over latent step sizes, which we          record the latent state at every depth for four ar-      065
+
+026  report as a secondary negative result, improves       chitectures and compare its norm, displacement,          066
+
+027  the 192-example inner-subset exact match by           direction, and prediction change. Bounded-state          067
+
+028  as much as four examples in a single search           models change most in the first refinement and then      068
+
+029  run and passes held-out confirmation on one of        shrink their updates; the Transformer's updates stay     069
+
+030  three seeds. We release the framework and its         nearly collinear while its state norm grows steadily.    070
+031  audit protocol.
+                                                           This contrast raises a second question: if latent-
+                                                                                                                    071
+
+032  1 Introduction                                        space iteration can change an outcome at constant        072
+
+                                                           compute (Lee et al., 2020; Geng et al., 2021), is the    073
+
+033  A recursive sequence model reuses a shared refine- fixed refinement rule itself optimal? As a secondary        074
+
+034  ment cell, so an early mistake can be repaired at probe, a low-dimensional step size can be searched           075
+
+035  a later step without adding parameters. Looped at a fixed budget without differentiating through               076
+
+036  Transformers show that repeating a fixed computa- the network (Stanley and Miikkulainen, 2002; Such            077
+
+037  tion can implement algorithms a single pass cannot et al., 2017), and whether a policy frozen on one           078
+
+038  (Giannou et al., 2023; Yang et al., 2024), and Uni- model still works on another is an empirical ques-         079
+
+039  versal Transformers and recursive GRUs improve tion of its own.                                                080
+
+040  reasoning and semantic parsing (Dehghani et al., We present TRACER, a framework that treats                    081
+
+041  2019; Graves, 2016). Standard deployments never- recursion as something to measure before it is con-           082
+
+042  theless fix the number of passes in advance, even trolled. Its first component halts a token on confi-         083
+
+                                                        1
+084  dence available before the refinement it gates, in trained language models (Liu et al., 2020; Xin et al.,    134
+
+085  the spirit of confidence-gated exits (Liu et al., 2020; 2020), patience-based exiting uses prediction sta-   135
+
+086  Xin et al., 2020; Geifman and El-Yaniv, 2017), and bility (Zhou et al., 2020), mixture-of-depths routes      136
+
+087  an active-subset executor with forward hooks con- tokens through different layer counts (Raposo et al.,      137
+
+088  firms that skipped refinements are never computed. 2024), and Switch Transformers scale conditional          138
+
+089  Its second component reduces each latent trajec- computation per token (Fedus et al., 2022). These           139
+
+090  tory to a norm, a displacement, and an update di- methods train the exit jointly with the network and        140
+
+091  rection, revealing where first-step gains saturate report savings through the depth their controller         141
+
+092  and where they do not. A secondary component selects. A frozen model offers no gate to train: a              142
+
+093  searches a five-parameter step-size policy under an threshold must read signals already present at the       143
+
+094  equal budget of 336 evaluations and finds gains that decision point, whose quality is itself studied (Jiang  144
+
+095  mostly do not survive held-out confirmation; non- et al., 2018; Tian et al., 2023). Adaptive-depth           145
+
+096  inferiority testing supplies the statistical frame for Transformers and learned-halting models (Elbayad      146
+
+097  claiming that less compute does not cost accuracy et al., 2020; Banino et al., 2021; Schuster et al.,        147
+
+098  (do Campo Bayón and Sánchez-Gijón, 2025; Gu 2022) train or calibrate the exit decision, whereas              148
+
+099  and Hopkins, 2023). On COGS, halting preserves TRACER gates frozen checkpoints without param-                149
+
+100  accuracy at 26­32% of the forced-e3 call count on eter updates and audits skipped calls with forward         150
+
+101  most seeds of a 256-example training subset and, hooks. Closest to our setting, recurrent-depth lan-         151
+
+102  for the GRU, on the official test and generalization guage models (Geiping et al., 2025) train a shared      152
+
+103  splits; the traces reveal two distinct state regimes. block for randomly sampled recursion depths, un-       153
+
+104  We report both the empirical gains and the bound- roll it to arbitrary depth at test time, and demon-        154
+
+105  ary conditions of these findings.            strate zero-shot per-token exits when the KL di-                155
+
+                                                  vergence between successive iterations falls below              156
+
+106  2 Related Work                               5 × 10-4. We study small supervised parsers of                  157
+
+107  Recurrent computation. Neural programmer- fixed maximum depth instead, and ask whether a                     158
+
+108  interpreters made a shared core call subprograms causal gate is safe, what it saves in executed calls,       159
+
+109  and halt (Reed and de Freitas, 2016); neural Turing and where it fails. Savings are real only if the de-     160
+
+110  machines paired a controller with external mem- coder actually omits the gated refinement, which             161
+
+111  ory (Graves et al., 2014); end-to-end memory net- calls for counting executed calls rather than infer-       162
+
+112  works repeated attention over hops (Sukhbaatar ring depth.                                                   163
+
+113  et al., 2015); relational recurrent networks added Iterative refinement. Deterministic non-                  164
+
+114  attention to the recurrent state (Santoro et al., autoregressive modeling framed each pass as                165
+
+115  2018). Transformer-XL carried state across seg- denoising (Lee et al., 2018), latent refinement              166
+
+116  ments (Dai et al., 2019), the recurrent memory moved the update into a low-dimensional space                 167
+
+117  transformer added memory tokens (Bulatov et al., (Lee et al., 2020), MR-P stopped when refinement            168
+
+118  2022), RWKV reformulated linear attention as re- converged (Cheng and Zhang, 2022), and recent               169
+
+119  currence (Peng et al., 2023), and retentive networks measurements quantify redundant rewrites across         170
+
+120  connect the two as equivalent views (Sun et al., passes (Xiao et al., 2025); structured rewrites repair      171
+
+121  2023). These works established that repeated com- span-level errors in non-autoregressive translation        172
+
+122  putation improves predictions without proportional (Geng et al., 2021). In all of these, the pass count      173
+
+123  parameter growth, yet most evaluations stop at fi- is fixed or chosen by a trained controller. We keep       174
+
+124  nal accuracy: they report what deeper recursion the passes fixed and ask whether the update applied          175
+
+125  achieves, not what each refinement contributes or at each one can be rescaled under a frozen model.          176
+
+126  whether the latent state changes at all.     Trajectory diagnostics and search. Fixed points
+
+                                                                                                                  177
+
+127  Dynamic depth. BranchyNet placed early classi- and state geometry describe recurrent dynamics                178
+
+128  fiers at intermediate layers (Teerapittayanon et al., (Sussillo and Barak, 2013; Vyas et al., 2020),         179
+
+129  2016), multi-scale dense networks made every state velocity measures per-step movement (Ha-                  180
+
+130  layer an exit (Huang et al., 2018), and spatially viv et al., 2019), and dynamical similarity cau-           181
+
+131  adaptive computation time allocated layers per im- tions that equivalent computations need not share         182
+
+132  age position (Figurnov et al., 2017). FastBERT a geometry (Ostrow et al., 2023); per-unit analy-             183
+
+133  and DeeBERT gate exits on confidence in pre- ses show why LSTM cell and hidden states must                   184
+
+                                               2
+185  be read apart (Karpathy et al., 2015; Horoi et al., continuing rows before each refinement call, scat-              233
+
+186  2020). These observations motivate within-model ters outputs back into the batch, and never enters                  234
+
+187  summaries and rule out ranking architectures by finished or stopped rows into a call. We define                     235
+
+188  absolute state norm, whose scale also differs in Ncell as one base call per active row plus one call                236
+
+189  state-space models (Gu et al., 2022; Gu and Dao, per executed refinement, and forward hooks on the                  237
+
+190  2023). On the control side, genetic algorithms, decoder and refinement cells record the input row                   238
+
+191  differential evolution, and CMA-ES are standard count of every call. When hook counts match Ncell,                  239
+
+192  derivative-free optimizers (Whitley, 1994; Storn the drop in counted calls reflects computation that                240
+
+193  and Price, 1997; Das and Suganthan, 2011; Hansen really did not happen.                                             241
+
+194  and Ostermeier, 2001; Hansen et al., 2003; Rios        Latent trajectories. Halting decides when to                 242
+195  and Sahinidis, 2013) long used for controllers and
+196  topologies (Stanley and Miikkulainen, 2002; Such stop, but the effect of each step on the state is a                243
+197
+198                                                                   separate question. We record the latent vector at  244
+199  et al., 2017). Our search adjusts only the step size
+200  of an executed refinement, at matched budget, and every generated position and depth--together with                 245
+
+     asks whether the gain survives held-out data and the predictive distribution and predicted token--                  246
+
+     another architecture.                                  under free-running greedy decoding on a fixed                247
+
+                                                            group-balanced sample; teacher forcing is reserved           248
+
+201  3 Method                                               for training-time diagnostics. Each trajectory               249
+
+                                                            z(0), . . . , z(3) is reducedto six summaries: normal-       250
+
+202  We start from a frozen recursive model with decod- ized state norm zk/ d, update norm, relative                     251
+
+203  ing depths e0­e3. The base step reads the source update, cosine between consecutive updates, total                  252
+
+204  memory, the previous token, and the previous hid- displacement from z(0), and the rate at which the                 253
+
+205  den state to produce z(0); a shared refinement cell predicted token changes across depths. Token-level              254
+
+206  maps z(k) to z(k+1) using the previous token, the values are averaged within each example, then re-                 255
+
+207  base attention context, and a soft embedding of the sampled by a group-cluster bootstrap for 95% inter-             256
+
+208  current prediction. The checkpoints apply multi- vals. LSTM hidden and cell states are kept separate;               257
+
+209  depth supervision with weights (0.1, 0.2, 0.3, 0.4) Mamba is a single-seed descriptive probe, excluded              258
+
+210  and share one output head across depths. Every from the main statistics.                                            259
+
+211  component below keeps these parameters fixed.          Step-size policy. At fixed depth we rescale each             260
+
+212  Depth contributions. For every token we com-           step as z(k+1) = z(k) + (k)z(k) with (k) =                   261
+213  pare predictions at adjacent depths and label          (w0+w1H~ +w2D~ +w3A~+w4 k/K): an intercept                   262
+
+214  the change as repair (wrongright), harm plus four causally available features--prediction                           263
+
+215  (rightwrong), preserve, or unresolved. A single- entropy H, update magnitude D, update direc-                       264
+
+216  depth accuracy score folds repaired and harmed tion A, and depth k/K. Concretely, H is the                          265
+
+217  tokens together; this split does not.                  entropy of the predictive distribution at step k,            266
+
+                                                            D = z(k)2/ d is the norm of the current un-                  267
+
+218  Causal halting. The transitions are token- scaled update, A is the cosine between consecutive                       268
+
+219  specific, so we decide per token whether to spend updates (set to 0 at the first refinement, where no               269
+
+220  another step. Two gates--after the base step and previous update exists), and K = 3; ~· denotes stan-               270
+
+221  after the first refinement--compare the top-1 prob- dardization by the mean and standard deviation                  271
+
+222  ability with fixed thresholds 0=0.85 and 1=0.90 of the   1 trajectory on the inner training sub-                    272
+
+223  for every model and seed; the pair was chosen on set, frozen before the search. Five algorithms (ran-               273
+
+224  a single-architecture GRU training fold before the dom search, a genetic algorithm, a mutation-guided               274
+
+225  other architectures were evaluated. Each decision variant, differential evolution, and sep-CMA-ES)                  275
+
+226  uses only signals computed before the refinement search these five coefficients under a common bud-                 276
+
+227  it gates, so a stopped token never reads the compu- get of 336 evaluations; model weights and step                  277
+
+228  tation it skips; tokens passing both gates continue count stay fixed, so any accuracy change is a latent-           278
+
+229  to e3.                                                 dynamics effect at constant compute. For each                279
+
+                                                            model seed, the search freezes one selected inner-           280
+
+230  Executed-call audit. Predicted exit depth and fold policy with its feature-normalization statistics                 281
+
+231  executed calls are different quantities. The execu- and evaluates it on a 640-sample outer fold; sepa-              282
+
+232  tor gathers active rows before each base call and rately, the GA policy frozen from GRU seed 0 is                   283
+
+                                                         3
+284  applied unchanged to Vanilla RNN, LSTM, and Table 1: Architectures. Mamba is a single-seed bound-
+
+285  Transformer.                                              ary probe.
+
+286  Figure 1 summarizes the design. Panel (a)                 Model       Core structure        Params
+
+287  separates prediction-level from execution-level
+
+288  questions: gates decide whether more refinement           GRU         GRUCell + Bahdanau attn 560K
+
+     is worth running, and the hook audit verifies             Vanilla RNN RNNCell + dot attn    343K
+
+289                                                            LSTM        LSTMCell + dot attn   689K
+
+290  that skipped calls vanish from the executed path.         Transformer recursive, width 128  799K
+
+291  Panel (b) records what a refinement changes inside        Mamba       Mamba-1 S6, 64        149K
+
+292  the model so halting can be read against state dy-
+
+293  namics rather than accuracy alone. Panel (c) holds
+294  depth fixed so the update rule is not confounded batch size 32, 15 epochs, 64-dimensional embed-                  333
+295
+296  with extra steps, then tests the frozen policy on dings and 128-dimensional hidden states for the                 334
+
+     held-out data and unseen architectures.                   GRU family, and width 128 for the recursive Trans-      335
+
+                                                               former. Refinement runs up to three steps under         336
+
+297  4 Experiments                                             multi-depth supervision (0.1, 0.2, 0.3, 0.4). Five al-  337
+
+                                                               gorithms search at three optimizer seeds each with      338
+
+298  We evaluate TRACER on COGS, a semantic pars- 336 candidate evaluations per run. Non-inferiority                   339
+
+299  ing benchmark that maps natural language to logi- (NI) holds when the lower bound of a 95% boot-                  340
+
+300  cal forms. Two primary questions share one setup: strap interval on EM reaches -0.5pp or above;                   341
+
+301  what do the extra steps execute, and what do they the point estimate alone never decides it. Most in-             342
+
+302  change in the latent state. A secondary probe asks tervals resample template groups, while the cross-             343
+
+303  whether a step-size policy transfers.                     architecture transfer intervals resample examples.      344
+
+304  4.1 Dataset and Protocol                                  We fixed this margin in advance as a reporting          345
+
+                                                               convention, not as a value derived from an appli-       346
+     COGS contains 24,155 training, 3,000 develop- cation requirement. It is far below the spread be-
+305                                                                                                                    347
+
+306  ment, 3,000 test, and 21,000 generalization exam-         tween seeds: on the 256-example subset, forced-e3       348
+307  ples (Kim and Linzen, 2020); the test and general-        EM ranges over 4.7pp across the GRU seeds and           349
+
+308  ization splits were opened for the official evaluation over 11.3, 22.3 and 31.6pp for Vanilla RNN, Trans-         350
+
+309  after every threshold was frozen (Section 5.2); they former and LSTM. One example of that subset is               351
+
+310  were not used to select any setting, and the other ar- 0.39pp, however, so the subset alone cannot settle a       352
+
+311  chitectures are evaluated on the training subset only. margin of this size; we therefore recomputed every         353
+
+312  Compositional generalization remains hard despite verdict at margins of -1, -0.25, -0.1 and 0pp.                  354
+
+313  structured parsers (Herzig and Berant, 2021; Shaw Verdicts are reported per row and are not corrected             355
+
+314  et al., 2021), disentangled models (Zheng and Lap- for multiple comparisons.                                      356
+
+315  ata, 2022), and scaling (Qiu et al., 2022; Li et al.,
+
+316  2023; Keysers et al., 2020; Furrer et al., 2020). The 4.3 Design                                                  357
+
+317  depth, halting, and latent studies read one fixed,
+
+318  group-balanced sample of 256 training examples The four studies run in a fixed order, each posed                  358
+
+319  across all models and seeds, used for model-level by the previous one, the last a secondary study.                359
+
+320  diagnostics with frozen weights; the search uses The depth study decodes the 256 examples at e0­                  360
+
+321  an inner subset fixed before search plus a single- e3 for three seeds per architecture and counts re-             361
+
+322  pass outer fold of about 640 training examples; a pair, harm, preserve, and unresolved transitions                362
+
+323  further check applies the frozen threshold policy to between adjacent depths, locating where gains sat-           363
+
+324  the development, test, and generalization sets; the urate. The halting study places the two gates on the          364
+
+325  development set has prior diagnostic use and is not same rollout and compares halted decoding against             365
+
+326  a fresh holdout.                                          forced e1 and forced e3, reporting EM, paired boot-     366
+
+                                                               strap intervals, and Ncell; the executor with forward   367
+
+327  4.2 Setup                                                 hooks verifies that skipped refinements trigger no      368
+
+328  All experiments run on one local CPU workstation calls, and forced-e0/forced-e1/forced-e3 controls                369
+
+329  with wall-clock timing fixed at two threads. GRU, rule out accounting artifacts. On the test and gen-             370
+
+330  Vanilla RNN, LSTM, and Transformer are each eralization splits, four simpler halting rules serve                  371
+
+331  trained at three seeds, plus a single-seed Mamba- as baselines: the first gate alone, entropy and mar-            372
+
+332  1-Tiny boundary probe (Table 1): Adam at 10-3, gin gates matched to the stop rates of the frozen                  373
+
+                                                            4
+     (a) Causal Halting with an Executed-Call Audit                         Frozen Model (e0­e3)            TRACER Control  Data / Bounded Regime    Unbounded / Transfer Limit
+
+                                           Frozen Recursive Sequence Model                                     Halt: 0 refinements (87­91% stable)
+                                                                                                                                                                  Halt: after e1 (1 refinement)
+
+               Input       Base Step (e0)      Gate 0 (Ours)                                    Refine (e1)                    Gate 1 (Ours)          Refine (e2, e3)                            Output Token
+                           Frozen Decoder   Causal Signal (e0) pass                            Shared Cell                  Causal Signal (e1) pass  Shared Cell (×2)                            rose(x_1) ...
+     "A rose helped a
+            dog."            State z(0)                  0 = 0.85                             z(0)  z(1)                                  1 = 0.90                                                 Audited Ncell
+
+         src.  prefix                         top1  0?                                                                                                                                           Shared Head
+
+     Token Position i                                                                                                       top1  1?                 z(1)  z(3)
+
+                                            Executed-Call Audit (Forward Hooks): Ncell = base calls + refinement calls
+                                                                                                                                                                             Gates read only signals available before the step they control
+
+     (b) Latent-State Dynamics Across Architectures
+
+     Frozen Checkpoints    Free-Running Traces                              Six Trajectory Summaries (Ours)                    Regime I: Bounded Gated States                                    Trajectory Audit Rule:
+     4 Architectures × 3   Greedy Decoding (256                                                                                                                                                  Within-model summaries with
+                                                                                                                                  GRU, Vanilla RNN, LSTM-hid                                     bootstrap intervals; absolute
+              Seeds                    ex.)                                 Norm zk/ d, Update, Cosine,                     (norm 0.68­0.92); updates shrink at e1                               state norms are never compared
+                                                                                           Disp., y                                                                                              across models.
+     GRU RNN LSTM Transf.  z(0) z(1) z(2) z(3)                                                                                74­92% of displacement in step 1
+                                                                                      20k Group-Bootstrap 95% CI            Regime II: Unbounded Accumulators
+     +1 Mamba Probe          Depths e0 . . . e3
+                                                                                   Within-Model Metrics                      LSTM-cell, Transformer (norm 5­8)
+                                                                                                                                cos = 0.95; norm grows steadily
+                                                                                                                                     updates remain collinear
+
+     (c) Evolutionary Step-Size Control and Transfer
+
+     Causal Signals           Frozen Cell   5-Param Policy (Ours)
+                                 Update
+     State z(k) & Prefix                                                    (k) =                              Scaled Update (Ours)                 Outer Confirm                                Transfer, No Search
+                            Unscaled Delta                                                                                                     640 Held-Out Samples                              RNN / LSTM / Transf.
+                                             w0 + w1H~ + w2D~                                                         z(k+1) =
+                                    z(k)                                                                        z(k) + (k)z(k)                        1/3 seeds pass NI                                   4/9 pass NI
+     H~  D~    A~     k                                                     +w3 A~  +  w4  k
+                      K    Depth & Weights                                                 K                                   Constant Ncell  Frozen Policy Freeze                                 Partial Transfer
+                                 Fixed
+     Causal at Step k                                                                  336 evals (45 runs)
+
+                                            45 Equal-Budget Searches (336 Evals); Depth & Weights Stay Fixed
+
+     Figure 1: TRACER measures recursive trajectories before gating or rescaling updates. (a) A frozen recursive
+
+     model produces depths e0­e3 (gray); two causal gates (blue, Ours) stop confident tokens before unexecuted
+     steps run, while forward hooks audit Ncell. (b) Free-running traces separate bounded gated states (green) from
+     unbounded accumulators (orange). (c) At fixed depth, a five-parameter policy rescales z(k) via (k) before
+
+     held-out confirmation and cross-architecture transfer (§3).
+
+374  rule, and random halting at those rates, with ev-
+
+375  ery baseline setting matched on training examples
+
+376  only. Timing at batch sizes 1, 4, 8, and 32 mea-
+
+377  sures how much of the call saving survives as wall-
+
+378  clock time; Transformer uses its own per-sample
+
+379  decoder and is reported separately. A descriptive
+
+380  sweep over threshold pairs and confidence signals
+
+381  (top-1, margin, entropy) on a single-architecture
+
+382  GRU fold places the frozen threshold on a flat non-
+     inferiority plateau without reselecting it. The la- Figure 2: Forced exact match by depth. Lines are
+383                                                                                                            seed means; shaded bands span three seeds (256 group-
+                                                                                                               balanced examples).
+384  tent study records e0­e3 trajectories for the four
+
+385  main architectures, keeping bounded gated states
+
+386  (GRU, Vanilla RNN, LSTM hidden) separate from
+
+387  growing accumulators (LSTM cell, Transformer);
+
+388  these are descriptive comparisons, not controlled
+     cell ablations, since attention type and parameter 5 Results and Analysis
+389                                                                                                                                                                                                                                          399
+
+390  count vary jointly. The search ablates policy in-
+
+391  puts in three groups--depth index, entropy, and
+
+392  latent-dynamics features--and records the selected This section answers the two primary questions                                                                                                                                       400
+
+393   per depth, asking whether the gain comes from in order--are the counted extra steps really exe-                                                                                                                                        401
+
+394  a depth schedule or content-dependent updates; cuted, and what changes inside the latent state--                                                                                                                                        402
+
+395  the ablations do not uniquely favor either account. and closes with the secondary search on whether                                                                                                                                     403
+
+396  Seeds that meet neither non-inferiority nor a signifi- a tuned update rule survives transfer. Every claim                                                                                                                               404
+
+397  cant loss are reported as inconclusive, and negative is backed by a table or figure computed from the                                                                                                                                   405
+
+398  cases are reported alongside positive ones.                                                               released result files.                                                                                                        406
+
+                                                                                                            5
+     Table 2: Forced exact match by depth, seed-averaged Vanilla RNN s0/s1) and harmful where later depths          437
+
+     (256 group-balanced examples).                        still change predictions (Vanilla RNN s2, both nega-     438
+
+     Architecture e0  e1                   e2  e3          tive Transformer seeds peak at e1 but keep moving).      439
+
+                                                           For six of the nine non-inferior seeds (all GRU and      440
+
+     GRU         0.749 0.868 0.870 0.871                   LSTM seeds), halted and forced-e3 have the same          441
+
+     Vanilla RNN 0.298 0.479 0.491 0.487                   exact-match outcome on every stored example,
+
+     LSTM        0.215 0.411 0.415 0.423                                                                            442
+
+     Transformer 0.654 0.815 0.803 0.792                   which makes the interval [0.00, 0.00]. Such an in-       443
+
+                                                           terval reflects the absence of discordant pairs rather   444
+
+                                                           than a measured precision: with none in 256 exam-        445
+
+                                                           ples, the 95% upper bound on the rate of discor-         446
+
+                                                           dant examples is 1.16%, so the subset alone cannot       447
+
+                                                           establish non-inferiority at a margin of 0.5pp. Ver-     448
+
+                                                           dicts follow the pre-defined non-inferiority bound       449
+
+                                                           rather than point estimates: across the three Trans-     450
+
+                                                           former seeds, outcomes span -4.69pp to +5.47pp,          451
+
+                                                           showing high sensitivity to initialization.              452
+
+                                                           The call reduction is measured on executed               453
+
+     Figure 3: Prediction transitions between adjacent depths, calls rather than inferred from the intended depth.  454
+     averaged over 12 architecture-seeds.
+                                                           Across GRU, Vanilla RNN, and LSTM, all 12 set-           455
+
+                                                           tings under forced e0, forced e1, forced e3, and         456
+
+407  5.1 Depth Gains Saturate After the First              threshold halting match the reference decoder ex-        457
+
+408  Refinement                                            actly, forward-hook row counts satisfy both identi-      458
+
+                                                           ties in all 24 checks, and under forced e0 the instru-   459
+
+409  Figure 2 and Table 2 show what depth adds. Exact mented decoder triggers zero refinement calls on              460
+
+410  match rises sharply from e0 to e1 and then flat- all 52,458 generated tokens. Table 5 converts calls           461
+
+411  tens: on GRU, Vanilla RNN, and LSTM the first into time: the active-subset executor runs at 0.430­             462
+
+412  refinement delivers 94­98% of the gain reached 0.640 of forced-e3 wall-clock, saving 36­42% at                 463
+
+413  at e3. Transformer also peaks by e1--then slowly b=32--less than the call saving because base steps,           464
+
+414  degrades, a hint that extra steps are not free even attention, output projection, and per-step Python          465
+
+415  before we look at the latent state. Adjacent-depth work are shared by both decoding regimes and                466
+
+416  transitions (Figure 3) explain the pattern: repairs invisible to Ncell. A per-sample Transformer ex-           467
+
+417  concentrate in the first refinement, falling from ecutor gives 0.297 under a different protocol and is         468
+
+418  0.173 at e0  e1 to 0.021 and then 0.011, while pre- never combined with these ratios.                          469
+
+419  served predictions rise from 0.471 to 0.632. Harm     Table 4 moves the comparison to the official             470
+
+420  stays below 0.02 on average but reaches 0.043 on splits for the GRU. Halting is non-inferior to forced         471
+
+421  Transformer at e1  e2, so further refinement is not e3 on all six seed-split pairs at the -0.5pp margin        472
+
+422  uniformly safe. Unresolved predictions hover near and uses 26% of its calls on test and 30­32% on              473
+
+423  0.35 (0.59 on LSTM)--inputs that extra compute generalization. Forced e1 is the stronger baseline              474
+
+424  could in principle fix but does not.                  on test: halting matches its exact match (+0.33,         475
+
+     5.2 Confidence Halting Saves Calls Without            -0.03 and -0.07pp) with about half of its calls.         476
+           Losing Accuracy
+425                                                        On the generalization split, forced e1 loses 0.8­        477
+426                                                        5.0pp relative to forced e3, and halting keeps the       478
+
+427  Table 3 gives the accuracy­compute result on the accuracy of forced e3 with 60­64% of the calls of             479
+
+428  256-example training subset. The fixed-threshold forced e1. At a margin of 0pp, generalization seed            480
+
+429  rule is non-inferior or better on 9 of 12 architecture- s0 is significantly below forced e3 (-0.06pp: 12       481
+
+430  seeds, significantly worse on two (Vanilla RNN s2: examples lost, none gained) and s1 is inconclusive.         482
+
+431  -1.95pp; Transformer s2: -4.69pp), and incon- Matched on training examples to the stop rates of                483
+
+432  clusive on one (Transformer s0). The Ncell ratio the frozen rule, random halting falls to the accuracy         484
+
+433  of 0.260­0.324 means 68­74% fewer executed de- of forced e0 (about 92% on test, 0.3% on general-               485
+
+434  coder and refinement calls. The split tracks the ization). A margin gate differs from the top-1 gate           486
+
+435  depth curves: halting is safe exactly where accu- on at most one stored example per seed-split pair            487
+
+436  racy saturates after e1 (all GRU and LSTM seeds, (never on test), so this is agreement of exact-match          488
+
+                                                        6
+     Table 3: Threshold halting on the 256-example evaluation subset. EM is relative to forced e3; NI requires
+     LCB95  -0.5pp; Ncell is the halt-to-forced-e3 call ratio. Nine seeds are non-inferior, two significantly worse (×),
+     one inconclusive (?). Intervals of [0.00, 0.00] mark rows without a discordant pair (see text).
+
+     Architecture Seed forced-e3 EM halt EM EM (pp)                              95% CI  Ncell NI
+
+     GRU   s0                        0.879            0.879         +0.00    [0.00, 0.00] 0.266 
+                                     0.844            0.844         +0.00    [0.00, 0.00] 0.268 
+     GRU   s1                        0.891            0.891         +0.00    [0.00, 0.00] 0.267 
+                                     0.434            0.438         +0.39    [0.00, 1.17] 0.317 
+     GRU   s2                        0.547            0.551         +0.39    [0.00, 1.17] 0.324 
+                                     0.480            0.461         -1.95  [-3.91, -0.39] 0.322 ×
+     Vanilla RNN s0                  0.629            0.629         +0.00    [0.00, 0.00] 0.302 
+                                     0.312            0.312         +0.00    [0.00, 0.00] 0.320 
+     Vanilla RNN s1                  0.328            0.328         +0.00    [0.00, 0.00] 0.324 
+                                     0.871            0.848         -2.34   [-5.47, 0.78] 0.260 ?
+     Vanilla RNN s2                  0.648            0.703         +5.47   [1.17, 10.16] 0.262 
+                                     0.855            0.809         -4.69  [-7.81, -1.95] 0.267 ×
+     LSTM  s0
+
+     LSTM  s1
+
+     LSTM  s2
+
+     Transformer s0
+
+     Transformer s1
+
+     Transformer s2
+
+     Table 4: The frozen rule on the official COGS splits,          Table 5: Halt/forced-e3 median wall-clock ratio of the
+     GRU seeds (EM in %;  in pp). Every row is non-                 active-subset executor (two CPU threads, 2 warmup
+     inferior to forced e3 at the -0.5pp margin; at mar-            + 10 interleaved passes; b=1: 16 samples, b=4/8/32:
+     gin 0, all three test rows and generalization s2 are           64). The per-sample Transformer executor (0.297) is a
+     non-inferior, generalization s0 is worse, and gener-           separate protocol.
+     alization s1 is inconclusive; the 95% CIs of  vs.
+     e3 are [0.00, 0.00], [0.00, 0.17], [0.00, 0.17] (test) and     Model        b=1     b=4    b=8    b=32
+     [-0.10, -0.02], [-0.05, 0.01], [0.00, 0.00] (gen). Calls
+     are the call ratios against e3/e1. Only the GRU was            GRU          0.439   0.440  0.484  0.577
+     evaluated on these splits, with thresholds chosen on a         Vanilla RNN  0.452   0.468  0.555  0.640
+                                                                    LSTM         0.430   0.471  0.538  0.611
+     GRU training fold.
+
+     Split Seed e1 e3 Halt e3 e1 Calls                              gated states stay between 0.68 and 0.92 in nor-         507
+
+     test s0 95.27 95.60 95.60 +0.00 +0.33 0.26/0.52                malized norm, shrink their updates with depth, and      508
+
+     test s1 96.80 96.70 96.77 +0.07 -0.03 0.26/0.51                carry 74­92% of their total displacement in the first
+
+     test s2 96.93 96.80 96.87 +0.07 -0.07 0.26/0.52                                                                        509
+
+     gen s0 21.91 26.70 26.64 -0.06 +4.74 0.30/0.60                 refinement. Unbounded accumulators (LSTM cell           510
+     gen s1 26.84 31.79 31.77 -0.02 +4.93 0.32/0.64
+
+     gen s2 8.56 9.33 9.33 +0.00 +0.77 0.32/0.64                    state, Transformer) have normalized state norms in      511
+
+                                                                    the 5­8 range and keep changing. Direction sepa-        512
+
+489  outcomes rather than token sequences; an entropy               rates the regimes most sharply: at e2 the bounded       513
+                                                                    group's update cosine is 0.07­0.39 while the Trans-     514
+     gate is 0.2pp lower on test but 0.8pp above forced former reaches 0.95--its updates stay collinear and
+490                                                                                                                         515
+
+491  e3 for one generalization seed. The first gate alone the norm keeps growing, which is exactly why halt-                516
+
+492  gives the same exact match on five of the six pairs ing hurts where its accuracy still moves. Prediction-              517
+
+493  at 3.45­6.78% more calls. Ten of the 21 general- change rates decline with depth in every architec-                    518
+
+494  ization categories stay near zero for every policy. ture. These are within-model descriptors, not cross-               519
+
+495  Separately, the frozen threshold rule evaluated architecture rankings: absolute norms are not com-                     520
+
+496  on the 3,000-example development set meets the parable across models, and the Mamba probe (norm                        521
+
+497  -0.5pp bound on all three seeds, with EM of 1.3­1.5, no e3 gate passed) is excluded from the                           522
+
+498  -0.10, -0.07 and +0.20pp against each seed's four-architecture statistics.                                             523
+
+499  frozen base depth and call ratios within 0.003 of the
+
+500  training folds; none of the three meets the bound at 5.4 Step-Size Search: A Secondary Result                          524
+
+501  a margin of -0.1pp or tighter.                                 Table 7 aggregates all 45 searches. All five opti-      525
+
+502  5.3 Latent States Split into Two Regimes                       mizers reach the same median gain of +0.52pp--          526
+                                                                    exactly one inner-subset example--with means            527
+
+503  Table 6 summarizes the six trajectory metrics; from +0.41pp (sep-CMA-ES) to +0.81pp (GA,                               528
+
+504  token-level values are averaged within each exam- DE) and win rates of 67­89%. The five opti-                          529
+
+505  ple before a 20,000-resample group-cluster boot- mizers converge on average within 62­129 eval-                        530
+
+506  strap. Two regimes separate cleanly. Bounded uations, after which additional budget yields no                          531
+
+                                                                 7
+     Table 6: Latent-dynamics summaries per architecture, seedmean [min­max] over three seeds (256 group-balanced
+     samples, free-running greedy decoding). Norm is zk/ d; pred. change is the per-depth rate from e1 to e3, a
+     property of the prediction trajectory that the LSTM hidden and cell readouts share. Bounded gated states (GRU,
+     Vanilla RNN, LSTM hidden) saturate after the first refinement; unbounded accumulators (LSTM cell state, norm 5­8,
+     and Transformer) keep changing. The single-seed Mamba probe (e3 = 0.246, below the 0.30 gate) is descriptive
+     only.
+
+                  Architecture State  norm (e0)           update (e1)  cosine (e2) pred. change
+
+                  GRU     hidden 0.89 [0.89, 0.90] 0.70 [0.70, 0.70] 0.20 [0.19, 0.21] 0.00570.0005
+
+                  Vanilla RNN hidden 0.92 [0.92, 0.92] 0.87 [0.86, 0.89] 0.09 [0.07, 0.10] 0.02250.0042
+
+                  LSTM    hidden 0.69 [0.68, 0.69] 0.48 [0.47, 0.48] 0.38 [0.36, 0.39] 0.02460.0041
+
+                  LSTM    cell 6.89 [5.47, 7.86] 2.84 [2.45, 3.10] 0.55 [0.54, 0.57] 0.02460.0041
+
+                  Transformer latent 5.38 [5.16, 5.63] 1.79 [1.75, 1.83] 0.95 [0.94, 0.96] 0.00920.0027
+
+     Table 7: The 45-search study (3 model seeds × 5 al-            Table 9: Frozen GRU-s0 step-size policy applied with-
+     gorithms × 3 optimizer seeds, 336 evaluations each).           out target search: per-seed EM difference vs. forced e3
+     Mean/median gain in pp over the   1 baseline on                (pp).  = non-inferior.
+     the 192-example inner subset (one example = 0.52pp);
+     win rate over all runs; Conv. is the mean first evaluation        Target  Seed EM 95% CI (pp) NI
+     reaching the run's final best (zero-gain runs excluded).
+                                                                       Vanilla RNN 0 -0.39 [-1.17, 0.00]
+
+                                                                       Vanilla RNN 1 +1.17 [-0.39, 3.12] 
+
+         Algorithm Mean Median Std Win Conv.                           Vanilla RNN 2 +0.39 [0.00, 1.17] 
+
+         RS       +0.64 +0.52 0.63 67% 100                             LSTM    0 -0.78 [-1.95, 0.00]
+
+         GA       +0.81 +0.52 0.64 89% 71                              LSTM    1 +0.78 [-0.78, 2.34]
+
+         MGA      +0.46 +0.52 0.17 89% 62                              LSTM    2 -0.39 [-1.17, 0.00]
+
+         DE       +0.81 +0.52 0.53 89% 129                             Transformer 0 +2.34 [0.00, 4.69] 
+
+         sepCMA +0.41 +0.52 0.35 67% 87                                Transformer 1 +3.52 [0.39, 6.64] 
+
+                                                                       Transformer 2 -0.39 [-2.73, 1.95]
+
+     Table 8: Outer-fold confirmation of the three GRU step-
+
+     size policies (n=640 per seed). Only seed 2 meets the fold before the outer fold is read, so Table 8 re-                548
+
+     -0.5pp bound; seed 0 misses it by 0.019pp and would ports one selected policy per seed for diagnosis,                   549
+     meet it at -1pp. No seed is significantly worse (?: not
+     non-inferior).                                                 not for selection. The stored outer labels are DE        550
+
+                                                                    for s0, GA for s1, and DE for s2; seven current s0       551
+
+     Seed Best Outer EM (pp) 95% CI (pp) NI search files and two current s2 files tie the stored                             552
+
+     s0       DE  +0.000              [-0.519, +0.527] ?            inner-best EM, and the selected genotypes were not       553
+                  -0.469              [-1.357, +0.000] ?            stored. The table therefore reports selected-policy      554
+     s1       GA
+
+     s2       DE  +0.000              [-0.469, +0.538]  outcomes, not an algorithm comparison. Transfer                      555
+
+                                                                    is partial (Table 9): the GA policy frozen on GRU        556
+
+                                                                    seed 0, applied unchanged to nine target seeds, is       557
+
+532  further accuracy gains. Three facts cap the con- non-inferior on four, inconclusive on five, and sig-                   558
+
+533  clusion: baseline EM has a standard deviation of nificantly worse on none. This is partial transfer                     559
+
+534  2.4pp across model seeds, several times the search under one protocol; nine target seeds do not support                 560
+
+535  effect; random search is competitive, so no opti- a ranking of architectures.                                           561
+
+536  mizer wins consistently at three optimizer seeds;
+
+537  and the 192-example subset imposes a resolution 6 Conclusion                                                            562
+
+538  floor of ±0.52pp on any gain. Taken together, the
+
+539  search yields modest gains bounded by the evalua- The benefit of recursion is not spread evenly across                  563
+
+540  tion granularity (±0.52pp).                                    depths. On several seeds the model has settled after     564
+
+541      Most inner-subset gains do not survive freez- the first refinement; a causal threshold removes                      565
+
+542  ing and evaluation on held-out data. On the 640- the remaining steps without losing accuracy on                         566
+
+543  sample outer fold (Table 8), only seed 2 passes the most architecture-seeds, while two seeds do lose                    567
+
+544  non-inferiority bound at -0.5pp, and none does at accuracy (Vanilla RNN s2 and Transformer s2).                         568
+
+545  -0.25pp or tighter; seed 0 misses it by 0.019pp, Where each depth curve saturates decides what                          569
+
+546  seed 1 does not meet it, and no seed is signifi- halting saves. For the GRU this also holds on the                      570
+
+547  cantly worse. Policies are selected on the inner official test and generalization splits, at 26­32% of                  571
+
+                                                                 8
+572  the calls.                                                Hao Cheng and Zhihua Zhang. 2022. MR-P: A paral-         620
+
+573  Latent trajectories characterize the split.               lel decoding algorithm for iterative refinement non-     621
+
+574  Bounded gated states shrink their updates af-             autoregressive translation. In Findings of the Associa-  622
+                                                               tion for Computational Linguistics: ACL 2022, pages      623
+     ter the first refinement; unbounded states keep
+575                                                            285­296. Association for Computational Linguistics.      624
+
+576  accumulating along a consistent direction. The
+
+577  saturation pattern is characteristic of the bounded       Zihang Dai, Zhilin Yang, Yiming Yang, Jaime Car-         625
+                                                                  bonell, Quoc Le, and Ruslan Salakhutdinov. 2019.      626
+     gated regime rather than a universal property of
+578                                                            Transformer-XL: Attentive language models beyond         627
+
+579  recursion, and absolute state norms should not be         a fixed-length context. In Proceedings of the 57th       628
+
+580  read as a ranking.                                        Annual Meeting of the Association for Computational      629
+
+581  As a secondary result, evolutionary search                Linguistics, pages 2978­2988. Association for Com-       630
+                                                               putational Linguistics.                                  631
+     changes little: the median gain is one sample of the
+582
+
+583  192-example inner subset, no optimizer wins con- Swagatam Das and Ponnuthurai Nagaratnam Sugan-                    632
+
+584  sistently, one of the three selected policies passes      than. 2011. Differential evolution: A survey of the      633
+
+585  outer confirmation, and the GRU seed-0 GA trans-          state-of-the-art. IEEE Transactions on Evolutionary      634
+                                                               Computation, 15(1):4­31.                                 635
+
+586  fer policy is non-inferior on four of nine transfers.
+
+587  TRACER records token-level predictions and Mostafa Dehghani, Stephan Gouws, Oriol Vinyals,                         636
+
+588  latent states, decides whether another step is worth      Jakob Uszkoreit, and Lukasz Kaiser. 2019. Univer-        637
+                                                               sal Transformers. In International Conference on         638
+
+589  running, and--as a secondary probe--tests how far         Learning Representations (ICLR).                         639
+
+590  a tuned update travels. Knowing when an extra
+
+591  step helps, and where a control rule fails, matters       María do Campo Bayón and Pilar Sánchez-Gijón. 2025.      640
+                                                                  Evaluating NMT using the non-inferiority principle.   641
+     as much as adding depth.
+592                                                            Natural Language Processing, 31(4):1042­1061.            642
+
+593  Limitations                                               Maha Elbayad, Jiatao Gu, Edouard Grave, and Michael      643
+
+                                                               Auli. 2020. Depth-adaptive transformer. In Inter-        644
+
+594  To enable exhaustive token-level trajectory logging       national Conference on Learning Representations          645
+                                                               (ICLR).                                                  646
+     and 45-run evolutionary searches, we deliberately
+595
+
+596  work with compact architectures and three random William Fedus, Barret Zoph, and Noam Shazeer. 2022.               647
+
+597  seeds per architecture. The primary task is a single      Switch Transformers: Scaling to trillion parameter       648
+
+598  semantic parsing dataset (COGS), and the observed         models with simple and efficient sparsity. Journal of    649
+
+                                                               Machine Learning Research, 23(120):1­39.                 650
+
+599  patterns should not be assumed to carry to large
+
+600  language models or broader reasoning workloads. Michael Figurnov, Maxwell D. Collins, Yukun Zhu,                   651
+
+601  Experiments ran on CPU with a fixed two-thread            Li Zhang, Jonathan Huang, Dmitry Vetrov, and Rus-        652
+                                                               lan Salakhutdinov. 2017. Spatially adaptive computa-     653
+     setting, so the wall-clock numbers describe this
+602                                                            tion time for residual networks. In Proceedings of the   654
+
+603  setting rather than large-scale GPU serving or much       IEEE Conference on Computer Vision and Pattern           655
+
+604  deeper recursion; whether the latent dynamics and         Recognition (CVPR), pages 1039­1048. IEEE.               656
+
+605  control rules persist in those regimes remains open. Daniel Furrer, Marc van Zee, Nathan Scales, and               657
+
+606  Only the GRU was evaluated on the official test           Nathanael Schärli. 2020. Compositional generaliza-       658
+
+607  and generalization splits, and its thresholds were        tion in semantic parsing: Pre-training vs. specialized   659
+
+608  chosen on a GRU training fold; the conclusions            architectures. Preprint, arXiv:2007.08970.               660
+
+609  for the other architectures rest on the 256-example Yonatan Geifman and Ran El-Yaniv. 2017. Selec-                 661
+
+610  training subset.                                          tive classification for deep neural networks. In Ad-     662
+
+                                                               vances in Neural Information Processing Systems,         663
+
+                                                               volume 30, pages 4878­4887.                              664
+
+611  References                                                Jonas Geiping, Sean McLeish, Neel Jain, John Kirchen-    665
+
+612  Andrea Banino, Jan Balaguer, and Charles Blundell.        bauer, Siddharth Singh, Brian R. Bartoldson, Bhavya      666
+
+613  2021. Pondernet: Learning to ponder. In ICML              Kailkhura, Abhinav Bhatele, and Tom Goldstein.           667
+
+614  2021 Workshop on Automated Machine Learning (Au-          2025. Scaling up test-time compute with latent rea-      668
+
+615  toML).                                                    soning: A recurrent depth approach. In Advances in       669
+
+                                                               Neural Information Processing Systems.                   670
+
+616  Aydar Bulatov, Yury Kuratov, and Mikhail Burtsev. Xinwei Geng, Xiaocheng Feng, and Bing Qin. 2021.                 671
+
+617  2022. Recurrent memory transformer. In Ad-                Learning to rewrite for non-autoregressive neural ma-    672
+
+618  vances in Neural Information Processing Systems           chine translation. In Proceedings of the 2021 Con-       673
+
+619  35 (NeurIPS 2022), pages 11079­11091.                     ference on Empirical Methods in Natural Language         674
+
+                                                            9
+675  Processing, pages 3297­3308. Association for Com- Heinrich Jiang, Been Kim, Melody Y. Guan, and Maya                  731
+
+676  putational Linguistics.                                      Gupta. 2018. To Trust or Not to Trust a Classifier. In   732
+
+677  Angeliki Giannou, Shashank Rajput, Jy-Yong Sohn,             Advances in Neural Information Processing Systems,       733
+
+678  Kangwook Lee, Jason D. Lee, and Dimitris Pa-                 volume 31, pages 5541­5552.                              734
+
+679  pailiopoulos. 2023. Looped transformers as pro- Andrej Karpathy, Justin Johnson, and Li Fei-Fei. 2015.                735
+
+680  grammable computers. In Proceedings of the 40th              Visualizing and understanding recurrent networks.        736
+
+681  International Conference on Machine Learning, vol-           Preprint, arXiv:1506.02078. Presented at ICLR 2016       737
+
+682  ume 202 of Proceedings of Machine Learning Re-               Workshop.                                                738
+
+683  search, pages 11398­11442. PMLR.
+
+684  Alex Graves. 2016. Adaptive computation time                 Yigitcan Kaya, Sanghyun Hong, and Tudor Dumitras.        739
+685     for recurrent neural networks. arXiv preprint                2019. Shallow-deep networks: Understanding and        740
+686     arXiv:1603.08983.                                            mitigating network overthinking. In Proceedings of    741
+                                                                     the 36th International Conference on Machine Learn-   742
+
+687  Alex Graves, Greg Wayne, and Ivo Danihelka. 2014.            ing, volume 97 of Proceedings of Machine Learning        743
+
+688  Neural Turing machines. Preprint, arXiv:1410.5401.           Research, pages 3301­3310. PMLR.                         744
+
+689  Albert Gu and Tri Dao. 2023. Mamba: Linear- Daniel Keysers, Nathanael Schärli, Nathan Scales, et al.                  745
+
+690  time sequence modeling with selective state spaces.          2020. Measuring compositional generalization: A          746
+
+691  Preprint, arXiv:2312.00752.                                  comprehensive method on realistic data. In Inter-        747
+
+692  Albert Gu, Karan Goel, and Christopher Ré. 2022. Effi-       national Conference on Learning Representations          748
+
+693  ciently modeling long sequences with structured state        (ICLR 2020).                                             749
+
+694  spaces. In International Conference on Learning Najoung Kim and Tal Linzen. 2020. COGS: A com-                        750
+
+695  Representations (ICLR). Oral, Honorable Mention;             positional generalization challenge based on seman-      751
+
+696  arXiv:2111.00396.                                            tic interpretation. In Proceedings of EMNLP, pages       752
+
+697  Zhengyao Gu and Mark Hopkins. 2023. On the evalua-           9087­9105.                                               753
+
+698  tion of neural selective prediction methods for natural      Simon Kornblith, Mohammad Norouzi, Honglak Lee,          754
+699  language processing. In Proceedings of the 61st An-             and Geoffrey Hinton. 2019. Similarity of neural net-  755
+700  nual Meeting of the Association for Computational               work representations revisited. In Proceedings of     756
+701  Linguistics (Volume 1: Long Papers), pages 7888­                the 36th International Conference on Machine Learn-   757
+702  7899. Association for Computational Linguistics.                ing, volume 97 of Proceedings of Machine Learning     758
+
+703  Nikolaus Hansen, Sibylle D. Müller, and Petros               Research, pages 3519­3529. PMLR.                         759
+
+704  Koumoutsakos. 2003. Reducing the time complexity
+     of the derandomized evolution strategy with covari- Nikolaus Kriegeskorte, Marieke Mur, and Peter Ban-
+705                                                                                                                        760
+
+706  ance matrix adaptation (CMA-ES). Evolutionary                dettini. 2008. Representational similarity analysis      761
+
+707  Computation, 11(1):1­18.                                     -- connecting the branches of systems neuroscience.      762
+
+                                                                  Frontiers in Systems Neuroscience, 2(4):1­4.             763
+
+708  Nikolaus Hansen and Andreas Ostermeier. 2001. Com-
+
+709  pletely derandomized self-adaptation in evolution Jason Lee, Elman Mansimov, and Kyunghyun Cho.                       764
+
+710  strategies. Evolutionary Computation, 9(2):159­195.          2018. Deterministic non-autoregressive neural se-        765
+
+     Doron Haviv, Alexander Rivkind, and Omri Barak.              quence modeling by iterative refinement. In Proceed-     766
+
+711                                                               ings of the 2018 Conference on Empirical Methods         767
+
+712  2019. Understanding and controlling memory in                in Natural Language Processing, pages 1173­1182.         768
+
+713  recurrent neural networks. In Proceedings of the             Association for Computational Linguistics.               769
+
+714  36th International Conference on Machine Learn-
+
+715  ing, volume 97 of Proceedings of Machine Learning Jason Lee, Raphael Shu, and Kyunghyun Cho. 2020.                    770
+
+716  Research, pages 2663­2671. PMLR.                             Iterative refinement in the continuous space for non-    771
+
+717  Jonathan Herzig and Jonathan Berant. 2021. Span-             autoregressive neural machine translation. In Pro-       772
+718     based semantic parsing for compositional generaliza-      ceedings of the 2020 Conference on Empirical Meth-       773
+719     tion. In Proceedings of the 59th Annual Meeting of        ods in Natural Language Processing, pages 1006­          774
+720     the Association for Computational Linguistics, pages      1015. Association for Computational Linguistics.         775
+
+721  908­921. Association for Computational Linguistics. Bingzhi Li, Lucia Donatelli, Alexander Koller, Tal                776
+
+722  Stefan Horoi, Guillaume Lajoie, and Guy Wolf.                Linzen, Yuekun Yao, and Najoung Kim. 2023.               777
+
+723  2020. Internal representation dynamics and ge-               SLOG: A structural generalization benchmark for          778
+
+724  ometry in recurrent neural networks. Preprint,               semantic parsing. In Proceedings of the 2023 Con-        779
+
+725  arXiv:2001.03255.                                            ference on Empirical Methods in Natural Language         780
+
+                                                                  Processing, pages 3213­3232. Association for Com-        781
+
+726  Gao Huang, Danlu Chen, Tianhong Li, Felix Wu, Lau-           putational Linguistics.                                  782
+
+727  rens van der Maaten, and Kilian Q. Weinberger. 2018.
+
+728  Multi-scale dense networks for resource efficient im- Weijie Liu, Peng Zhou, Zhiruo Wang, Zhe Zhao,                   783
+
+729  age classification. In International Conference on           Haotang Deng, and Qi Ju. 2020. FastBERT: a self-         784
+
+730  Learning Representations (ICLR).                             distilling BERT with adaptive inference time. In         785
+
+                                                              10
+786  Proceedings of the 58th Annual Meeting of the Asso- Rainer Storn and Kenneth Price. 1997. Differential evo-           841
+
+787  ciation for Computational Linguistics, pages 6035­          lution ­ a simple and efficient heuristic for global op-  842
+
+788  6044. Association for Computational Linguistics.            timization over continuous spaces. Journal of Global      843
+
+                                                                 Optimization, 11(4):341­359.                              844
+
+789  Mitchell Ostrow, Adam Eisen, Leo Kozachkov, and
+
+790  Ila Fiete. 2023. Beyond geometry: Comparing the Felipe Petroski Such, Vashisht Madhavan, Edoardo                      845
+
+791  temporal structure of computation in neural circuits        Conti, Joel Lehman, Kenneth O. Stanley, and Jeff          846
+
+792  with dynamical similarity analysis. In Advances in          Clune. 2017. Deep neuroevolution: Genetic algo-           847
+
+793  Neural Information Processing Systems 36 (NeurIPS           rithms are a competitive alternative for training deep    848
+
+794  2023). ArXiv:2306.10168.                                    neural networks for reinforcement learning. Preprint,     849
+
+                                                                 arXiv:1712.06567.                                         850
+
+795  Bo Peng, Eric Alcaide, Quentin Anthony, Alon Albalak,
+
+796  Samuel Arcadinho, Stella Biderman, et al. 2023. Sainbayar Sukhbaatar, Arthur Szlam, Jason Weston, and                 851
+
+797  RWKV: Reinventing RNNs for the transformer era.             Rob Fergus. 2015. End-to-end memory networks. In          852
+
+798  In Findings of the Association for Computational            Advances in Neural Information Processing Systems         853
+
+799  Linguistics: EMNLP 2023, pages 14048­14077. As-             28 (NIPS 2015), pages 2440­2448.                          854
+
+800  sociation for Computational Linguistics.
+
+     Linlu Qiu, Peter Shaw, Panupong Pasupat, et al. 2022.       Yutao Sun, Li Dong, Shaohan Huang, Shuming Ma,            855
+
+801                                                              Yuqing Xia, Jilong Xue, Jianyong Wang, and Furu           856
+
+802  Evaluating the impact of model scale for composi-           Wei. 2023. Retentive network: A successor to              857
+
+803  tional generalization in semantic parsing. In Proceed-      transformer for large language models. Preprint,          858
+
+804  ings of the 2022 Conference on Empirical Methods            arXiv:2307.08621.                                         859
+
+805  in Natural Language Processing, pages 9157­9179.
+
+806  Association for Computational Linguistics.                  David Sussillo and Omri Barak. 2013. Opening the          860
+
+807  David Raposo, Sam Ritter, Blake Richards, Timothy           black box: Low-dimensional dynamics in high-              861
+
+808  Lillicrap, Peter Conway Humphreys, and Adam San-            dimensional recurrent neural networks. Neural Com-        862
+
+809  toro. 2024. Mixture-of-Depths: Dynamically allocat-         putation, 25(3):626­649.                                  863
+
+810  ing compute in transformer-based language models. Surat Teerapittayanon, Bradley McDanel, and H. T.                   864
+
+811  Preprint, arXiv:2404.02258.                                 Kung. 2016. BranchyNet: Fast inference via early ex-      865
+
+812  Scott Reed and Nando de Freitas. 2016. Neural               iting from deep neural networks. In 2016 23rd Inter-      866
+813     programmer-interpreters. In 4th International Con-       national Conference on Pattern Recognition (ICPR),        867
+814     ference on Learning Representations, ICLR 2016.          pages 2464­2469. IEEE.                                    868
+
+815  Luis Miguel Rios and Nikolaos V. Sahinidis. 2013. Katherine Tian, Eric Mitchell, Allan Zhou, et al. 2023.             869
+
+816  Derivative-free optimization: a review of algorithms        Just ask for calibration: Strategies for eliciting cali-  870
+
+817  and comparison of software implementations. Jour-           brated confidence scores from language models fine-       871
+
+818  nal of Global Optimization, 56(3):1247­1293.                tuned with human feedback. In Proceedings of the          872
+
+                                                                 2023 Conference on Empirical Methods in Natural           873
+
+819  Adam Santoro, Ryan Faulkner, David Raposo, Jack Rae,        Language Processing, pages 5433­5442. Association         874
+
+820  Mike Chrzanowski, Theophane Weber, Daan Wier-               for Computational Linguistics.                            875
+
+821  stra, Oriol Vinyals, Razvan Pascanu, and Timothy
+     Lillicrap. 2018. Relational recurrent neural networks. Saurabh Vyas, Matthew D. Golub, David Sussillo, and
+822                                                                                                                        876
+
+823  In Advances in Neural Information Processing Sys-           Krishna V. Shenoy. 2020. Computation through neu-         877
+
+824  tems 31 (NeurIPS 2018), pages 7310­7321.                    ral population dynamics. Annual Review of Neuro-          878
+
+                                                                 science, 43(1):249­275.                                   879
+
+825  Tal Schuster, Adam Fisch, Jai Gupta, Mostafa Dehghani,
+
+826  Dara Bahri, Vinh Q. Tran, Yi Tay, and Donald Met- Darrell Whitley. 1994. A genetic algorithm tutorial.                880
+
+827  zler. 2022. Confident adaptive language modeling.           Statistics and Computing, 4(2):65­85.                     881
+
+828  In Advances in Neural Information Processing Sys-
+
+829  tems (NeurIPS), pages 17456­17472.                          Yisheng Xiao, Pei Guo, Zechen Sun, Juntao Li, Kai         882
+
+                                                                 Song, and Min Zhang. 2025. An empirical study of it-      883
+
+830  Peter Shaw, Ming-Wei Chang, Panupong Pasupat, and           erative refinements for non-autoregressive translation.   884
+
+831  Kristina Toutanova. 2021. Compositional generaliza-         In Proceedings of the 63rd Annual Meeting of the As-      885
+
+832  tion and natural language variation: Can a semantic         sociation for Computational Linguistics (Volume 1:        886
+
+833  parsing approach handle both? In Proceedings of the         Long Papers), pages 29851­29865. Association for          887
+
+834  59th Annual Meeting of the Association for Compu-           Computational Linguistics.                                888
+
+835  tational Linguistics, pages 922­938. Association for
+
+836  Computational Linguistics.                                  Ji Xin, Raphael Tang, Jaejun Lee, Yaoliang Yu, and        889
+
+                                                                 Jimmy Lin. 2020. DeeBERT: Dynamic early exit-             890
+
+837  Kenneth O. Stanley and Risto Miikkulainen. 2002.            ing for accelerating BERT inference. In Proceedings       891
+
+838  Evolving neural networks through augmenting                 of the 58th Annual Meeting of the Association for         892
+
+839  topologies. Evolutionary Computation, 10(2):99­ Computational Linguistics, pages 2246­2251. Asso-                     893
+
+840  127.                                                        ciation for Computational Linguistics.                    894
+
+                                                             11
+895  Liu Yang, Kangwook Lee, Robert Nowak, and Dimitris
+
+896  Papailiopoulos. 2024. Looped transformers are better
+
+897  at learning learning algorithms. In The Twelfth In-
+
+898  ternational Conference on Learning Representations,
+
+899  ICLR 2024.
+
+900  Hao Zheng and Mirella Lapata. 2022. Disentangled
+
+901  sequence to sequence learning for compositional gen-
+
+902  eralization. In Proceedings of the 60th Annual Meet-
+
+903  ing of the Association for Computational Linguistics,
+
+904  pages 4256­4268. Association for Computational
+
+905  Linguistics.
+
+906  Wangchunshu Zhou, Canwen Xu, Tao Ge, Julian
+
+907  McAuley, Ke Xu, and Furu Wei. 2020. BERT loses
+
+908  patience: Fast and robust inference with early exit. In
+
+909  Advances in Neural Information Processing Systems,
+
+910  volume 33, pages 18330­18341.
+
+                                                              12
+
