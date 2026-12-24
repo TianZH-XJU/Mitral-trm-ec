@@ -121,6 +121,87 @@ class ForcedPolicy:
         return f"forced_e{self.extra}"
 
 
+@dataclass
+class Gate0OnlyPolicy:
+    """One gate after the base step; every token that passes it runs to the
+    maximum depth. A simpler alternative to the two-gate rule."""
+    tau0: float = 0.85
+    sig0: str = "top1"
+
+    def decide0(self, signals) -> torch.Tensor:
+        return ThresholdPolicy._stop(self.sig0, signals[self.sig0], self.tau0)
+
+    def decide1(self, signals) -> torch.Tensor:
+        return torch.zeros_like(signals["top1"], dtype=torch.bool)
+
+    def name(self) -> str:
+        return f"{self.sig0}>{self.tau0:g}|none"
+
+
+@dataclass
+class RandomPolicy:
+    """Halt each token at random, with fixed probabilities.
+
+    A control for the confidence gates: with the same stop rates it spends
+    about the same number of calls, but it cannot tell an easy token from a
+    hard one. ``p0`` is the probability of stopping at gate 0 and ``p1`` the
+    probability of stopping at gate 1 for a token that passed gate 0.
+    """
+    p0: float
+    p1: float
+    seed: int = 0
+
+    def __post_init__(self):
+        if not (0.0 <= self.p0 <= 1.0 and 0.0 <= self.p1 <= 1.0):
+            raise ValueError("stop probabilities must lie in [0, 1]")
+        gen = torch.Generator().manual_seed(self.seed)
+        self._draw = lambda n: torch.rand(n, generator=gen)
+
+    def decide0(self, signals) -> torch.Tensor:
+        return self._draw(signals["top1"].shape[0]) < self.p0
+
+    def decide1(self, signals) -> torch.Tensor:
+        return self._draw(signals["top1"].shape[0]) < self.p1
+
+    def name(self) -> str:
+        return f"random({self.p0:.3f},{self.p1:.3f},seed={self.seed})"
+
+
+def _append_signals(store, signals, mask):
+    """Append ``{signal: value}`` for the rows where ``mask`` is True."""
+    for i in torch.nonzero(mask).flatten().tolist():
+        store.append({k: float(v[i]) for k, v in signals.items()})
+
+
+def matched_threshold(values, reference_rate, rule):
+    """Threshold at which ``rule`` stops about ``reference_rate`` of the tokens.
+
+    ``rule`` is ``"high"`` when tokens stop when the signal is above the
+    threshold (``top1``, ``margin``) and ``"low"`` when they stop when it is
+    at most the threshold (``entropy``). Use it to give a second signal the
+    same stop rate as a reference gate on a calibration set. Among all
+    observed values the one whose stop rate is closest to the target is
+    returned, so ties (many tokens with the same value) are handled.
+    """
+    x = np.sort(np.asarray(values, dtype=np.float64))
+    if x.size == 0:
+        raise ValueError("no values to calibrate on")
+    if not 0.0 <= reference_rate <= 1.0:
+        raise ValueError("reference_rate must lie in [0, 1]")
+    cands = np.unique(x)
+    if cands.size > 2000:                      # keep calibration cheap on large sets
+        cands = cands[np.linspace(0, cands.size - 1, 2000).astype(int)]
+    # share of tokens with value <= t, for every candidate t
+    at_or_below = np.searchsorted(x, cands, side="right") / x.size
+    if rule == "high":
+        rate = 1.0 - at_or_below
+    elif rule == "low":
+        rate = at_or_below
+    else:
+        raise ValueError("rule must be 'high' or 'low'")
+    return float(cands[int(np.argmin(np.abs(rate - reference_rate)))])
+
+
 class TensorOps(Protocol):
     """Row-independent operations of a recursive decoder.
 
@@ -262,12 +343,16 @@ class CausalHaltingDecoder:
 
     @torch.no_grad()
     def decode(self, srcs: Sequence[Sequence[int]], bos: int, eos: int,
-               pad: int = 0, record_preds: bool = False) -> HaltingRun:
+               pad: int = 0, record_preds: bool = False,
+               trace: Optional[Dict[str, list]] = None) -> HaltingRun:
         """Decode a batch of already-tokenized sources.
 
         ``srcs`` are lists of integer ids; ``bos``, ``eos`` and ``pad`` are
         the ids of the start, end and padding symbols in the caller's
-        vocabulary.
+        vocabulary. When ``trace`` is a dict with the lists ``"gate0"`` and
+        ``"gate1"``, the signal values each gate saw are appended to them
+        (as ``{signal: value}`` per token), which allows calibrating a
+        threshold on one data set and applying it on another.
         """
         ops, policy, K = self.ops, self.policy, self.max_extra
         B = len(srcs)
@@ -309,8 +394,13 @@ class CausalHaltingDecoder:
                 # ---- gate 0: reads only signals of the base step
                 p0 = torch.softmax(ops.logits(h2), dim=-1)
                 pred0 = p0.argmax(-1)
-                stop0 = policy.decide0(gate_signals(p0)) | done
+                f0 = gate_signals(p0)
+                stop0 = policy.decide0(f0) | done
                 go0 = ~stop0
+                if trace is not None:
+                    _append_signals(trace["gate0"], f0, active)
+                    trace.setdefault("stop0", []).extend(
+                        (stop0 & active)[active].tolist())   # active rows only
                 z_pred = h2.clone()
                 extra = torch.zeros(B, dtype=torch.long)
                 pred1 = None
@@ -324,6 +414,8 @@ class CausalHaltingDecoder:
                     p1 = torch.softmax(ops.logits(z_pred), dim=-1)
                     pred1 = p1.argmax(-1)
                     f1 = gate_signals(p1, p_prev=p0, h_prev=hh, h_cur=h2, z=z_pred)
+                    if trace is not None:
+                        _append_signals(trace["gate1"], f1, go0)
                     go1 = go0 & ~policy.decide1(f1)
                     idx1 = torch.nonzero(go1).flatten()
                     if idx1.numel():

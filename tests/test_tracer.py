@@ -4,6 +4,7 @@
 
 Only ``numpy`` and ``torch`` are required.
 """
+import math
 import unittest
 
 import numpy as np
@@ -111,6 +112,63 @@ class HaltingTest(unittest.TestCase):
                                  for d, c in r.depth_hist.items()),
                              k * run.n_generated, k)
 
+    def test_baselines_pass_the_audit_and_obey_their_stop_rates(self):
+        forced3 = self.run_policy(halting.ForcedPolicy(3))
+        # never stopping reproduces forced depth 3 exactly
+        never = self.run_policy(halting.RandomPolicy(0.0, 0.0, seed=1))
+        self.assertEqual([r.tokens for r in never.results],
+                         [r.tokens for r in forced3.results])
+        self.assertEqual(never.n_cell, forced3.n_cell)
+        # always stopping at the first gate reproduces forced depth 0
+        always = self.run_policy(halting.RandomPolicy(1.0, 1.0, seed=1))
+        forced0 = self.run_policy(halting.ForcedPolicy(0))
+        self.assertEqual(always.n_cell, forced0.n_cell)
+        # in between: audited, and spending between one and four calls per token
+        # (a random policy changes what is generated, so totals are not comparable)
+        mid = self.run_policy(halting.RandomPolicy(0.8, 0.5, seed=3))
+        self.assertTrue(mid.audit_passed)
+        per_token = mid.n_cell / mid.n_generated
+        self.assertGreater(per_token, 1.0)
+        self.assertLess(per_token, 4.0)
+        self.assertEqual(forced0.n_cell, forced0.n_generated)
+        # a single gate that stops everyone is forced depth 0; one that stops
+        # nobody (the toy model is rarely confident) is forced depth 3
+        self.assertEqual(self.run_policy(halting.Gate0OnlyPolicy(0.0)).n_cell, forced0.n_cell)
+        self.assertEqual(self.run_policy(halting.Gate0OnlyPolicy(0.5)).n_cell, forced3.n_cell)
+
+    def test_bad_stop_probability_is_rejected(self):
+        with self.assertRaises(ValueError):
+            halting.RandomPolicy(1.5, 0.0)
+
+    def test_matched_threshold_reproduces_the_stop_rate(self):
+        values = np.linspace(0.0, 1.0, 1001)
+        tau_high = halting.matched_threshold(values, 0.9, "high")
+        tau_low = halting.matched_threshold(values, 0.9, "low")
+        self.assertAlmostEqual(float(np.mean(values > tau_high)), 0.9, places=2)
+        self.assertAlmostEqual(float(np.mean(values <= tau_low)), 0.9, places=2)
+        with self.assertRaises(ValueError):
+            halting.matched_threshold(values, 0.9, "middle")
+
+    def test_matched_threshold_handles_ties(self):
+        # half of the tokens share one value: the quantile rule would stop all or none
+        tied = np.array([1.0] * 50 + [0.1] * 50)
+        tau = halting.matched_threshold(tied, 0.5, "high")
+        self.assertAlmostEqual(float(np.mean(tied > tau)), 0.5)
+        with self.assertRaises(ValueError):
+            halting.matched_threshold([], 0.5, "high")
+
+    def test_trace_records_the_signals_each_gate_saw(self):
+        trace = {"gate0": [], "gate1": []}
+        dec = halting.CausalHaltingDecoder(halting.GRUOps(self.model),
+                                           halting.ForcedPolicy(3))
+        run = dec.decode(self.srcs, 1, 2, trace=trace)
+        self.assertEqual(len(trace["gate0"]), run.n_generated)
+        self.assertEqual(len(trace["gate1"]), run.n_generated)   # nobody stops at gate 0
+        self.assertEqual(set(trace["gate0"][0]), {"top1", "margin", "entropy"})
+        self.assertIn("kl", trace["gate1"][0])
+        # the stop log covers exactly the tokens that reached gate 0
+        self.assertEqual(len(trace["stop0"]), run.n_generated)
+
     def test_tokens_match_a_row_by_row_reference_decode(self):
         """The batched decoder must reproduce a plain one-row-at-a-time
         greedy decode: the carried hidden state and the fed-back token
@@ -172,6 +230,23 @@ class BootstrapTest(unittest.TestCase):
         a = np.full(50, 3.0)
         ci = bootstrap.call_ratio_ci(a, 2 * a)
         self.assertAlmostEqual(ci["point"], 0.5)
+
+    def test_exact_mcnemar(self):
+        same = bootstrap.exact_mcnemar([1, 1, 0], [1, 1, 0])
+        self.assertEqual((same["n_discordant"], same["p_value"]), (0, 1.0))
+        res = bootstrap.exact_mcnemar([1] * 10 + [0], [0] * 10 + [1])
+        self.assertEqual((res["b"], res["c"]), (10, 1))
+        self.assertAlmostEqual(res["p_value"], 2 * sum(math.comb(11, i) for i in range(2)) / 2 ** 11)
+        balanced = bootstrap.exact_mcnemar([1, 0], [0, 1])
+        self.assertEqual(balanced["p_value"], 1.0)
+        # more than 1023 discordant pairs: must not overflow, and must agree
+        # with the exact binomial tail computed with integers
+        big = bootstrap.exact_mcnemar([1] * 1100 + [0] * 900, [0] * 1100 + [1] * 900)
+        exact = min(1.0, 2 * sum(math.comb(2000, i) for i in range(901)) / 2 ** 2000)
+        self.assertAlmostEqual(big["p_value"], exact, places=12)
+        self.assertEqual(big["n_discordant"], 2000)
+        with self.assertRaises(ValueError):
+            bootstrap.exact_mcnemar([1, 0], [1])
 
 
 class TransitionTest(unittest.TestCase):

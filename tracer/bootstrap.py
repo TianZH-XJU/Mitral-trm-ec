@@ -5,6 +5,7 @@ groups (not single examples) are resampled, so that examples sharing a
 template do not count as independent evidence.
 """
 from dataclasses import dataclass
+import math
 
 import numpy as np
 
@@ -123,3 +124,34 @@ def call_ratio_ci(n_policy, n_baseline, groups=None, n_resamples=20000,
                             np.asarray(n_baseline, dtype=np.float64)])
     return group_cluster_bootstrap(both, groups, n_resamples=n_resamples,
                                    seed=seed, statistic="ratio")
+
+
+def exact_mcnemar(correct_a, correct_b):
+    """Exact McNemar test on paired outcomes.
+
+    Useful when a paired bootstrap interval has zero width because the two
+    policies agree on every example: the test then rests on the discordant
+    pairs alone.
+
+    Returns a dict with the numbers of examples that ``a`` gets right and
+    ``b`` wrong (``b``), the reverse (``c``), their sum and the two-sided
+    exact p-value (1 when there is no discordant pair).
+    """
+    a = np.asarray(correct_a, dtype=bool)
+    b = np.asarray(correct_b, dtype=bool)
+    if a.shape != b.shape:
+        raise ValueError("correct_a and correct_b must have the same shape")
+    only_a, only_b = int(np.sum(a & ~b)), int(np.sum(~a & b))
+    n = only_a + only_b
+    if n == 0:
+        p = 1.0
+    else:
+        # tail in the log domain, so that large n cannot overflow
+        k = min(only_a, only_b)
+        log_tail = [
+            math.lgamma(n + 1) - math.lgamma(i + 1) - math.lgamma(n - i + 1) - n * math.log(2.0)
+            for i in range(k + 1)]
+        top = max(log_tail)
+        tail = math.exp(top) * sum(math.exp(v - top) for v in log_tail)
+        p = min(1.0, 2.0 * tail)
+    return {"b": only_a, "c": only_b, "n_discordant": n, "p_value": p}

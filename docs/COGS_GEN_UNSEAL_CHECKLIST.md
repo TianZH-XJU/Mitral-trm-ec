@@ -55,7 +55,8 @@
 - [x] 四模型定义与参数匹配（E0-wide 557,079，差 0.51%）
 - [x] 多种子训练完成（9 个新增训练 + seed-0 复用；`results/cogs_multiseed_summary.csv`）
 - [x] dev 多种子分析完成并汇报（本 commit NOTES）
-- [ ] 本清单经独立批准
+- [x] 本清单经独立批准（2026-12-24 作者批准；起因是审稿意见要求在官方 test / gen 上评估）
+- [x] 解封时记录 gen 首次评估时间戳；此后 gen 标记为已使用（见下方"解封记录"）
 - 解封时记录 gen 首次评估时间戳；此后 gen 标记为已使用。
 
 ## 8. 当前可陈述的边界（引用审核）
@@ -83,3 +84,12 @@ commit 锚点：本清单与多种子运行代码同 commit 提交；checkpoint 
  "R2_s2": "aec369e9dfb42c63"
 }
 ```
+
+## 10. 解封记录（2026-12-24）
+
+- **范围**：本清单原先针对 E0 / E0-wide / R1 / R2 的多种子比较。实际解封的是 `scripts/e8_test_gen_baselines.py`：R2（递归 GRU）三个种子，test（3,000 条）与 gen（21,000 条，21 个类别全部报告）。
+- **时间**：最早接触为 2026-12-23 23:35 UTC 的脚本冒烟测试（每个划分 200 条子样本）；完整评估始于 2026-12-23 23:46 UTC，结束于 2026-12-24 02:00 UTC。精确时间以 `runs/gate_exp/supp/e8_test_gen_baselines.json` 的 `unseal` 字段为准。
+- **没有在 test / gen 上做的选择**：停算阈值（0.85 / 0.90）保持冻结；基线（熵、margin、随机停算）的阈值与概率只在 1,000 条训练样本上校准。
+- **已知情况**：冒烟测试和代码审核在完整评估之前解码过子样本，其间修正过脚本的错误（见结果文件的 `unseal.earliest_contact`）。
+- **结果文件**：`runs/gate_exp/supp/e8_test_gen_baselines.json` 及同目录的逐样本文件；日志 `logs/e8_test_gen_baselines.log`。
+- **状态**：test 与 gen 自此标记为已使用。
