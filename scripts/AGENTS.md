@@ -18,4 +18,4 @@
 - 默认从仓库根目录运行；阶段 2/3 使用冻结 checkpoint 和 `configs/` manifest。脚本—输出—论文对应关系以 `docs/EXPERIMENT_MAP.md` 为导航，但该表不是逐文件产出证明，也不是穷举清单。
 - 旧 P2 look-ahead 结论已被后续文档撤销，多条 CMA-ES 线标记为终止或 superseded；引用前必须读取对应审计，不能只看旧报告或文件名。
 - 注意已知映射漂移：`maxlen400_sensitivity.py` 实际写 `runs/cogs/maxlen400/` 和 `results/cogs_maxlen400_sensitivity.csv`；`supp_figures.py` 的实际图片目录是 `paper/legacy_v0/acl/figures`；`e1_threshold_sweep.py` 主流程只写 JSON。
-- `e8_test_gen_baselines.py` 会读取官方 test/gen，`e9_stats_sensitivity.py` 读取已保存逐样本结果；二者未在映射表单列，使用前应另查源码、解封记录和最新数据台账。
+- `e8_test_gen_baselines.py` 读取官方 test/gen，`e9_stats_sensitivity.py` 读取已保存逐样本结果；二者未在映射表单列，使用前先查源码与 `docs/COGS_GEN_UNSEAL_CHECKLIST.md`。

@@ -24,6 +24,15 @@ Layout:
   series remains in place at `runs/gate_exp/supp/`
   (`review_e8_smoke_audit_v3.json`, `review_e9_smoke_audit_v6.json`,
   `review_e9_resource_*_v3.json`).
+- `2026-12_process_docs/` — working documents moved out of the repository root
+  and `docs/` during the same organization: the original project plan, phase
+  notes and reports, per-experiment audit/review reports, paper drafts and
+  polish reports, the review-response cycle workspace, the packaged research
+  report, and the empty `paper-new/` scaffolding. `docs/` keeps only the
+  reviewer-facing core: the two dataset protocols, the three CMA-ES
+  preregistrations, `EXPERIMENT_MAP.md`, `COGS_GEN_UNSEAL_CHECKLIST.md`
+  (pre-registration record; status header updated to "executed"), and
+  `AGENTS.md`.
 
 Active evidence (never archived): `runs/gate_exp/supp/e10_crossarch_official*`,
 per-sample JSONLs, `e8_test_gen_baselines.json`, `e9_stats_sensitivity.json`,

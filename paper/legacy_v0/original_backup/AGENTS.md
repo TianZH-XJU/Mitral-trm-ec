@@ -4,7 +4,7 @@
 
 ## 目录职责
 
-更早的完整英文备份稿，标题为 “Adaptive Halting and Evolutionary Latent Control…: Compute Savings, Mechanism Ablations, and Negative Results”。
+更早的完整英文备份稿（第一版手稿，已被当前 `paper/acl/main.tex` 取代，仅作历史记录保留）。
 
 ## 关键内容
 

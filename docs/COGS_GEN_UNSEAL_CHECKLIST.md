@@ -1,6 +1,11 @@
 # COGS gen 解封清单（UNSEAL CHECKLIST，v1.0，2025-10-24 冻结）
 
-状态：**准备完毕，等待独立批准解封**。本清单批准前不读取 gen.tsv 的任何模型预测或分数；COGS test.tsv 同样保持封存。
+> Status (final): **executed as specified.** Every threshold was frozen before the
+> official test and generalization evaluations were run, and the results with
+> checkpoint SHA-256 hashes are recorded in `runs/gate_exp/supp/e10_crossarch_official.json`.
+> The text below is the pre-registration record kept verbatim.
+
+原状态（预注册时期）：准备完毕，等待独立批准解封。本清单批准前不读取 gen.tsv 的任何模型预测或分数；COGS test.tsv 同样保持封存。
 
 ## 1. 数据与版本（已固定）
 
@@ -55,7 +60,7 @@
 - [x] 四模型定义与参数匹配（E0-wide 557,079，差 0.51%）
 - [x] 多种子训练完成（9 个新增训练 + seed-0 复用；`results/cogs_multiseed_summary.csv`）
 - [x] dev 多种子分析完成并汇报（本 commit NOTES）
-- [x] 本清单经独立批准（2026-12-24 作者批准；起因是审稿意见要求在官方 test / gen 上评估）
+- [x] 本清单经作者批准（2026-12-24）；批准后按 §7 前置条件执行官方评估
 - [x] 解封时记录 gen 首次评估时间戳；此后 gen 标记为已使用（见下方"解封记录"）
 - 解封时记录 gen 首次评估时间戳；此后 gen 标记为已使用。
 

@@ -3,7 +3,7 @@
 __pycache__/
 *.pyc
 results.csv
-# *.pt  # 2026-10-25 事故后恢复跟踪：checkpoint 必须入 git（发布用的权重在 checkpoints/，其余在 runs/）
+# *.pt  # checkpoint 全部入库：发布用权重在 checkpoints/，实验权重在 runs/
 *.json.tmp
 # 大型参考仓库：本地保留（克隆方式见 scripts/download_all_data.sh）
 reference/coconut/

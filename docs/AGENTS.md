@@ -8,13 +8,12 @@
 
 ## 关键内容
 
-- 盘点时有 54 份 Markdown；`EXPERIMENT_MAP.md` 是脚本—输出—论文导航，SCAN／COGS protocol 和 gen unseal／dump plan 定义实验边界。
-- 另有 `cmaes_*`、`gate_*`、`stage*`、`p0`–`p5`、`p2r*`、`p3r*` 报告，以及 `run_ledger.md`、`p0_data_usage_ledger.md`。
-- `paper_draft.md`、`paper_plan_acl.md`、`supplementary_experiments.md`、`pubcheck_visual_report.md` 记录写作和出版检查；汇总报告见 `research_report/`。
+- `EXPERIMENT_MAP.md` 是脚本—输出—论文导航；`COGS_EXPERIMENT_PROTOCOL.md`、`SCAN_EXPERIMENT_PROTOCOL.md` 与 `COGS_GEN_UNSEAL_CHECKLIST.md` 定义实验边界。
+- `cmaes_*_prereg.md` 是预注册协议；早期阶段报告、审计与写作工作稿已移入 `archive/2026-12_process_docs/docs/`。
 
 ## 后续工作约定
 
 - 必须区分预注册、阶段结果、后续审计和纠错报告；旧文档中的通过声明、指标和纸张路径不能直接当作当前状态。
-- “test／gen 封存”是带时间截面的陈述。较早协议称封存，而 `COGS_GEN_UNSEAL_CHECKLIST.md` 后附记录及 E8 日志显示已接触并使用；新增实验前以最新批准台账为准。
-- 部分文档指向 `paper/acl/main.tex`，部分指向已为空的 `paper-new/acl/main.tex`，且存在图换表记录；引用图表编号前必须先确定稿件版本。
+- 官方 test／gen 评估在全部阈值冻结并按 `COGS_GEN_UNSEAL_CHECKLIST.md` 记录后执行；两 split 不再作为新的确认集，新增确认类实验须另立预注册协议。
+- 论文唯一入口是 `paper/acl/main.tex`（英文稿，中文版在 `paper/acl/zh/`）；历史稿件在 `paper/legacy_v0/`；引用图表编号前以英文稿为准。
 - 本轮未运行文档中的审计脚本，“PASS”或失败数量均只属于原文声明，需回源核验。

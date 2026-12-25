@@ -200,12 +200,13 @@ Mitral-trm-ec/
 ├── runs/                   per-run outputs of the experiments (metrics, per-sample files, other checkpoints)
 ├── results/                summary tables and figures of the SCAN stage
 ├── logs/                   console logs of the experiment runs
-├── docs/                   protocols, per-experiment reports, audits and the experiment map
+├── docs/                   protocols, preregistrations, the experiment map and the unseal checklist
 ├── paper/                  the paper
 │   ├── acl/                  LaTeX source, bibliography, figures and compiled PDF (English)
 │   │   └── zh/                 Chinese version
 │   ├── main.tex              top-level wrapper of the paper source
 │   └── legacy_v0/            the first manuscript and its original backup (superseded)
+├── archive/                superseded working documents (process reports, review-cycle plans, build workspaces; nothing deleted — see archive/README.md)
 ├── reference/              third-party code and datasets kept for reference (see below)
 ├── SCAN/                   SCAN dataset used by the early baselines
 ├── environment.yml         conda specification of the environment

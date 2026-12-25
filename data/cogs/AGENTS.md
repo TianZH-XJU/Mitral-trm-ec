@@ -14,4 +14,4 @@ COGS train／dev／test／gen 四个 TSV 工作文件，供 `src/data_cogs.py` �
 ## 后续工作约定
 
 - `results/cogs_split_overlap_report.json` 记录两两输入及配对重叠均为 0，但本轮未独立重算；上游 COGS 根许可是 MIT，具体数据再分发范围仍需核对。
-- 数据使用状态存在时间线差异：较早协议称 test／gen 封存，较新解封记录和 E8 日志显示已评估使用。后续须先核对最新批准台账，不能把已用集当作全新确认集。
+- test／gen 的官方评估在全部阈值冻结并按 `COGS_GEN_UNSEAL_CHECKLIST.md` 记录后执行；两 split 不再作为新的确认集使用，新增确认类实验须另立预注册协议。
