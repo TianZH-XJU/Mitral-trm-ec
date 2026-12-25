@@ -24,6 +24,12 @@ Layout:
   series remains in place at `runs/gate_exp/supp/`
   (`review_e8_smoke_audit_v3.json`, `review_e9_smoke_audit_v6.json`,
   `review_e9_resource_*_v3.json`).
+- `2026-12_paper_acl_workspaces/` — the per-cycle build workspaces that lived
+  under `paper/acl/` during the earlier text cycles (review_text_c…f and
+  their applied variants), the paper-local polish report, the stale
+  `main_pdf.txt` text dump, and a font log. The canonical paper is
+  `paper/acl/main.tex` + `main.pdf`; `paper/acl/` now holds only the sources,
+  the style files, `zh/`, and the build byproducts.
 - `2026-12_process_docs/` — working documents moved out of the repository root
   and `docs/` during the same organization: the original project plan, phase
   notes and reports, per-experiment audit/review reports, paper drafts and
