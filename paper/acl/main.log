@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.3.31)  24 DEC 2026 20:56
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.3.31)  25 DEC 2026 10:21
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -357,6 +357,14 @@ Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
 \@lastruleclass=\count317
 \@thisrulewidth=\dimen189
 )
+(D:\Program Files (x86)\tex\tex/latex/float\float.sty
+Package: float 2001/11/08 v1.3d Float enhancements (AL)
+\c@float@type=\count318
+\float@exts=\toks26
+\float@box=\box55
+\@float@everytoks=\toks27
+\@floatcapt=\box56
+)
 (D:\Program Files (x86)\tex\tex/latex/amsmath\amsmath.sty
 Package: amsmath 2025/07/09 v2.17z AMS math features
 \@mathmargin=\skip56
@@ -367,7 +375,7 @@ Package: amstext 2024/11/17 v2.01 AMS text
 
 (D:\Program Files (x86)\tex\tex/latex/amsmath\amsgen.sty
 File: amsgen.sty 1999/11/30 v2.0 generic functions
-\@emptytoks=\toks26
+\@emptytoks=\toks28
 \ex@=\dimen190
 ))
 (D:\Program Files (x86)\tex\tex/latex/amsmath\amsbsy.sty
@@ -377,19 +385,19 @@ Package: amsbsy 1999/11/29 v1.2d Bold Symbols
 (D:\Program Files (x86)\tex\tex/latex/amsmath\amsopn.sty
 Package: amsopn 2022/04/08 v2.04 operator names
 )
-\inf@bad=\count318
+\inf@bad=\count319
 LaTeX Info: Redefining \frac on input line 233.
-\uproot@=\count319
-\leftroot@=\count320
+\uproot@=\count320
+\leftroot@=\count321
 LaTeX Info: Redefining \overline on input line 398.
 LaTeX Info: Redefining \colon on input line 409.
-\classnum@=\count321
-\DOTSCASE@=\count322
+\classnum@=\count322
+\DOTSCASE@=\count323
 LaTeX Info: Redefining \ldots on input line 495.
 LaTeX Info: Redefining \dots on input line 498.
 LaTeX Info: Redefining \cdots on input line 619.
-\Mathstrutbox@=\box55
-\strutbox@=\box56
+\Mathstrutbox@=\box57
+\strutbox@=\box58
 LaTeX Info: Redefining \big on input line 721.
 LaTeX Info: Redefining \Big on input line 722.
 LaTeX Info: Redefining \bigg on input line 723.
@@ -397,35 +405,35 @@ LaTeX Info: Redefining \Bigg on input line 724.
 \big@size=\dimen192
 LaTeX Font Info:    Redeclaring font encoding OML on input line 742.
 LaTeX Font Info:    Redeclaring font encoding OMS on input line 743.
-\macc@depth=\count323
+\macc@depth=\count324
 LaTeX Info: Redefining \bmod on input line 904.
 LaTeX Info: Redefining \pmod on input line 909.
 LaTeX Info: Redefining \smash on input line 939.
 LaTeX Info: Redefining \relbar on input line 969.
 LaTeX Info: Redefining \Relbar on input line 970.
-\c@MaxMatrixCols=\count324
+\c@MaxMatrixCols=\count325
 \dotsspace@=\muskip18
-\c@parentequation=\count325
-\dspbrk@lvl=\count326
-\tag@help=\toks27
-\row@=\count327
-\column@=\count328
-\maxfields@=\count329
-\andhelp@=\toks28
+\c@parentequation=\count326
+\dspbrk@lvl=\count327
+\tag@help=\toks29
+\row@=\count328
+\column@=\count329
+\maxfields@=\count330
+\andhelp@=\toks30
 \eqnshift@=\dimen193
 \alignsep@=\dimen194
 \tagshift@=\dimen195
 \tagwidth@=\dimen196
 \totwidth@=\dimen197
 \lineht@=\dimen198
-\@envbody=\toks29
+\@envbody=\toks31
 \multlinegap=\skip57
 \multlinetaggap=\skip58
-\mathdisplay@stack=\toks30
+\mathdisplay@stack=\toks32
 LaTeX Info: Redefining \[ on input line 2950.
 LaTeX Info: Redefining \] on input line 2951.
 )
-\@LN@amsmath@ams@eqpen=\count330
+\@LN@amsmath@ams@eqpen=\count331
 
 (D:\Program Files (x86)\tex\tex/latex/amsfonts\amsfonts.sty
 Package: amsfonts 2013/01/14 v3.01 Basic AMSFonts support
@@ -438,7 +446,7 @@ LaTeX Font Info:    Overwriting math alphabet `\mathfrak' in version `bold'
 (D:\Program Files (x86)\tex\tex/latex/multirow\multirow.sty
 Package: multirow 2024/11/12 v2.9 Span multiple rows of a table
 \multirow@colwidth=\skip59
-\multirow@cntb=\count331
+\multirow@cntb=\count332
 \multirow@dima=\skip60
 \bigstrutjot=\dimen199
 )
@@ -446,12 +454,12 @@ Package: multirow 2024/11/12 v2.9 Span multiple rows of a table
 (D:\Program Files (x86)\tex\tex/latex/pgf/basiclayer\pgf.sty
 (D:\Program Files (x86)\tex\tex/latex/pgf/utilities\pgfrcs.sty
 (D:\Program Files (x86)\tex\tex/generic/pgf/utilities\pgfutil-common.tex
-\pgfutil@everybye=\toks31
+\pgfutil@everybye=\toks33
 \pgfutil@tempdima=\dimen256
 \pgfutil@tempdimb=\dimen257
 )
 (D:\Program Files (x86)\tex\tex/generic/pgf/utilities\pgfutil-latex.def
-\pgfutil@abb=\box57
+\pgfutil@abb=\box59
 )
 (D:\Program Files (x86)\tex\tex/generic/pgf/utilities\pgfrcs.code.tex
 (D:\Program Files (x86)\tex\tex/generic/pgf\pgf.revision.tex)
@@ -465,12 +473,12 @@ Package: pgf 2025-08-29 v3.1.11a (3.1.11a)
 Package: pgfsys 2025-08-29 v3.1.11a (3.1.11a)
 
 (D:\Program Files (x86)\tex\tex/generic/pgf/utilities\pgfkeys.code.tex
-\pgfkeys@pathtoks=\toks32
-\pgfkeys@temptoks=\toks33
+\pgfkeys@pathtoks=\toks34
+\pgfkeys@temptoks=\toks35
 
 (D:\Program Files (x86)\tex\tex/generic/pgf/utilities\pgfkeyslibraryfiltered.co
 de.tex
-\pgfkeys@tmptoks=\toks34
+\pgfkeys@tmptoks=\toks36
 ))
 \pgf@x=\dimen258
 \pgf@y=\dimen259
@@ -484,14 +492,14 @@ de.tex
 \pgf@yd=\dimen267
 \w@pgf@writea=\write3
 \r@pgf@reada=\read2
-\c@pgf@counta=\count332
-\c@pgf@countb=\count333
-\c@pgf@countc=\count334
-\c@pgf@countd=\count335
-\t@pgf@toka=\toks35
-\t@pgf@tokb=\toks36
-\t@pgf@tokc=\toks37
-\pgf@sys@id@count=\count336
+\c@pgf@counta=\count333
+\c@pgf@countb=\count334
+\c@pgf@countc=\count335
+\c@pgf@countd=\count336
+\t@pgf@toka=\toks37
+\t@pgf@tokb=\toks38
+\t@pgf@tokc=\toks39
+\pgf@sys@id@count=\count337
  (D:\Program Files (x86)\tex\tex/generic/pgf/systemlayer\pgf.cfg
 File: pgf.cfg 2025-08-29 v3.1.11a (3.1.11a)
 )
@@ -505,8 +513,8 @@ File: pgfsys-common-pdf.def 2025-08-29 v3.1.11a (3.1.11a)
 )))
 (D:\Program Files (x86)\tex\tex/generic/pgf/systemlayer\pgfsyssoftpath.code.tex
 File: pgfsyssoftpath.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\pgfsyssoftpath@smallbuffer@items=\count337
-\pgfsyssoftpath@bigbuffer@items=\count338
+\pgfsyssoftpath@smallbuffer@items=\count338
+\pgfsyssoftpath@bigbuffer@items=\count339
 )
 (D:\Program Files (x86)\tex\tex/generic/pgf/systemlayer\pgfsysprotocol.code.tex
 File: pgfsysprotocol.code.tex 2025-08-29 v3.1.11a (3.1.11a)
@@ -517,11 +525,11 @@ Package: pgfcore 2025-08-29 v3.1.11a (3.1.11a)
 (D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmathutil.code.tex)
 (D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmathparser.code.tex
 \pgfmath@dimen=\dimen268
-\pgfmath@count=\count339
-\pgfmath@box=\box58
-\pgfmath@toks=\toks38
-\pgfmath@stack@operand=\toks39
-\pgfmath@stack@operation=\toks40
+\pgfmath@count=\count340
+\pgfmath@box=\box60
+\pgfmath@toks=\toks40
+\pgfmath@stack@operand=\toks41
+\pgfmath@stack@operation=\toks42
 )
 (D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmathfunctions.code.tex)
 (D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmathfunctions.basic.code.te
@@ -542,7 +550,7 @@ x)
 etics.code.tex)
 (D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmathcalc.code.tex)
 (D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmathfloat.code.tex
-\c@pgfmathroundto@lastzeros=\count340
+\c@pgfmathroundto@lastzeros=\count341
 ))
 (D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfint.code.tex)
 (D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcorepoints.code.tex
@@ -576,10 +584,10 @@ File: pgfcorepathusage.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 )
 (D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcorescopes.code.tex
 File: pgfcorescopes.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\pgfpic=\box59
-\pgf@hbox=\box60
-\pgf@layerbox@main=\box61
-\pgf@picture@serial@count=\count341
+\pgfpic=\box61
+\pgf@hbox=\box62
+\pgf@layerbox@main=\box63
+\pgf@picture@serial@count=\count342
 )
 (D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcoregraphicstate.code
 .tex
@@ -610,15 +618,15 @@ File: pgfcorearrows.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 (D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcoreshade.code.tex
 File: pgfcoreshade.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 \pgf@max=\dimen292
-\pgf@sys@shading@range@num=\count342
-\pgf@shadingcount=\count343
+\pgf@sys@shading@range@num=\count343
+\pgf@shadingcount=\count344
 )
 (D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcoreimage.code.tex
 File: pgfcoreimage.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 )
 (D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcoreexternal.code.tex
 File: pgfcoreexternal.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\pgfexternal@startupbox=\box62
+\pgfexternal@startupbox=\box64
 ) (D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcorelayers.code.tex
 File: pgfcorelayers.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 )
@@ -633,7 +641,7 @@ File: pgfcorerdf.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 ))) (D:\Program Files (x86)\tex\tex/generic/pgf/modules\pgfmoduleshapes.code.te
 x
 File: pgfmoduleshapes.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\pgfnodeparttextbox=\box63
+\pgfnodeparttextbox=\box65
 )
 (D:\Program Files (x86)\tex\tex/generic/pgf/modules\pgfmoduleplot.code.tex
 File: pgfmoduleplot.code.tex 2025-08-29 v3.1.11a (3.1.11a)
@@ -656,8 +664,8 @@ Package: pgfcomp-version-1-18 2025-08-29 v3.1.11a (3.1.11a)
 Package: pgffor 2025-08-29 v3.1.11a (3.1.11a)
 \pgffor@iter=\dimen295
 \pgffor@skip=\dimen296
-\pgffor@stack=\toks41
-\pgffor@toks=\toks42
+\pgffor@stack=\toks43
+\pgffor@toks=\toks44
 ))
 (D:\Program Files (x86)\tex\tex/generic/pgf/frontendlayer/tikz\tikz.code.tex
 Package: tikz 2025-08-29 v3.1.11a (3.1.11a)
@@ -665,7 +673,7 @@ Package: tikz 2025-08-29 v3.1.11a (3.1.11a)
 (D:\Program Files (x86)\tex\tex/generic/pgf/libraries\pgflibraryplothandlers.co
 de.tex
 File: pgflibraryplothandlers.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\pgf@plot@mark@count=\count344
+\pgf@plot@mark@count=\count345
 \pgfplotmarksize=\dimen297
 )
 \tikz@lastx=\dimen298
@@ -676,22 +684,22 @@ File: pgflibraryplothandlers.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 \tikz@lastmovetoy=\dimen303
 \tikzleveldistance=\dimen304
 \tikzsiblingdistance=\dimen305
-\tikz@figbox=\box64
-\tikz@figbox@bg=\box65
-\tikz@tempbox=\box66
-\tikz@tempbox@bg=\box67
-\tikztreelevel=\count345
-\tikznumberofchildren=\count346
-\tikznumberofcurrentchild=\count347
-\tikz@fig@count=\count348
+\tikz@figbox=\box66
+\tikz@figbox@bg=\box67
+\tikz@tempbox=\box68
+\tikz@tempbox@bg=\box69
+\tikztreelevel=\count346
+\tikznumberofchildren=\count347
+\tikznumberofcurrentchild=\count348
+\tikz@fig@count=\count349
 
 (D:\Program Files (x86)\tex\tex/generic/pgf/modules\pgfmodulematrix.code.tex
 File: pgfmodulematrix.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\pgfmatrixcurrentrow=\count349
-\pgfmatrixcurrentcolumn=\count350
-\pgf@matrix@numberofcolumns=\count351
+\pgfmatrixcurrentrow=\count350
+\pgfmatrixcurrentcolumn=\count351
+\pgf@matrix@numberofcolumns=\count352
 )
-\tikz@expandcount=\count352
+\tikz@expandcount=\count353
 
 (D:\Program Files (x86)\tex\tex/generic/pgf/frontendlayer/tikz/libraries\tikzli
 brarytopaths.code.tex
@@ -720,8 +728,8 @@ File: tikzlibrarycalc.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 (D:\Program Files (x86)\tex\tex/generic/pgf/frontendlayer/tikz/libraries\tikzli
 brarybackgrounds.code.tex
 File: tikzlibrarybackgrounds.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\pgf@layerbox@background=\box68
-\pgf@layerboxsaved@background=\box69
+\pgf@layerbox@background=\box70
+\pgf@layerboxsaved@background=\box71
 )
 (D:\Program Files (x86)\tex\tex/generic/pgf/frontendlayer/tikz/libraries\tikzli
 braryshapes.geometric.code.tex
@@ -733,41 +741,41 @@ File: pgflibraryshapes.geometric.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 ))
 (D:\Program Files (x86)\tex\tex/latex/l3backend\l3backend-pdftex.def
 File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
-\l__color_backend_stack_int=\count353
+\l__color_backend_stack_int=\count354
 ) (main.aux)
 \openout1 = `main.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 31.
-LaTeX Font Info:    ... okay on input line 31.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 31.
-LaTeX Font Info:    ... okay on input line 31.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 31.
-LaTeX Font Info:    ... okay on input line 31.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 31.
-LaTeX Font Info:    ... okay on input line 31.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 31.
-LaTeX Font Info:    ... okay on input line 31.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 31.
-LaTeX Font Info:    ... okay on input line 31.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 31.
-LaTeX Font Info:    ... okay on input line 31.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 31.
-LaTeX Font Info:    ... okay on input line 31.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 31.
-LaTeX Font Info:    ... okay on input line 31.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 32.
+LaTeX Font Info:    ... okay on input line 32.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 32.
+LaTeX Font Info:    ... okay on input line 32.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 32.
+LaTeX Font Info:    ... okay on input line 32.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 32.
+LaTeX Font Info:    ... okay on input line 32.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 32.
+LaTeX Font Info:    ... okay on input line 32.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 32.
+LaTeX Font Info:    ... okay on input line 32.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 32.
+LaTeX Font Info:    ... okay on input line 32.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 32.
+LaTeX Font Info:    ... okay on input line 32.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 32.
+LaTeX Font Info:    ... okay on input line 32.
  (D:\Program Files (x86)\tex\tex/context/base/mkii\supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
-\scratchcounter=\count354
+\scratchcounter=\count355
 \scratchdimen=\dimen310
-\scratchbox=\box70
-\nofMPsegments=\count355
-\nofMParguments=\count356
-\everyMPshowfont=\toks43
-\MPscratchCnt=\count357
+\scratchbox=\box72
+\nofMPsegments=\count356
+\nofMParguments=\count357
+\everyMPshowfont=\toks45
+\MPscratchCnt=\count358
 \MPscratchDim=\dimen311
-\MPnumerator=\count358
-\makeMPintoPDFobject=\count359
-\everyMPtoPDFconversion=\toks44
+\MPnumerator=\count359
+\makeMPintoPDFobject=\count360
+\everyMPtoPDFconversion=\toks46
 ) (D:\Program Files (x86)\tex\tex/latex/epstopdf-pkg\epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
 Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
@@ -811,20 +819,21 @@ File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
 Package caption Info: Begin \AtBeginDocument code.
+Package caption Info: float package is loaded.
 Package caption Info: hyperref package is loaded.
 Package caption Info: End \AtBeginDocument code.
-Package hyperref Info: Link coloring ON on input line 31.
+Package hyperref Info: Link coloring ON on input line 32.
 (main.out) (main.out)
 \@outlinefile=\write4
 \openout4 = `main.out'.
 
-LaTeX Info: Redefining \microtypecontext on input line 31.
-Package microtype Info: Applying patch `item' on input line 31.
-Package microtype Info: Applying patch `toc' on input line 31.
-Package microtype Info: Applying patch `eqnum' on input line 31.
-Package microtype Info: Applying patch `footnote' on input line 31.
-Package microtype Info: Applying patch `verbatim' on input line 31.
-LaTeX Info: Redefining \microtypesetup on input line 31.
+LaTeX Info: Redefining \microtypecontext on input line 32.
+Package microtype Info: Applying patch `item' on input line 32.
+Package microtype Info: Applying patch `toc' on input line 32.
+Package microtype Info: Applying patch `eqnum' on input line 32.
+Package microtype Info: Applying patch `footnote' on input line 32.
+Package microtype Info: Applying patch `verbatim' on input line 32.
+LaTeX Info: Redefining \microtypesetup on input line 32.
 Package microtype Info: Generating PDF output.
 Package microtype Info: Character protrusion enabled (level 2).
 Package microtype Info: Using default protrusion set `alltext'.
@@ -847,13 +856,13 @@ tim
 File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman 
 (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+lasy on input line 32
+LaTeX Font Info:    Trying to load font information for U+lasy on input line 33
 .
 
 (D:\Program Files (x86)\tex\tex/latex/base\ulasy.fd
 File: ulasy.fd 1998/08/17 v2.2e LaTeX symbol font definitions
 )
-LaTeX Font Info:    Trying to load font information for U+msa on input line 32.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 33.
 
 
 (D:\Program Files (x86)\tex\tex/latex/amsfonts\umsa.fd
@@ -862,7 +871,7 @@ File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 (D:\Program Files (x86)\tex\tex/latex/microtype\mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 32.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 33.
 
 
 (D:\Program Files (x86)\tex\tex/latex/amsfonts\umsb.fd
@@ -876,37 +885,25 @@ m Files (x86)/tex/fonts/enc/dvips/base/8r.enc}
 
 
 ]
-Underfull \hbox (badness 10000) in paragraph at lines 54--55
+Underfull \hbox (badness 1365) in paragraph at lines 51--52
+ []\T1/ptm/b/n/10.95 (+20) Recurrent com-pu-ta-tion.[] \T1/ptm/m/n/10.95 (+20) 
+Program-interpreter,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 55--56
  []\T1/ptm/b/n/10.95 (+20) Iterative re-fine-ment.[] \T1/ptm/m/n/10.95 (+20) De
 -ter-min-is-tic non-
  []
 
 
-Underfull \hbox (badness 1173) in paragraph at lines 54--55
-\T1/ptm/m/n/10.95 (+20) autoregressive mod-el-ing framed each pass as
+Underfull \hbox (badness 1701) in paragraph at lines 55--56
+\T1/ptm/m/n/10.95 (+20) autoregressive mod-el-ing, la-tent re-fine-ment in
  []
 
 [2]
-Underfull \hbox (badness 1038) in paragraph at lines 63--64
-\T1/ptm/m/n/10.95 (+20) pare pre-dic-tions at ad-ja-cent depths and la-bel
- []
-
-
-Underfull \hbox (badness 3657) in paragraph at lines 63--64
-\T1/ptm/m/n/10.95 (+20) the change as \T1/ptm/m/it/10.95 (+20) re-pair \T1/ptm/
-m/n/10.95 (+20) (wrong$\OMS/cmsy/m/n/10.95 !$\T1/ptm/m/n/10.95 (+20) right), \T
-1/ptm/m/it/10.95 (+20) harm
- []
-
-
-Underfull \hbox (badness 4859) in paragraph at lines 65--66
- []\T1/ptm/b/n/10.95 (+20) Causal halt-ing.[] \T1/ptm/m/n/10.95 (+20) The tran-
-si-tions are token-
- []
-
-[3]
-LaTeX Font Info:    Trying to load font information for T1+phv on input line 45
-2.
+LaTeX Font Info:    Trying to load font information for T1+phv on input line 46
+4.
  (D:\Program Files (x86)\tex\tex/latex/psnfss\t1phv.fd
 File: t1phv.fd 2020/03/25 scalable font definitions for T1/phv.
 )
@@ -914,344 +911,387 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `phv' (encoding: T1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
-LaTeX Font Info:    Calculating math sizes for size <5.8> on input line 452.
+LaTeX Font Info:    Calculating math sizes for size <5.8> on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <4.05998> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <2.9> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <4.05998> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <2.9> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <4.05998> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <2.9> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `U/lasy/m/n' in size <4.05998> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `U/lasy/m/n' in size <2.9> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 LaTeX Font Info:    Font shape `T1/phv/m/it' in size <6.8> not available
-(Font)              Font shape `T1/phv/m/sl' tried instead on input line 452.
-LaTeX Font Info:    Calculating math sizes for size <6.8> on input line 452.
+(Font)              Font shape `T1/phv/m/sl' tried instead on input line 464.
+LaTeX Font Info:    Calculating math sizes for size <6.8> on input line 464.
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.4> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.4> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.4> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `U/lasy/m/n' in size <3.4> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
-LaTeX Font Info:    Calculating math sizes for size <6.5> on input line 452.
+LaTeX Font Info:    Calculating math sizes for size <6.5> on input line 464.
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <6.5> not available
-(Font)              size <6> substituted on input line 452.
+(Font)              size <6> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <4.54997> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.25> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <6.5> not available
-(Font)              size <6> substituted on input line 452.
+(Font)              size <6> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <4.54997> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.25> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <6.5> not available
-(Font)              size <6> substituted on input line 452.
+(Font)              size <6> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <4.54997> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.25> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `U/lasy/m/n' in size <6.5> not available
-(Font)              size <6> substituted on input line 452.
+(Font)              size <6> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `U/lasy/m/n' in size <4.54997> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `U/lasy/m/n' in size <3.25> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
-LaTeX Font Info:    Calculating math sizes for size <5.2> on input line 452.
+LaTeX Font Info:    Calculating math sizes for size <5.2> on input line 464.
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.63997> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <2.59999> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.63997> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <2.59999> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.63997> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <2.59999> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `U/lasy/m/n' in size <3.63997> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `U/lasy/m/n' in size <2.59999> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
-LaTeX Font Info:    Trying to load font information for T1+zi4 on input line 45
-2.
+LaTeX Font Info:    Trying to load font information for T1+zi4 on input line 46
+4.
 (D:\Program Files (x86)\tex\tex/latex/inconsolata\t1zi4.fd
 File: t1zi4.fd 2018/01/14 T1/zi4 (Inconsolata)
 )
 LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
-(Font)              scaled to size 6.8pt on input line 452.
+(Font)              scaled to size 6.8pt on input line 464.
 Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `zi4' (encoding: T1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
-LaTeX Font Info:    Calculating math sizes for size <5.3> on input line 452.
+LaTeX Font Info:    Calculating math sizes for size <5.3> on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.70998> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <2.65> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.70998> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <2.65> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.70998> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <2.65> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `U/lasy/m/n' in size <3.70998> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `U/lasy/m/n' in size <2.65> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <3.4> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <3.70998> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <2.65> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
-LaTeX Font Info:    Calculating math sizes for size <5.4> on input line 452.
+LaTeX Font Info:    Calculating math sizes for size <6.4> on input line 464.
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <4.47997> not available
+(Font)              size <5> substituted on input line 464.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.2> not available
+(Font)              size <5> substituted on input line 464.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <4.47997> not available
+(Font)              size <5> substituted on input line 464.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.2> not available
+(Font)              size <5> substituted on input line 464.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <4.47997> not available
+(Font)              size <5> substituted on input line 464.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.2> not available
+(Font)              size <5> substituted on input line 464.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <4.47997> not available
+(Font)              size <5> substituted on input line 464.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <3.2> not available
+(Font)              size <5> substituted on input line 464.
+
+
+LaTeX Font Warning: Font shape `U/lasy/m/n' in size <4.47997> not available
+(Font)              size <5> substituted on input line 464.
+
+
+LaTeX Font Warning: Font shape `U/lasy/m/n' in size <3.2> not available
+(Font)              size <5> substituted on input line 464.
+
+LaTeX Font Info:    Calculating math sizes for size <5.4> on input line 464.
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.77997> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <2.7> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.77997> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <2.7> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.77997> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <2.7> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <3.77997> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <2.7> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `U/lasy/m/n' in size <3.77997> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `U/lasy/m/n' in size <2.7> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
-LaTeX Font Info:    Calculating math sizes for size <5.5> on input line 452.
+LaTeX Font Info:    Calculating math sizes for size <5.5> on input line 464.
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <5.5> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.84998> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <2.75> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <5.5> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.84998> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <2.75> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <5.5> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.84998> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <2.75> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <5.5> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <3.84998> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <2.75> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `U/lasy/m/n' in size <5.5> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `U/lasy/m/n' in size <3.84998> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `U/lasy/m/n' in size <2.75> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <3.63997> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
 LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <2.59999> not available
-(Font)              size <5> substituted on input line 452.
+(Font)              size <5> substituted on input line 464.
 
 
-Overfull \hbox (14.28479pt too wide) in paragraph at lines 452--452
- [][] 
+Underfull \hbox (badness 1038) in paragraph at lines 470--471
+\T1/ptm/m/n/10.95 (+20) pare pre-dic-tions at ad-ja-cent depths and la-bel
  []
 
-[4]
-Underfull \vbox (badness 10000) has occurred while \output is active []
+
+Underfull \hbox (badness 3657) in paragraph at lines 470--471
+\T1/ptm/m/n/10.95 (+20) the change as \T1/ptm/m/it/10.95 (+20) re-pair \T1/ptm/
+m/n/10.95 (+20) (wrong$\OMS/cmsy/m/n/10.95 !$\T1/ptm/m/n/10.95 (+20) right), \T
+1/ptm/m/it/10.95 (+20) harm
+ []
 
 
-Underfull \vbox (badness 10000) has occurred while \output is active []
+Underfull \hbox (badness 4859) in paragraph at lines 472--473
+ []\T1/ptm/b/n/10.95 (+20) Causal halt-ing.[] \T1/ptm/m/n/10.95 (+20) The tran-
+si-tions are token-
+ []
 
-<figures/fig_depth.png, id=337, 520.344pt x 260.172pt>
+[3] [4{D:/Program Files (x86)/tex/fonts/enc/dvips/inconsolata/i4-t1-0.enc}]
+<figures/fig_depth.png, id=345, 520.344pt x 260.172pt>
 File: figures/fig_depth.png Graphic file (type png)
 <use figures/fig_depth.png>
-Package pdftex.def Info: figures/fig_depth.png  used on input line 508.
+Package pdftex.def Info: figures/fig_depth.png  used on input line 533.
 (pdftex.def)             Requested size: 219.08614pt x 109.5454pt.
 
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [5{D:/Program Files (x86)/tex/fonts/enc/dvips/inconsolata/i4-t1-0.enc} <./figu
-res/fig_depth.png>]
-<figures/fig_transitions.png, id=359, 520.344pt x 260.172pt>
+[5 <./figures/fig_depth.png>]
+<figures/fig_transitions.png, id=358, 520.344pt x 260.172pt>
 File: figures/fig_transitions.png Graphic file (type png)
 <use figures/fig_transitions.png>
-Package pdftex.def Info: figures/fig_transitions.png  used on input line 536.
+Package pdftex.def Info: figures/fig_transitions.png  used on input line 561.
 (pdftex.def)             Requested size: 219.08614pt x 109.5454pt.
  [6 <./figures/fig_transitions.png>] [7]
-Underfull \hbox (badness 10000) in paragraph at lines 728--729
-[]\T1/ptm/m/n/10.95 (+20) Latent tra-jec-to-ries char-ac-ter-ize the split.
+Underfull \hbox (badness 10000) in paragraph at lines 779--780
+[]\T1/ptm/m/n/10.95 (+20) Latent tra-jec-to-ries char-ac-ter-ize the split:
  []
 
 
-Underfull \hbox (badness 1189) in paragraph at lines 730--731
+Underfull \hbox (badness 1189) in paragraph at lines 781--782
 []\T1/ptm/m/n/10.95 (+20) As a sec-ondary re-sult, evo-lu-tion-ary search
  []
 
@@ -1288,7 +1328,9 @@ Underfull \hbox (badness 2809) in paragraph at lines 356--360
 [][]\T1/ptm/m/n/10 (+20) Evolv-ing neu-ral net-works through aug-ment-ing
  []
 
-) [11] (main.aux)
+) [11] [12
+
+] (main.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-12-24>
@@ -1299,16 +1341,16 @@ LaTeX Font Warning: Size substitutions with differences
 (Font)              up to 2.40001pt have occurred.
 
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: DB01E5900CEE11BEAA7EA92FB8ABEB1B;2114.
+(rerunfilecheck)             Checksum: C1EDA9FD4EDA4C279B5193A7DAD707F3;2377.
  ) 
 Here is how much of TeX's memory you used:
- 27980 strings out of 467871
- 516355 string characters out of 5427000
- 1071001 words of memory out of 5000000
- 55735 multiletter control sequences out of 15000+600000
- 761401 words of font info for 535 fonts, out of 8000000 for 9000
+ 28174 strings out of 467871
+ 519681 string characters out of 5427000
+ 1079693 words of memory out of 5000000
+ 55898 multiletter control sequences out of 15000+600000
+ 772498 words of font info for 559 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 84i,16n,94p,2175b,1626s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 84i,16n,94p,2202b,1635s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <D:/Program Files (x86)/tex/fonts/type1/public/inconsolata/Inconsolata-zi4r.p
 fb><D:/Program Files (x86)/tex/fonts/type1/public/amsfonts/cm/cmbx7.pfb><D:/Pro
 gram Files (x86)/tex/fonts/type1/public/amsfonts/cmextra/cmex7.pfb><D:/Program 
@@ -1322,17 +1364,18 @@ r10.pfb><D:/Program Files (x86)/tex/fonts/type1/public/amsfonts/cm/cmr5.pfb><D:
 les (x86)/tex/fonts/type1/public/amsfonts/cm/cmr7.pfb><D:/Program Files (x86)/t
 ex/fonts/type1/public/amsfonts/cm/cmr8.pfb><D:/Program Files (x86)/tex/fonts/ty
 pe1/public/amsfonts/cm/cmsy10.pfb><D:/Program Files (x86)/tex/fonts/type1/publi
-c/amsfonts/cm/cmsy7.pfb><D:/Program Files (x86)/tex/fonts/type1/public/amsfonts
-/cm/cmsy8.pfb><D:/Program Files (x86)/tex/fonts/type1/public/amsfonts/symbols/m
-sam10.pfb><D:/Program Files (x86)/tex/fonts/type1/public/amsfonts/symbols/msam7
-.pfb><D:/Program Files (x86)/tex/fonts/type1/urw/helvetic/uhvb8a.pfb><D:/Progra
-m Files (x86)/tex/fonts/type1/urw/helvetic/uhvr8a.pfb><D:/Program Files (x86)/t
-ex/fonts/type1/urw/helvetic/uhvro8a.pfb><D:/Program Files (x86)/tex/fonts/type1
-/urw/times/utmb8a.pfb><D:/Program Files (x86)/tex/fonts/type1/urw/times/utmr8a.
-pfb><D:/Program Files (x86)/tex/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (11 pages, 577815 bytes).
+c/amsfonts/cm/cmsy5.pfb><D:/Program Files (x86)/tex/fonts/type1/public/amsfonts
+/cm/cmsy7.pfb><D:/Program Files (x86)/tex/fonts/type1/public/amsfonts/cm/cmsy8.
+pfb><D:/Program Files (x86)/tex/fonts/type1/public/amsfonts/symbols/msam10.pfb>
+<D:/Program Files (x86)/tex/fonts/type1/public/amsfonts/symbols/msam7.pfb><D:/P
+rogram Files (x86)/tex/fonts/type1/urw/helvetic/uhvb8a.pfb><D:/Program Files (x
+86)/tex/fonts/type1/urw/helvetic/uhvr8a.pfb><D:/Program Files (x86)/tex/fonts/t
+ype1/urw/helvetic/uhvro8a.pfb><D:/Program Files (x86)/tex/fonts/type1/urw/times
+/utmb8a.pfb><D:/Program Files (x86)/tex/fonts/type1/urw/times/utmr8a.pfb><D:/Pr
+ogram Files (x86)/tex/fonts/type1/urw/times/utmri8a.pfb>
+Output written on main.pdf (12 pages, 596848 bytes).
 PDF statistics:
- 670 PDF objects out of 1000 (max. 8388607)
- 109 named destinations out of 1000 (max. 500000)
- 124031 words of extra memory for PDF output out of 128383 (max. 10000000)
+ 689 PDF objects out of 1000 (max. 8388607)
+ 113 named destinations out of 1000 (max. 500000)
+ 136327 words of extra memory for PDF output out of 154059 (max. 10000000)
 

@@ -1,0 +1,404 @@
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\fontsize{6.8pt}{8.2pt}\selectfont,
+    >=Stealth,
+    line width=0.65pt,
+    flow/.style={-{Stealth[length=2.2pt,width=1.6pt]}, draw=oiGray!90, line width=0.9pt},
+    branchGreen/.style={-{Stealth[length=2.2pt,width=1.6pt]}, draw=oiGreen, line width=1.0pt},
+    branchOrange/.style={-{Stealth[length=2.2pt,width=1.6pt]}, draw=oiOrange, line width=1.0pt},
+    % Card Styles
+    cardBlue/.style={
+        draw=oiBlue, fill=oiBlue!14,
+        line width=1.15pt, rounded corners=2.5pt, inner sep=0pt
+    },
+    cardGray/.style={
+        draw=oiGray, fill=white,
+        line width=0.75pt, rounded corners=2.5pt, inner sep=0pt
+    },
+    cardGreen/.style={
+        draw=oiGreen, fill=oiGreen!12,
+        line width=0.75pt, rounded corners=2.5pt, inner sep=0pt
+    },
+    cardOrange/.style={
+        draw=oiOrange, fill=oiOrange!12,
+        line width=0.85pt, rounded corners=2.5pt, inner sep=0pt
+    },
+    hdr/.style={
+        font=\sffamily\fontsize{6.5pt}{7.7pt}\selectfont\bfseries,
+        text=white, align=center, inner xsep=2pt, inner ysep=2.2pt,
+        rounded corners=1.8pt
+    },
+    probe/.style={
+        circle, draw=oiBlue, fill=white, line width=0.95pt,
+        minimum size=4.4pt, inner sep=0pt
+    },
+    panelBadge/.style={
+        font=\sffamily\fontsize{7pt}{8pt}\selectfont\bfseries,
+        text=white, fill=oiGray!85!black, rounded corners=2pt, inner xsep=5pt, inner ysep=2pt
+    },
+    panelTitle/.style={
+        font=\sffamily\fontsize{7.5pt}{9pt}\selectfont\bfseries,
+        text=black, inner sep=0pt
+    },
+    tag/.style={font=\sffamily\fontsize{5.8pt}{6.8pt}\selectfont, inner sep=1pt}
+]
+
+% Two-tone Header Card Macro
+\newcommand{\richcard}[7]{
+    \node[#4] (#1) at (#2) {
+        \begin{minipage}{#3}
+            \centering
+            \tikz{\node[hdr, fill=#5, minimum width=#3, text width=\dimexpr#3-4pt\relax] {#6};}\\[-0.5pt]
+            \begin{minipage}{\dimexpr#3-8pt\relax}
+                \vspace{3pt}\centering #7 \vspace{3pt}
+            \end{minipage}
+        \end{minipage}
+    };
+}
+
+% Compact version used only for the two regime cards in panel (b).
+% It preserves the original two-tone design while tightening body leading.
+\newcommand{\compactcard}[7]{
+    \node[#4] (#1) at (#2) {
+        \begin{minipage}{#3}
+            \centering
+            \tikz{\node[hdr, fill=#5, minimum width=#3, text width=\dimexpr#3-4pt\relax] {#6};}\\[-0.5pt]
+            \begin{minipage}{\dimexpr#3-8pt\relax}
+                \vspace{1pt}\centering{\fontsize{6.4pt}{7.1pt}\selectfont #7}\vspace{1pt}
+            \end{minipage}
+        \end{minipage}
+    };
+}
+
+\def\xLeft{-0.25}
+\def\xRight{19.45}
+
+% ==============================================================================
+% PANEL (a): Causal Halting with an Executed-Call Audit
+% ==============================================================================
+\node[panelBadge, anchor=west] (badgeA) at (-0.05, 5.15) {(a)};
+\node[panelTitle, right=5pt of badgeA] (titleA) {Causal Halting with an Executed-Call Audit};
+
+% Legend placed directly after titleA with normal spacing
+\node[draw=oiGray, fill=white, minimum width=8pt, minimum height=5.5pt, inner sep=0pt, rounded corners=1pt, right=10pt of titleA] (l1) {};
+\node[tag, right=2pt of l1] (l1t) {Frozen Model ($e_0\text{--}e_3$)};
+\node[draw=oiBlue, fill=oiBlue!22, line width=0.9pt, minimum width=8pt, minimum height=5.5pt, inner sep=0pt, rounded corners=1pt, right=5pt of l1t] (l2) {};
+\node[tag, right=2pt of l2] (l2t) {TRACER Control};
+\node[draw=oiGreen, fill=oiGreen!18, minimum width=8pt, minimum height=5.5pt, inner sep=0pt, rounded corners=1pt, right=5pt of l2t] (l3) {};
+\node[tag, right=2pt of l3] (l3t) {Data / Bounded Regime};
+\node[draw=oiOrange, fill=oiOrange!18, minimum width=8pt, minimum height=5.5pt, inner sep=0pt, rounded corners=1pt, right=5pt of l3t] (l4) {};
+\node[tag, right=2pt of l4] (l4t) {Unbounded / Transfer Limit};
+
+\def\yA{2.88}
+
+% 1. Input Card (Green)
+\richcard{inA}{1.20, \yA}{2.40cm}{cardGreen}{oiGreen}{Input}{
+    \textit{``A rose helped a dog.''}\\[2.5pt]
+    \tikz{
+        \foreach \x/\lbl in {0/src., 0.88/prefix} {
+            \draw[draw=oiGreen, fill=white, rounded corners=0.8pt] (\x,0) rectangle ++(0.78, 0.22);
+            \node[font=\sffamily\fontsize{5.3pt}{5.3pt}\selectfont] at (\x+0.39, 0.11) {\lbl};
+        }
+    }\\[2pt]
+    Token Position $i$
+}
+
+% 2. Base Step e_0 (Gray)
+\richcard{baseA}{3.95, \yA}{2.05cm}{cardGray}{oiGray}{Base Step ($e_0$)}{
+    Frozen Decoder\\[2.5pt]
+    \tikz{
+        \foreach \k in {0,1,2,3,4} {
+            \draw[draw=oiGray, fill=oiGray!30] (\k*0.25,0) rectangle ++(0.19, 0.17);
+        }
+    }\\[2pt]
+    State $z^{(0)}$
+}
+
+% 3. Gate 0 (Blue - Ours)
+\richcard{gate0}{6.60, \yA}{2.30cm}{cardBlue}{oiBlue}{Gate 0 (Ours)}{
+    Causal Signal ($e_0$)\\[1.5pt]
+    \tikz{
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiOrange, anchor=south] at (1.12, 0.24) {$\tau_0=0.85$};
+        \draw[draw=oiGray!70, fill=white, rounded corners=0.6pt] (0,0) rectangle (1.55, 0.20);
+        \fill[oiBlue!55] (0.02,0.02) rectangle (1.30, 0.18);
+        \draw[draw=oiOrange, line width=0.95pt] (1.12, -0.03) -- (1.12, 0.24);
+    }\\[1.5pt]
+    $\mathrm{top}_1 \ge \tau_0$?
+}
+
+% 4. Refine e_1 (Gray)
+\richcard{ref1}{9.45, \yA}{2.30cm}{cardGray}{oiGray}{Refine ($e_1$)}{
+    Shared Cell\\[2.5pt]
+    \tikz{
+        \foreach \k in {0,1,2,3,4} {
+            \draw[draw=oiGray, fill=oiGray!48] (\k*0.25,0) rectangle ++(0.19, 0.17);
+        }
+    }\\[2pt]
+    $z^{(0)} \rightarrow z^{(1)}$
+}
+
+% 5. Gate 1 (Blue - Ours)
+\richcard{gate1}{12.30, \yA}{2.30cm}{cardBlue}{oiBlue}{Gate 1 (Ours)}{
+    Causal Signal ($e_1$)\\[1.5pt]
+    \tikz{
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiOrange, anchor=south] at (1.22, 0.24) {$\tau_1=0.90$};
+        \draw[draw=oiGray!70, fill=white, rounded corners=0.6pt] (0,0) rectangle (1.55, 0.20);
+        \fill[oiBlue!55] (0.02,0.02) rectangle (1.38, 0.18);
+        \draw[draw=oiOrange, line width=0.95pt] (1.22, -0.03) -- (1.22, 0.24);
+    }\\[1.5pt]
+    $\mathrm{top}_1 \ge \tau_1$?
+}
+
+% 6. Refine e_2, e_3 (Stacked Gray Cards)
+\node[draw=oiGray, fill=white, rounded corners=2.5pt, minimum width=2.35cm, minimum height=50pt] (refK_s2) at (15.27, \yA+0.12) {};
+\node[draw=oiGray, fill=white, rounded corners=2.5pt, minimum width=2.35cm, minimum height=50pt] (refK_s1) at (15.20, \yA+0.06) {};
+\richcard{refK}{15.13, \yA}{2.35cm}{cardGray}{oiGray}{Refine ($e_2, e_3$)}{
+    Shared Cell ($\times 2$)\\[2.5pt]
+    \tikz{
+        \foreach \k in {0,1,2,3,4} {
+            \draw[draw=oiGray, fill=oiGray!68] (\k*0.25,0) rectangle ++(0.19, 0.17);
+        }
+    }\\[2pt]
+    $z^{(1)} \rightarrow z^{(3)}$
+}
+
+% 7. Output Card (Green)
+\richcard{outA}{17.95, \yA}{2.35cm}{cardGreen}{oiGreen}{Output Token}{
+    \texttt{rose(x\_1) ...}\\[2.5pt]
+    \tikz{
+        \draw[draw=oiGreen, fill=white, rounded corners=1pt] (0,0) rectangle (1.65, 0.19);
+        \node[font=\sffamily\fontsize{5.3pt}{5.3pt}\selectfont, text=black] at (0.825, 0.095) {Audited $N_{\mathrm{cell}}$};
+    }\\[2pt]
+    Shared Head
+}
+
+% Main Pipeline Arrows
+\draw[->] (inA.east) -- (baseA.west);
+\draw[->] (baseA.east) -- (gate0.west);
+\draw[->] (gate0.east) -- node[tag, above=1pt] {pass} (ref1.west);
+\draw[->] (ref1.east) -- (gate1.west);
+\draw[->] (gate1.east) -- node[tag, above=1pt] {pass} (refK.west);
+\draw[->] (refK.east) -- (outA.west);
+
+% Top Early-Exit Rails (Blue)
+\draw[->, draw=oiBlue, line width=0.95pt]
+    (gate0.north) -- ++(0, 0.62) -| node[tag, pos=0.22, above=2.5pt, text=oiBlue] {\textbf{Halt}: $0$ refinements ($87\text{--}91\%$ stable)} ([xshift=-8pt]outA.north);
+
+\draw[->, draw=oiBlue, line width=0.95pt]
+    (gate1.north) -- ++(0, 0.30) -| node[tag, pos=0.20, above=2.5pt, text=oiBlue] {\textbf{Halt}: after $e_1$ ($1$ refinement)} ([xshift=8pt]outA.north);
+
+% Executed-Call Audit Bus (Bottom)
+\node[draw=oiBlue, fill=oiBlue!14, line width=1.05pt, rounded corners=2.5pt, inner xsep=8pt, inner ysep=3.2pt, align=center] (counter) at (9.45, 0.96) {
+    \textbf{\textcolor{oiBlue}{Executed-Call Audit (Forward Hooks):}} \quad
+    $N_{\mathrm{cell}} = \mathrm{base\ calls} + \mathrm{refinement\ calls}$
+};
+
+% Interception Probes on Frozen Modules
+\node[probe] (pr1) at (baseA.south) {};
+\node[probe] (pr2) at (ref1.south) {};
+\node[probe] (pr3) at (refK.south) {};
+
+\draw[dashed, draw=oiBlue, line width=0.8pt] (pr1) -- ++(0, -0.46) -| ([xshift=-2.6cm]counter.north);
+\draw[->, dashed, draw=oiBlue, line width=0.8pt] (pr2) -- (pr2 |- counter.north);
+\draw[dashed, draw=oiBlue, line width=0.8pt] (pr3) -- ++(0, -0.46) -| ([xshift=2.6cm]counter.north);
+\draw[->, dashed, draw=oiBlue, line width=0.8pt] (counter.east) -| (outA.south);
+
+\node[tag, text=oiGray, anchor=east] at (\xRight-0.25, 0.66) {Gates read only signals available before the step they control};
+
+% Background layers for Panel (a)
+\begin{pgfonlayer}{background}
+    \draw[draw=oiGray!65, fill=oiGray!4, line width=0.85pt, rounded corners=4pt]
+        (\xLeft, 0.54) rectangle (\xRight, 5.38);
+    \fill[oiGray!14, rounded corners=3.5pt] (\xLeft+0.02, 4.92) rectangle (\xRight-0.02, 5.36);
+    \draw[draw=oiGray!45, line width=0.5pt] (\xLeft, 4.92) -- (\xRight, 4.92);
+
+    \node[draw=oiGray, fill=oiGray!7, dashed, line width=0.7pt, rounded corners=3.5pt, inner sep=6.5pt,
+          fit=(baseA)(ref1)(refK)(refK_s2),
+          label={[tag, text=oiGray, anchor=south west]north west:\textbf{Frozen Recursive Sequence Model}}] {};
+\end{pgfonlayer}
+
+
+% ==============================================================================
+% PANEL (b): Latent-State Dynamics Across Architectures
+% ==============================================================================
+\node[panelBadge, anchor=west] (badgeB) at (-0.05, 0.08) {(b)};
+\node[panelTitle, right=5pt of badgeB] (titleB) {Latent-State Dynamics Across Architectures};
+
+\def\yB{-1.38}
+
+% 1. Checkpoints (Green)
+\richcard{inB}{1.80, \yB}{3.35cm}{cardGreen}{oiGreen}{Frozen Checkpoints}{
+    $\mathbf{4}$ Architectures $\times$ $\mathbf{3}$ Seeds\\[2.5pt]
+    \tikz{
+        \foreach \lbl/\x in {GRU/0, RNN/0.55, LSTM/1.10, Transf./1.75} {
+            \node[draw=oiGreen, fill=white, rounded corners=0.8pt, minimum height=10pt, inner xsep=2pt, font=\sffamily\fontsize{5.1pt}{5.1pt}\selectfont] at (\x+0.25, 0.1) {\lbl};
+        }
+    }\\[1.5pt]
+    $+1$ Mamba Probe
+}
+
+% 2. Free-Running Traces (Gray)
+\richcard{traceB}{5.50, \yB}{3.35cm}{cardGray}{oiGray}{Free-Running Traces}{
+    Greedy Decoding ($256$ ex.)\\[2.5pt]
+    \tikz{
+        \foreach \k/\d in {0/0, 1/0.62, 2/1.24, 3/1.86} {
+            \node[draw=oiGray, fill=oiGray!15, rounded corners=0.8pt, minimum width=13pt, minimum height=11pt, inner sep=0.5pt, font=\sffamily\fontsize{5.3pt}{5.3pt}\selectfont] at (\d+0.24, 0.1) {$z^{(\k)}$};
+        }
+        \draw[->, draw=oiGray] (0.50,0.1) -- (0.60,0.1);
+        \draw[->, draw=oiGray] (1.12,0.1) -- (1.22,0.1);
+        \draw[->, draw=oiGray] (1.74,0.1) -- (1.84,0.1);
+    }\\[1.5pt]
+    Depths $e_0 \dots e_3$
+}
+
+% 3. Six Trajectory Summaries (Blue - Ours)
+\richcard{sumB}{9.20, \yB}{3.35cm}{cardBlue}{oiBlue}{\scalebox{0.90}{Six Trajectory Summaries (Ours)}}{
+    Norm $\|z_k\|/\sqrt{d}$, Update, Cosine, Disp., $\Delta y$\\[2.5pt]
+    \tikz{
+        \draw[draw=oiGray!60, fill=white, rounded corners=0.6pt] (0,0) rectangle (2.65, 0.18);
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiBlue] at (1.325, 0.09) {20k Group-Bootstrap 95\% CI};
+    }\\[1.5pt]
+    Within-Model Metrics
+}
+
+% 4a. Regime I: Bounded Gated States (Green)
+\compactcard{reg1B}{13.65, -0.82}{4.45cm}{cardGreen}{oiGreen}{Regime I: Bounded Gated States}{
+    \textbf{GRU, Vanilla RNN, LSTM-hid}\\
+    (norm $0.68\text{--}0.92$); updates shrink at $e_1$\\
+    $74\text{--}92\%$ of displacement in step $1$
+}
+
+% 4b. Regime II: Unbounded Accumulators (Orange)
+\compactcard{reg2B}{13.65, -2.17}{4.45cm}{cardOrange}{oiOrange}{Regime II: Unbounded Accumulators}{
+    \textbf{LSTM-cell, Transformer}\\
+    norm $5\text{--}8$; $\cos=0.95$\\
+    norm grows; updates remain collinear
+}
+
+% Methodological note: this is an interpretation constraint, not a flow stage.
+\node[draw=oiGray!55, fill=white, dashed, rounded corners=2.5pt,
+      text width=3.00cm, align=left, inner sep=4.5pt,
+      font=\sffamily\fontsize{5.7pt}{7pt}\selectfont] (noteB) at (17.68, -1.495) {
+    \textbf{Audit note (not a flow step):}\\
+    Bootstrap intervals are within-model only. Absolute state norms are never compared across models.
+};
+
+% Panel (b) Flow Arrows: one trunk, then two explicitly distinct regime branches.
+\draw[flow] (inB.east) -- (traceB.west);
+\draw[flow] (traceB.east) -- (sumB.west);
+\coordinate (regimeJunction) at (11.10, \yB);
+\coordinate (regimeUpper) at (11.10, -0.82);
+\coordinate (regimeLower) at (11.10, -2.17);
+\draw[flow] (sumB.east) -- (regimeJunction);
+\draw[draw=oiGray!90, line width=0.9pt] (regimeUpper) -- (regimeLower);
+\fill[oiGray!90] (regimeJunction) circle (1.15pt);
+\draw[branchGreen] (regimeUpper) -- (reg1B.west);
+\draw[branchOrange] (regimeLower) -- (reg2B.west);
+
+% Background layers for Panel (b)
+\begin{pgfonlayer}{background}
+    \path let \p1 = (reg2B.south) in
+        node[draw=oiGray!65, fill=oiGray!4, line width=0.85pt, rounded corners=4pt, inner sep=0pt,
+             fit={(\xLeft, \y1-1pt) (\xRight, 0.32)}] (panelBBox) {};
+    \fill[oiGray!14, rounded corners=3.5pt] (\xLeft+0.02, -0.14) rectangle (\xRight-0.02, 0.30);
+    \draw[draw=oiGray!45, line width=0.5pt] (\xLeft, -0.14) -- (\xRight, -0.14);
+\end{pgfonlayer}
+
+
+% ==============================================================================
+% PANEL (c): Evolutionary Step-Size Control and Transfer
+% ==============================================================================
+\node[panelBadge, anchor=west] (badgeC) at (-0.05, -3.12) {(c)};
+\node[panelTitle, right=5pt of badgeC] (titleC) {Evolutionary Step-Size Control and Transfer};
+
+\def\yC{-4.55}
+
+% 1. Causal Signals (Green)
+\richcard{inC}{1.15, \yC}{2.35cm}{cardGreen}{oiGreen}{Causal Signals}{
+    State $z^{(k)}$ \& Prefix\\[2.5pt]
+    \tikz{
+        \foreach \lbl/\x in {$\tilde{H}$/0, $\tilde{D}$/0.46, $\tilde{A}$/0.92, $\frac{k}{K}$/1.38} {
+            \node[draw=oiGreen, fill=white, rounded corners=0.8pt, minimum width=11pt, minimum height=10pt, inner sep=0.5pt, font=\sffamily\fontsize{5.4pt}{5.4pt}\selectfont] at (\x+0.2, 0.1) {\lbl};
+        }
+    }\\[1.5pt]
+    Causal at Step $k$
+}
+
+% 2. Frozen Cell Update (Gray)
+\richcard{propC}{3.88, \yC}{2.15cm}{cardGray}{oiGray}{Frozen Cell Update}{
+    Unscaled Delta\\[2.5pt]
+    \tikz{
+        \draw[->, draw=oiGray, line width=1.15pt] (0,0.08) -- (1.40,0.08);
+        \node[font=\sffamily\fontsize{5.5pt}{5.5pt}\selectfont, text=oiGray, above] at (0.70, 0.08) {$\Delta z^{(k)}$};
+    }\\[1.5pt]
+    Depth \& Weights Fixed
+}
+
+% 3. 5-Param Policy (Blue - Ours)
+\richcard{stepC}{7.12, \yC}{3.40cm}{cardBlue}{oiBlue}{5-Param Policy (Ours)}{
+    $\alpha^{(k)} = \sigma\big(w_0 + w_1\tilde{H} + w_2\tilde{D}$\\
+    $\quad + w_3\tilde{A} + w_4\frac{k}{K}\big)$\\[2pt]
+    \tikz{
+        \draw[draw=oiGray!60, fill=white, rounded corners=0.6pt] (0.60,0) rectangle (2.50, 0.17);
+        \fill[oiBlue!65] (0.62,0.02) rectangle (1.82, 0.15);
+        \node[font=\sffamily\fontsize{5.0pt}{5.8pt}\selectfont, text=oiBlue, anchor=north] at (1.55, -0.035) {$336$ evals ($45$ runs)};
+    }
+}
+
+% 4. Scaled Update (Blue - Ours)
+\richcard{modC}{10.95, \yC}{3.30cm}{cardBlue}{oiBlue}{Scaled Update (Ours)}{
+    $z^{(k+1)} = z^{(k)} + \alpha^{(k)}\Delta z^{(k)}$\\[2.5pt]
+    \tikz{
+        \draw[->, draw=oiGray!65, dashed, line width=0.8pt] (0,0.16) -- (1.05,0.16);
+        \draw[->, draw=oiBlue, line width=1.2pt] (0,0.03) -- (0.65,0.03);
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiBlue, anchor=west] at (1.12, 0.095) {Constant $N_{\mathrm{cell}}$};
+    }
+}
+
+% 5. Outer Confirm (Orange)
+\richcard{outC}{14.62, \yC}{3.05cm}{cardOrange}{oiOrange}{Outer Confirm}{
+    $640$ Held-Out Samples\\[2.5pt]
+    \tikz{
+        \draw[draw=oiOrange, fill=white, rounded corners=0.8pt] (0,0) rectangle (2.25, 0.18);
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiOrange] at (1.125, 0.09) {$1/3$ seeds pass NI};
+    }\\[1.5pt]
+    Frozen Policy Freeze
+}
+
+% 6. Cross-Architecture Transfer (Orange)
+\richcard{transC}{17.90, \yC}{2.65cm}{cardOrange}{oiOrange}{Transfer, No Search}{
+    RNN / LSTM / Transf.\\[2.5pt]
+    \tikz{
+        \draw[draw=oiOrange, fill=white, rounded corners=0.8pt] (0,0) rectangle (2.00, 0.18);
+        \node[font=\sffamily\fontsize{5.2pt}{5.2pt}\selectfont, text=oiOrange] at (1.00, 0.09) {$4/9$ pass NI};
+    }\\[1.5pt]
+    Partial Transfer
+}
+
+% Panel (c) Flow Arrows
+\draw[->] (inC.east) -- (propC.west);
+\draw[->] (propC.east) -- (stepC.west);
+\draw[->] (stepC.east) -- (modC.west);
+\draw[->, draw=oiOrange, line width=0.85pt] (modC.east) -- (outC.west);
+\draw[->, dashed, draw=oiOrange, line width=0.85pt] (outC.east) -- (transC.west);
+
+% Background layers for Panel (c)
+\begin{pgfonlayer}{background}
+    \node[draw=oiBlue, fill=oiBlue!6, dashed, line width=0.85pt, rounded corners=3.5pt, inner sep=5.5pt,
+          fit=(stepC)(modC)] (zoneC) {};
+    \node[tag, text=oiBlue, anchor=north] (zoneCLabel) at ($(zoneC.south)+(0,-1.5pt)$) {\textbf{45 Equal-Budget Searches (336 Evals); Depth \& Weights Stay Fixed}};
+
+    \path let \p1 = (zoneCLabel.south) in
+        node[draw=oiGray!65, fill=oiGray!4, line width=0.85pt, rounded corners=4pt, inner sep=0pt,
+             fit={(\xLeft, \y1-6pt) (\xRight, -2.88)}] (panelCBox) {};
+    \fill[oiGray!14, rounded corners=3.5pt] (\xLeft+0.02, -3.34) rectangle (\xRight-0.02, -2.90);
+    \draw[draw=oiGray!45, line width=0.5pt] (\xLeft, -3.34) -- (\xRight, -3.34);
+\end{pgfonlayer}
+
+\end{tikzpicture}%
+}
+\caption{\textbf{TRACER measures recursive trajectories before gating or rescaling updates.} \textbf{(a)} A frozen recursive model produces depths $e_0\text{--}e_3$ (gray); two causal gates (blue, Ours) stop confident tokens before unexecuted steps run, while forward hooks audit $N_{\mathrm{cell}}$. \textbf{(b)} Free-running traces separate bounded gated states (green) from unbounded accumulators (orange). \textbf{(c)} At fixed depth, a five-parameter policy rescales $\Delta z^{(k)}$ via $\alpha^{(k)}$ before held-out confirmation and cross-architecture transfer (\S3).}
+\label{fig:framework}
+\end{figure*}

@@ -1,0 +1,220 @@
+{
+ "script": "e10_crossarch_official",
+ "mode": "fingerprint",
+ "manifest_n": 256,
+ "report": {
+  "gru": {
+   "0": {
+    "expected_reference_em_pct": 87.891,
+    "resolved": {
+     "path": "checkpoints\\R2_s0.pt",
+     "sha256_16": "7a55bc28016c7a45",
+     "em": 87.891
+    },
+    "candidates_tried": [
+     {
+      "path": "checkpoints\\R2_s0.pt",
+      "sha256_16": "7a55bc28016c7a45",
+      "em": 87.891
+     }
+    ],
+    "n_fingerprint_examples": 256,
+    "match": true
+   },
+   "1": {
+    "expected_reference_em_pct": 84.375,
+    "resolved": {
+     "path": "checkpoints\\R2_s1.pt",
+     "sha256_16": "e311e6580d226d92",
+     "em": 84.375
+    },
+    "candidates_tried": [
+     {
+      "path": "checkpoints\\R2_s1.pt",
+      "sha256_16": "e311e6580d226d92",
+      "em": 84.375
+     }
+    ],
+    "n_fingerprint_examples": 256,
+    "match": true
+   },
+   "2": {
+    "expected_reference_em_pct": 89.062,
+    "resolved": {
+     "path": "checkpoints\\R2_s2.pt",
+     "sha256_16": "957dc910370c4ffd",
+     "em": 89.062
+    },
+    "candidates_tried": [
+     {
+      "path": "checkpoints\\R2_s2.pt",
+      "sha256_16": "957dc910370c4ffd",
+      "em": 89.062
+     }
+    ],
+    "n_fingerprint_examples": 256,
+    "match": true
+   }
+  },
+  "rnn": {
+   "0": {
+    "expected_reference_em_pct": 43.359,
+    "resolved": {
+     "path": "runs\\gate_exp\\stage2\\rnn_s0.pt",
+     "sha256_16": "c54ab266cd266a7e",
+     "em": 43.359
+    },
+    "candidates_tried": [
+     {
+      "path": "runs\\gate_exp\\stage2\\rnn_s0.pt",
+      "sha256_16": "c54ab266cd266a7e",
+      "em": 43.359
+     }
+    ],
+    "n_fingerprint_examples": 256,
+    "match": true
+   },
+   "1": {
+    "expected_reference_em_pct": 54.688,
+    "resolved": {
+     "path": "runs\\gate_exp\\stage2\\rnn_s1.pt",
+     "sha256_16": "98f422fd046b5643",
+     "em": 54.688
+    },
+    "candidates_tried": [
+     {
+      "path": "runs\\gate_exp\\stage2\\rnn_s1.pt",
+      "sha256_16": "98f422fd046b5643",
+      "em": 54.688
+     }
+    ],
+    "n_fingerprint_examples": 256,
+    "match": true
+   },
+   "2": {
+    "expected_reference_em_pct": 48.047,
+    "resolved": {
+     "path": "runs\\gate_exp\\stage2\\rnn_s2.pt",
+     "sha256_16": "c65b184c40f2ee60",
+     "em": 48.047
+    },
+    "candidates_tried": [
+     {
+      "path": "runs\\gate_exp\\stage2\\rnn_s2.pt",
+      "sha256_16": "c65b184c40f2ee60",
+      "em": 48.047
+     }
+    ],
+    "n_fingerprint_examples": 256,
+    "match": true
+   }
+  },
+  "lstm": {
+   "0": {
+    "expected_reference_em_pct": 62.891,
+    "resolved": {
+     "path": "runs\\gate_exp\\stage2\\lstm_s0.pt",
+     "sha256_16": "f0f74029103e765d",
+     "em": 62.891
+    },
+    "candidates_tried": [
+     {
+      "path": "runs\\gate_exp\\stage2\\lstm_s0.pt",
+      "sha256_16": "f0f74029103e765d",
+      "em": 62.891
+     }
+    ],
+    "n_fingerprint_examples": 256,
+    "match": true
+   },
+   "1": {
+    "expected_reference_em_pct": 31.25,
+    "resolved": {
+     "path": "runs\\gate_exp\\stage2\\lstm_s1.pt",
+     "sha256_16": "b33453351574b4f4",
+     "em": 31.25
+    },
+    "candidates_tried": [
+     {
+      "path": "runs\\gate_exp\\stage2\\lstm_s1.pt",
+      "sha256_16": "b33453351574b4f4",
+      "em": 31.25
+     }
+    ],
+    "n_fingerprint_examples": 256,
+    "match": true
+   },
+   "2": {
+    "expected_reference_em_pct": 32.812,
+    "resolved": {
+     "path": "runs\\gate_exp\\stage2\\lstm_s2.pt",
+     "sha256_16": "c3eaf0ed3a263e9b",
+     "em": 32.812
+    },
+    "candidates_tried": [
+     {
+      "path": "runs\\gate_exp\\stage2\\lstm_s2.pt",
+      "sha256_16": "c3eaf0ed3a263e9b",
+      "em": 32.812
+     }
+    ],
+    "n_fingerprint_examples": 256,
+    "match": true
+   }
+  },
+  "tfm": {
+   "0": {
+    "expected_reference_em_pct": 87.109,
+    "resolved": {
+     "path": "runs\\gate_exp\\stage2\\T1_s0.pt",
+     "sha256_16": "bf53e62693dd0f93",
+     "em": 87.109
+    },
+    "candidates_tried": [
+     {
+      "path": "runs\\gate_exp\\stage2\\T1_s0.pt",
+      "sha256_16": "bf53e62693dd0f93",
+      "em": 87.109
+     }
+    ],
+    "n_fingerprint_examples": 256,
+    "match": true
+   },
+   "1": {
+    "expected_reference_em_pct": 64.844,
+    "resolved": {
+     "path": "runs\\gate_exp\\stage2\\T1_s1.pt",
+     "sha256_16": "19f26de0b3579443",
+     "em": 64.844
+    },
+    "candidates_tried": [
+     {
+      "path": "runs\\gate_exp\\stage2\\T1_s1.pt",
+      "sha256_16": "19f26de0b3579443",
+      "em": 64.844
+     }
+    ],
+    "n_fingerprint_examples": 256,
+    "match": true
+   },
+   "2": {
+    "expected_reference_em_pct": 85.547,
+    "resolved": {
+     "path": "runs\\gate_exp\\stage2\\T1_s2.pt",
+     "sha256_16": "41c2a53dbdd71c00",
+     "em": 85.547
+    },
+    "candidates_tried": [
+     {
+      "path": "runs\\gate_exp\\stage2\\T1_s2.pt",
+      "sha256_16": "41c2a53dbdd71c00",
+      "em": 85.547
+     }
+    ],
+    "n_fingerprint_examples": 256,
+    "match": true
+   }
+  }
+ },
+ "all_matched": true
+}

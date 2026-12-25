@@ -104,7 +104,11 @@ class ThresholdPolicy:
 
 @dataclass
 class ForcedPolicy:
-    """Run exactly ``extra`` refinements for every token (0, 1 or all)."""
+    """Run exactly ``extra`` refinements for every token (0, 1, 2 or all).
+
+    ``extra`` 2 requires the optional third gate (``decide2``); a decoder
+    without it runs tokens that pass both gates to ``max_extra``.
+    """
     extra: int
 
     def __post_init__(self):
@@ -116,6 +120,11 @@ class ForcedPolicy:
 
     def decide1(self, signals) -> torch.Tensor:
         return torch.full_like(signals["top1"], self.extra < 2, dtype=torch.bool)
+
+    def decide2(self, signals) -> torch.Tensor:
+        """Optional third gate (after refinement 2): stop at depth 2 when
+        the forced depth is exactly 2, otherwise run to ``max_extra``."""
+        return torch.full_like(signals["top1"], self.extra < 3, dtype=torch.bool)
 
     def name(self) -> str:
         return f"forced_e{self.extra}"
@@ -165,6 +174,34 @@ class RandomPolicy:
 
     def name(self) -> str:
         return f"random({self.p0:.3f},{self.p1:.3f},seed={self.seed})"
+
+
+@dataclass
+class KLExitPolicy:
+    """Successive-iteration KL exit, in the spirit of Geiping et al. (2025).
+
+    A token stops after depth ``k >= 1`` when the KL divergence between the
+    depth-``k`` and depth-``k-1`` predictive distributions falls to ``delta``
+    or below. There is no gate-0 exit: no successive pair exists at depth 0,
+    so every token must at least pay the first refinement before the rule
+    can say anything -- the exact asymmetry this baseline is meant to
+    expose against the paper's gate 0, which reads only the base step.
+    With a decoder that supports the optional third gate the rule also
+    exits after depth 2 on the same criterion.
+    """
+    delta: float
+
+    def decide0(self, signals) -> torch.Tensor:
+        return torch.zeros_like(signals["top1"], dtype=torch.bool)
+
+    def decide1(self, signals) -> torch.Tensor:
+        return signals["kl"] <= self.delta
+
+    def decide2(self, signals) -> torch.Tensor:
+        return signals["kl"] <= self.delta
+
+    def name(self) -> str:
+        return f"kl_exit<={self.delta:g}"
 
 
 def _append_signals(store, signals, mask):
@@ -418,14 +455,49 @@ class CausalHaltingDecoder:
                         _append_signals(trace["gate1"], f1, go0)
                     go1 = go0 & ~policy.decide1(f1)
                     idx1 = torch.nonzero(go1).flatten()
-                    if idx1.numel():
+                    has2 = callable(getattr(policy, "decide2", None))
+                    if idx1.numel() and not has2:
                         # ---- refinements 2 .. K (K - 1 further calls)
                         z = z_pred[idx1]
                         for _ in range(2, K + 1):
                             z = ops.refine(prev[idx1], ctx_full[idx1], z)
                             n_cell[idx1.numpy()] += 1
                         z_pred[idx1] = z
-                    extra = torch.where(go1, K, torch.where(go0, 1, 0))
+                        extra = torch.where(go1, K, torch.where(go0, 1, 0))
+                    elif idx1.numel() and has2:
+                        # ---- optional third gate (policy.decide2): refinements
+                        # 2 .. K with a decision after each depth below K, so
+                        # policies may stop rows at depth 2 .. K-1; the rest run
+                        # to K. The decision reads only signals of the depth it
+                        # controls (the distribution it just computed and the
+                        # previous one), and the refinement it gates is already
+                        # charged to N_cell above.
+                        work = idx1
+                        z = z_pred[work]
+                        pd_prev = p1
+                        depth2 = torch.full((B,), -1, dtype=torch.long)
+                        for d in range(2, K + 1):
+                            z = ops.refine(prev[work], ctx_full[work], z)
+                            n_cell[work.numpy()] += 1
+                            if d < K:
+                                z_pred[work] = z
+                                pd = torch.softmax(ops.logits(z_pred), dim=-1)
+                                fd = gate_signals(pd, p_prev=pd_prev)
+                                stopd = policy.decide2(fd) & go1
+                                depth2 = torch.where(
+                                    stopd, torch.full_like(depth2, d), depth2)
+                                pd_prev = pd
+                                work = torch.nonzero(go1 & ~stopd).flatten()
+                                z = z_pred[work]
+                                if not work.numel():
+                                    break
+                        if work.numel():
+                            z_pred[work] = z
+                        extra = torch.where(
+                            go1, torch.where(depth2 >= 0, depth2, K),
+                            torch.where(go0, 1, 0))
+                    else:
+                        extra = torch.where(go1, K, torch.where(go0, 1, 0))
 
                 pred = ops.logits(z_pred).argmax(-1)
                 hh = h2                                  # carried to the next step

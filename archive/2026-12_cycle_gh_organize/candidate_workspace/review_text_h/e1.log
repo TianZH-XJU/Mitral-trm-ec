@@ -1,0 +1,554 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex.fmt)
+ restricted \write18 enabled.
+entering extended mode
+(main.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2025-12-24>
+(D:\Program Files (x86)\tex\tex/latex/base\article.cls
+Document Class: article 2025/01/22 v1.4n Standard LaTeX document class
+(D:\Program Files (x86)\tex\tex/latex/base\size11.clo)) (acl.sty
+Conference Style for ACL
+(D:\Program Files (x86)\tex\tex/latex/xcolor\xcolor.sty
+(D:\Program Files (x86)\tex\tex/latex/graphics-cfg\color.cfg)
+(D:\Program Files (x86)\tex\tex/latex/graphics-def\pdftex.def)
+(D:\Program Files (x86)\tex\tex/latex/graphics\mathcolor.ltx))
+(D:\Program Files (x86)\tex\tex/latex/lineno\lineno.sty
+(D:\Program Files (x86)\tex\tex/latex/etoolbox\etoolbox.sty)
+(D:\Program Files (x86)\tex\tex/latex/kvoptions\kvoptions.sty
+(D:\Program Files (x86)\tex\tex/latex/graphics\keyval.sty)
+(D:\Program Files (x86)\tex\tex/generic/ltxcmds\ltxcmds.sty)
+(D:\Program Files (x86)\tex\tex/latex/kvsetkeys\kvsetkeys.sty)))
+(D:\Program Files (x86)\tex\tex/latex/geometry\geometry.sty
+(D:\Program Files (x86)\tex\tex/generic/iftex\ifvtex.sty
+(D:\Program Files (x86)\tex\tex/generic/iftex\iftex.sty))
+(D:\Program Files (x86)\tex\tex/latex/geometry\geometry.cfg))
+(D:\Program Files (x86)\tex\tex/latex/caption\caption.sty
+(D:\Program Files (x86)\tex\tex/latex/caption\caption3.sty))
+(D:\Program Files (x86)\tex\tex/latex/natbib\natbib.sty)
+(D:\Program Files (x86)\tex\tex/latex/hyperref\hyperref.sty
+(D:\Program Files (x86)\tex\tex/generic/kvdefinekeys\kvdefinekeys.sty)
+(D:\Program Files (x86)\tex\tex/generic/pdfescape\pdfescape.sty
+(D:\Program Files (x86)\tex\tex/generic/pdftexcmds\pdftexcmds.sty
+(D:\Program Files (x86)\tex\tex/generic/infwarerr\infwarerr.sty)))
+(D:\Program Files (x86)\tex\tex/latex/hycolor\hycolor.sty)
+(D:\Program Files (x86)\tex\tex/latex/hyperref\nameref.sty
+(D:\Program Files (x86)\tex\tex/latex/refcount\refcount.sty)
+(D:\Program Files (x86)\tex\tex/generic/gettitlestring\gettitlestring.sty))
+(D:\Program Files (x86)\tex\tex/generic/stringenc\stringenc.sty)
+(D:\Program Files (x86)\tex\tex/latex/hyperref\pd1enc.def)
+(D:\Program Files (x86)\tex\tex/generic/intcalc\intcalc.sty)
+(D:\Program Files (x86)\tex\tex/latex/hyperref\puenc.def)
+(D:\Program Files (x86)\tex\tex/latex/url\url.sty)
+(D:\Program Files (x86)\tex\tex/generic/bitset\bitset.sty
+(D:\Program Files (x86)\tex\tex/generic/bigintcalc\bigintcalc.sty)))
+(D:\Program Files (x86)\tex\tex/latex/hyperref\hpdftex.def
+(D:\Program Files (x86)\tex\tex/latex/rerunfilecheck\rerunfilecheck.sty
+(D:\Program Files (x86)\tex\tex/generic/uniquecounter\uniquecounter.sty))))
+(D:\Program Files (x86)\tex\tex/latex/psnfss\times.sty)
+(D:\Program Files (x86)\tex\tex/latex/base\latexsym.sty)
+(D:\Program Files (x86)\tex\tex/latex/base\fontenc.sty
+(D:\Program Files (x86)\tex\tex/latex/psnfss\t1ptm.fd))
+(D:\Program Files (x86)\tex\tex/latex/base\inputenc.sty)
+(D:\Program Files (x86)\tex\tex/latex/microtype\microtype.sty
+(D:\Program Files (x86)\tex\tex/latex/microtype\microtype-pdftex.def)
+(D:\Program Files (x86)\tex\tex/latex/microtype\microtype.cfg))
+(D:\Program Files (x86)\tex\tex/latex/inconsolata\inconsolata.sty
+`inconsolata-zi4' v1.12, 2019/05/17 Text macros for Inconsolata (msharpe)
+(D:\Program Files (x86)\tex\tex/latex/base\textcomp.sty)
+(D:\Program Files (x86)\tex\tex/latex/xkeyval\xkeyval.sty
+(D:\Program Files (x86)\tex\tex/generic/xkeyval\xkeyval.tex
+(D:\Program Files (x86)\tex\tex/generic/xkeyval\xkvutils.tex))))
+(D:\Program Files (x86)\tex\tex/latex/graphics\graphicx.sty
+(D:\Program Files (x86)\tex\tex/latex/graphics\graphics.sty
+(D:\Program Files (x86)\tex\tex/latex/graphics\trig.sty)
+(D:\Program Files (x86)\tex\tex/latex/graphics-cfg\graphics.cfg)))
+(D:\Program Files (x86)\tex\tex/latex/booktabs\booktabs.sty)
+(D:\Program Files (x86)\tex\tex/latex/amsmath\amsmath.sty
+For additional information on amsmath, use the `?' option.
+(D:\Program Files (x86)\tex\tex/latex/amsmath\amstext.sty
+(D:\Program Files (x86)\tex\tex/latex/amsmath\amsgen.sty))
+(D:\Program Files (x86)\tex\tex/latex/amsmath\amsbsy.sty)
+(D:\Program Files (x86)\tex\tex/latex/amsmath\amsopn.sty))
+(D:\Program Files (x86)\tex\tex/latex/amsfonts\amsfonts.sty)
+(D:\Program Files (x86)\tex\tex/latex/multirow\multirow.sty)
+(D:\Program Files (x86)\tex\tex/latex/pgf/frontendlayer\tikz.sty
+(D:\Program Files (x86)\tex\tex/latex/pgf/basiclayer\pgf.sty
+(D:\Program Files (x86)\tex\tex/latex/pgf/utilities\pgfrcs.sty
+(D:\Program Files (x86)\tex\tex/generic/pgf/utilities\pgfutil-common.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/utilities\pgfutil-latex.def)
+(D:\Program Files (x86)\tex\tex/generic/pgf/utilities\pgfrcs.code.tex
+(D:\Program Files (x86)\tex\tex/generic/pgf\pgf.revision.tex)))
+(D:\Program Files (x86)\tex\tex/latex/pgf/basiclayer\pgfcore.sty
+(D:\Program Files (x86)\tex\tex/latex/pgf/systemlayer\pgfsys.sty
+(D:\Program Files (x86)\tex\tex/generic/pgf/systemlayer\pgfsys.code.tex
+(D:\Program Files (x86)\tex\tex/generic/pgf/utilities\pgfkeys.code.tex
+(D:\Program Files (x86)\tex\tex/generic/pgf/utilities\pgfkeyslibraryfiltered.co
+de.tex)) (D:\Program Files (x86)\tex\tex/generic/pgf/systemlayer\pgf.cfg)
+(D:\Program Files (x86)\tex\tex/generic/pgf/systemlayer\pgfsys-pdftex.def
+(D:\Program Files (x86)\tex\tex/generic/pgf/systemlayer\pgfsys-common-pdf.def))
+)
+(D:\Program Files (x86)\tex\tex/generic/pgf/systemlayer\pgfsyssoftpath.code.tex
+)
+(D:\Program Files (x86)\tex\tex/generic/pgf/systemlayer\pgfsysprotocol.code.tex
+)) (D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcore.code.tex
+(D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmath.code.tex
+(D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmathutil.code.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmathparser.code.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmathfunctions.code.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmathfunctions.basic.code.te
+x)
+(D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmathfunctions.trigonometric
+.code.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmathfunctions.random.code.t
+ex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmathfunctions.comparison.co
+de.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmathfunctions.base.code.tex
+)
+(D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmathfunctions.round.code.te
+x)
+(D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmathfunctions.misc.code.tex
+)
+(D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmathfunctions.integerarithm
+etics.code.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmathcalc.code.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmathfloat.code.tex))
+(D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfint.code.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcorepoints.code.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcorepathconstruct.cod
+e.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcorepathusage.code.te
+x)
+(D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcorescopes.code.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcoregraphicstate.code
+.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcoretransformations.c
+ode.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcorequick.code.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcoreobjects.code.tex)
+
+(D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcorepathprocessing.co
+de.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcorearrows.code.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcoreshade.code.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcoreimage.code.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcoreexternal.code.tex
+) (D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcorelayers.code.tex
+)
+(D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcoretransparency.code
+.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcorepatterns.code.tex
+) (D:\Program Files (x86)\tex\tex/generic/pgf/basiclayer\pgfcorerdf.code.tex)))
+ (D:\Program Files (x86)\tex\tex/generic/pgf/modules\pgfmoduleshapes.code.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/modules\pgfmoduleplot.code.tex)
+(D:\Program Files (x86)\tex\tex/latex/pgf/compatibility\pgfcomp-version-0-65.st
+y)
+(D:\Program Files (x86)\tex\tex/latex/pgf/compatibility\pgfcomp-version-1-18.st
+y)) (D:\Program Files (x86)\tex\tex/latex/pgf/utilities\pgffor.sty
+(D:\Program Files (x86)\tex\tex/latex/pgf/utilities\pgfkeys.sty
+(D:\Program Files (x86)\tex\tex/generic/pgf/utilities\pgfkeys.code.tex))
+(D:\Program Files (x86)\tex\tex/latex/pgf/math\pgfmath.sty
+(D:\Program Files (x86)\tex\tex/generic/pgf/math\pgfmath.code.tex))
+(D:\Program Files (x86)\tex\tex/generic/pgf/utilities\pgffor.code.tex))
+(D:\Program Files (x86)\tex\tex/generic/pgf/frontendlayer/tikz\tikz.code.tex
+(D:\Program Files (x86)\tex\tex/generic/pgf/libraries\pgflibraryplothandlers.co
+de.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/modules\pgfmodulematrix.code.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/frontendlayer/tikz/libraries\tikzli
+brarytopaths.code.tex)))
+(D:\Program Files (x86)\tex\tex/generic/pgf/libraries\pgflibraryarrows.meta.cod
+e.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/frontendlayer/tikz/libraries\tikzli
+brarypositioning.code.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/frontendlayer/tikz/libraries\tikzli
+braryfit.code.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/frontendlayer/tikz/libraries\tikzli
+brarycalc.code.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/frontendlayer/tikz/libraries\tikzli
+brarybackgrounds.code.tex)
+(D:\Program Files (x86)\tex\tex/generic/pgf/frontendlayer/tikz/libraries\tikzli
+braryshapes.geometric.code.tex
+(D:\Program Files (x86)\tex\tex/generic/pgf/libraries/shapes\pgflibraryshapes.g
+eometric.code.tex))
+(D:\Program Files (x86)\tex\tex/latex/l3backend\l3backend-pdftex.def) (main.aux
+) (D:\Program Files (x86)\tex\tex/context/base/mkii\supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+) (D:\Program Files (x86)\tex\tex/latex/epstopdf-pkg\epstopdf-base.sty
+(D:\Program Files (x86)\tex\tex/latex/00miktex\epstopdf-sys.cfg))
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(main.out) (main.out)
+(D:\Program Files (x86)\tex\tex/latex/microtype\mt-ptm.cfg)
+(D:\Program Files (x86)\tex\tex/latex/upquote\upquote.sty)
+(D:\Program Files (x86)\tex\tex/latex/microtype\mt-cmr.cfg)
+(D:\Program Files (x86)\tex\tex/latex/base\ulasy.fd)
+(D:\Program Files (x86)\tex\tex/latex/amsfonts\umsa.fd)
+(D:\Program Files (x86)\tex\tex/latex/microtype\mt-msa.cfg)
+(D:\Program Files (x86)\tex\tex/latex/amsfonts\umsb.fd)
+(D:\Program Files (x86)\tex\tex/latex/microtype\mt-msb.cfg) [1{C:/Users/32085/A
+ppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{D:/Program Files (x86)/tex/fon
+ts/enc/dvips/base/8r.enc}]
+Underfull \hbox (badness 10000) in paragraph at lines 54--55
+ []\T1/ptm/b/n/10.95 (+20) Iterative re-fine-ment.[] \T1/ptm/m/n/10.95 (+20) De
+-ter-min-is-tic non-
+
+Underfull \hbox (badness 1173) in paragraph at lines 54--55
+\T1/ptm/m/n/10.95 (+20) autoregressive mod-el-ing framed each pass as
+[2]
+Underfull \hbox (badness 1038) in paragraph at lines 63--64
+\T1/ptm/m/n/10.95 (+20) pare pre-dic-tions at ad-ja-cent depths and la-bel
+
+Underfull \hbox (badness 3657) in paragraph at lines 63--64
+\T1/ptm/m/n/10.95 (+20) the change as \T1/ptm/m/it/10.95 (+20) re-pair \T1/ptm/
+m/n/10.95 (+20) (wrong$\OMS/cmsy/m/n/10.95 !$\T1/ptm/m/n/10.95 (+20) right), \T
+1/ptm/m/it/10.95 (+20) harm
+
+Underfull \hbox (badness 4859) in paragraph at lines 65--66
+ []\T1/ptm/b/n/10.95 (+20) Causal halt-ing.[] \T1/ptm/m/n/10.95 (+20) The tran-
+si-tions are token-
+[3] (D:\Program Files (x86)\tex\tex/latex/psnfss\t1phv.fd)
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <4.05998> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <2.9> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <4.05998> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <2.9> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <4.05998> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <2.9> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `U/lasy/m/n' in size <4.05998> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `U/lasy/m/n' in size <2.9> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.4> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.4> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.4> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `U/lasy/m/n' in size <3.4> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <6.5> not available
+(Font)              size <6> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <4.54997> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.25> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <6.5> not available
+(Font)              size <6> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <4.54997> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.25> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <6.5> not available
+(Font)              size <6> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <4.54997> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.25> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `U/lasy/m/n' in size <6.5> not available
+(Font)              size <6> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `U/lasy/m/n' in size <4.54997> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `U/lasy/m/n' in size <3.25> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.63997> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <2.59999> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.63997> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <2.59999> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.63997> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <2.59999> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `U/lasy/m/n' in size <3.63997> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `U/lasy/m/n' in size <2.59999> not available
+(Font)              size <5> substituted on input line 452.
+
+(D:\Program Files (x86)\tex\tex/latex/inconsolata\t1zi4.fd)
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.70998> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <2.65> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.70998> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <2.65> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.70998> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <2.65> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `U/lasy/m/n' in size <3.70998> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `U/lasy/m/n' in size <2.65> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <3.4> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <3.70998> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <2.65> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.77997> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <2.7> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.77997> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <2.7> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.77997> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <2.7> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <3.77997> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <2.7> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `U/lasy/m/n' in size <3.77997> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `U/lasy/m/n' in size <2.7> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <5.5> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <3.84998> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/m/n' in size <2.75> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <5.5> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <3.84998> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OML/cmm/m/it' in size <2.75> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <5.5> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <3.84998> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OMS/cmsy/m/n' in size <2.75> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <5.5> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <3.84998> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <2.75> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `U/lasy/m/n' in size <5.5> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `U/lasy/m/n' in size <3.84998> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `U/lasy/m/n' in size <2.75> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <3.63997> not available
+(Font)              size <5> substituted on input line 452.
+
+
+LaTeX Font Warning: Font shape `OT1/cmr/bx/n' in size <2.59999> not available
+(Font)              size <5> substituted on input line 452.
+
+
+Overfull \hbox (14.28479pt too wide) in paragraph at lines 452--452
+ [][] 
+
+Underfull \vbox (badness 10000) has occurred while \output is active
+Underfull \vbox (badness 10000) has occurred while \output is active [4]
+[5{D:/Program Files (x86)/tex/fonts/enc/dvips/inconsolata/i4-t1-0.enc}]
+Underfull \vbox (badness 10000) has occurred while \output is active
+Underfull \vbox (badness 10000) has occurred while \output is active [6 <./figu
+res/fig_depth.png> <./figures/fig_transitions.png>]
+Underfull \vbox (badness 4995) has occurred while \output is active
+Underfull \vbox (badness 4995) has occurred while \output is active [7]
+Underfull \hbox (badness 10000) in paragraph at lines 818--819
+[]\T1/ptm/m/n/10.95 (+20) Latent tra-jec-to-ries char-ac-ter-ize the split.
+[8]
+Underfull \hbox (badness 1189) in paragraph at lines 820--821
+[]\T1/ptm/m/n/10.95 (+20) As a sec-ondary re-sult, evo-lu-tion-ary search
+(main.bbl [9]
+Underfull \hbox (badness 1337) in paragraph at lines 117--120
+[]\T1/ptm/m/n/10 (+20) Alex Graves. 2016.  Adap-tive com-pu-ta-tion time
+
+Underfull \hbox (badness 1205) in paragraph at lines 117--120
+\T1/ptm/m/n/10 (+20) for re-cur-rent neu-ral net-works.  \T1/ptm/m/it/10 (+20) 
+arXiv preprint
+
+Underfull \hbox (badness 1735) in paragraph at lines 150--155
+[]\T1/ptm/m/n/10 (+20) Nikolaus Hansen, Sibylle D. Müller, and Pet-ros
+
+Underfull \hbox (badness 2080) in paragraph at lines 178--182
+[]\T1/ptm/m/n/10 (+20) Stefan Horoi, Guil-laume La-joie, and Guy Wolf.
+[10]
+Underfull \hbox (badness 2809) in paragraph at lines 356--360
+[][]\T1/ptm/m/n/10 (+20) Evolv-ing neu-ral net-works through aug-ment-ing
+[11]) [12] (main.aux)
+
+LaTeX Font Warning: Size substitutions with differences
+(Font)              up to 2.40001pt have occurred.
+
+ )
+(see the transcript file for additional information)<D:/Program Files (x86)/tex
+/fonts/type1/public/inconsolata/Inconsolata-zi4r.pfb><D:/Program Files (x86)/te
+x/fonts/type1/public/amsfonts/cm/cmbx7.pfb><D:/Program Files (x86)/tex/fonts/ty
+pe1/public/amsfonts/cmextra/cmex7.pfb><D:/Program Files (x86)/tex/fonts/type1/p
+ublic/amsfonts/cm/cmmi10.pfb><D:/Program Files (x86)/tex/fonts/type1/public/ams
+fonts/cm/cmmi5.pfb><D:/Program Files (x86)/tex/fonts/type1/public/amsfonts/cm/c
+mmi6.pfb><D:/Program Files (x86)/tex/fonts/type1/public/amsfonts/cm/cmmi7.pfb><
+D:/Program Files (x86)/tex/fonts/type1/public/amsfonts/cm/cmmi8.pfb><D:/Program
+ Files (x86)/tex/fonts/type1/public/amsfonts/cm/cmr10.pfb><D:/Program Files (x8
+6)/tex/fonts/type1/public/amsfonts/cm/cmr5.pfb><D:/Program Files (x86)/tex/font
+s/type1/public/amsfonts/cm/cmr6.pfb><D:/Program Files (x86)/tex/fonts/type1/pub
+lic/amsfonts/cm/cmr7.pfb><D:/Program Files (x86)/tex/fonts/type1/public/amsfont
+s/cm/cmr8.pfb><D:/Program Files (x86)/tex/fonts/type1/public/amsfonts/cm/cmsy10
+.pfb><D:/Program Files (x86)/tex/fonts/type1/public/amsfonts/cm/cmsy5.pfb><D:/P
+rogram Files (x86)/tex/fonts/type1/public/amsfonts/cm/cmsy7.pfb><D:/Program Fil
+es (x86)/tex/fonts/type1/public/amsfonts/cm/cmsy8.pfb><D:/Program Files (x86)/t
+ex/fonts/type1/public/amsfonts/symbols/msam10.pfb><D:/Program Files (x86)/tex/f
+onts/type1/public/amsfonts/symbols/msam7.pfb><D:/Program Files (x86)/tex/fonts/
+type1/urw/helvetic/uhvb8a.pfb><D:/Program Files (x86)/tex/fonts/type1/urw/helve
+tic/uhvr8a.pfb><D:/Program Files (x86)/tex/fonts/type1/urw/helvetic/uhvro8a.pfb
+><D:/Program Files (x86)/tex/fonts/type1/urw/times/utmb8a.pfb><D:/Program Files
+ (x86)/tex/fonts/type1/urw/times/utmr8a.pfb><D:/Program Files (x86)/tex/fonts/t
+ype1/urw/times/utmri8a.pfb>
+Output written on main.pdf (12 pages, 598363 bytes).
+Transcript written on main.log.

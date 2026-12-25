@@ -1,0 +1,113 @@
+{
+  "cycle": "H",
+  "timestamp_utc": "2026-12-25",
+  "promoted": {
+    "main.tex": {
+      "sha256_16": "646fa29690cb66f7",
+      "line_endings": "LF (canonical was CRLF; LF kept and documented; whole-file diff dominated by content changes)"
+    },
+    "main.pdf": {
+      "sha256_16": "826a882634b9e858",
+      "pages": 12
+    }
+  },
+  "unchanged_support_files": {
+    "references.bib": "aa8b6c528cf2",
+    "acl.sty": "19dfeddc2c0e",
+    "acl_natbib.bst": "6fbb30620229",
+    "figures/": [
+      "crossarch_latent_figure.png",
+      "fig_depth.png",
+      "fig_transitions.png",
+      "optimizer_curves.png"
+    ],
+    "note": "all hashes identical between candidate and pre-promotion canonical"
+  },
+  "previous_canonical": {
+    "main.tex_sha256_16": "e7c68b92d7d4f3f8",
+    "main.pdf_sha256_16": "bec3cf6f95438e41",
+    "preserved_at": [
+      "git HEAD (tracked main.tex)",
+      "docs/review_text_h/original_main_6.pdf (user-supplied PDF, 11pp)"
+    ]
+  },
+  "build": {
+    "errors": 0,
+    "undefined": 0,
+    "overfull": 1,
+    "overfull_note": "pre-existing 14.28479pt at line 452, byte-identical to canonical's",
+    "pages": 12,
+    "page_map": "content ends p8 (Conclusion final sentence on p8); Limitations p8-bottom/p9; References p9-11; Appendix heading p11-bottom; Tables 10 (baselines) + 11 (nigrid) on p12"
+  },
+  "reviewer_verdicts": {
+    "h3_fact_review": "PASS H1 (round 4): 24x10 crossarch cells byte-verified vs e10_crossarch_official.json; tab:baselines 30/30 + tab:nigrid 24/24 byte-verified vs fresh re-derivations; 61/61 citation keys preserved; header/body column alignment fixed and verified two ways; CI provenance (5,000-resample group-cluster bootstrap, resamples=5000) confirmed against generating script",
+    "h3_style_review": "PASS H4 (round 3): 3-pass standard clean on all touched regions; zero regressions; two defensive clauses removed net",
+    "g6_topic_review": "ON-TOPIC (step 6): all deltas within approved scope; no new data/claims; 61/61 keys preserved; H4 applied form confirmed as the correct fix (frozen_depths s0:3,s1:3,s2:1)"
+  },
+  "changes_vs_canonical": [
+    "H1 official-split coverage sentence (4.1)",
+    "H2 zero-width-CI paragraph: 1.16% one-sided UB (n=256), official zero-discordant list (GRU test s0, GRU gen s2, 5/6 LSTM), 0.10%/0.014% bounds (5.1)",
+    "H3 baseline prose compression + exact e0 ranges + KL-exit results (5.1)",
+    "H4 dev sentence names per-seed frozen base depth (5.4 dev paragraph)",
+    "H5 bootstrap-unit + Delta_e1 CI disclosures",
+    "H6-H12: abstract official-split sentences, tfm depth-curve wording (G5/G6-corrected), Table 4/5 ref order, captions, nigrid introduction",
+    "H13-H15 style hunks (margin convention, causal-first scoping, merged disclaimer)",
+    "NEW tab:crossarch (merged testgen; 10 columns incl. Delta_e1 point estimates; 24 rows)",
+    "NEW tab:baselines (appendix, 30 rows incl. GRU simple-baseline splice from E8)",
+    "NEW tab:nigrid (appendix, 24 official-split rows, five margins + zero-discordant UBs)",
+    "compression menu completion (11 edits): RW enumerations tightened (all citations kept), intro preview/meta cuts, 5.2/5.3/6 table-duplicate and duplicated-caution trims",
+    "layout contingency (user-approved option 1): nigrid -> appendix, testgen merged into crossarch, content restored to 8 pages"
+  ],
+  "evidence": {
+    "merged_report": "runs/gate_exp/supp/e10_crossarch_official.json",
+    "latex_rows": "runs/gate_exp/supp/review_e10_latex_rows.json (TAB-repaired, round-trip clean)",
+    "e8_baselines": "runs/gate_exp/supp/e8_test_gen_baselines.json",
+    "stats_sensitivity": "runs/gate_exp/supp/e9_stats_sensitivity.json",
+    "dev_confirmation": "runs/gate_exp/supp/e4_dev_confirmation.json",
+    "scripts": [
+      "scripts/e10_h_layout_merge.py",
+      "scripts/e10_h_compress2.py",
+      "scripts/e10_verify_prose_numbers.py",
+      "scripts/e10_verify_prose_numbers2.py",
+      "scripts/e10_verify_prose_numbers3.py"
+    ],
+    "candidate_dir": "archive/2026-12_cycle_gh_organize/candidate_workspace/ (moved during the 2026-12 repo organization; canonical holds the promoted files)"
+  },
+  "git_state": {
+    "HEAD": "474bdfb (pushed)",
+    "tracked_modified": [
+      "paper/acl/main.tex (this promotion)",
+      "tracer/halting.py (Cycle G decoder adapters)"
+    ],
+    "commit_policy": "await explicit user instruction"
+  },
+  "aclpubcheck": {
+    "paper_type": "long",
+    "errors": 927,
+    "warnings": 0,
+    "baseline_original": 921,
+    "verdict": "margin-error class is template-wide (921 on untouched original); per-page delta -7..+7 from reflow + new appendix page; 0 font errors; page size A4 correct",
+    "per_page_new": {
+      "p1": 86,
+      "p2": 102,
+      "p3": 99,
+      "p4": 92,
+      "p5": 37,
+      "p6": 85,
+      "p7": 48,
+      "p8": 47,
+      "p9": 103,
+      "p10": 110,
+      "p11": 111,
+      "p12": 7
+    }
+  },
+  "style_final_pass": "abstract self-diminishing label removed (negative result -> secondary probe framing per user standard); keyword scan clean; only legitimate merely-phenomenon use remains",
+  "appendix_layout_fix": "user-reported: [t] floats placed appendix tables above the section heading with broken blanks; fixed by [H] placement (+ float package); p12 now heading -> intro -> Table 10 -> Table 11 sequential; aclpubcheck unchanged (927, p12 still 7, same class as 921 baseline)",
+  "framework_figure_v2": {
+    "source": "user bundle TRACER_revised_v2_bundle.zip (D:/Download)",
+    "block": "_incoming/figv2/TRACER_revised_figure_block_v2.tex",
+    "swap_script": "scripts/e10_swap_framework_fig.py",
+    "note": "63 changed lines in tikz body; wrapper/caption/label identical; then moved earlier in source (scripts/e10_move_framework_fig.py) per user request so it floats to page 4 (the architecture-discussion page) instead of page 5; build 0 errors 0 overfull; 12 pages; conclusion ends p8; appendix p12; aclpubcheck 927 unchanged"
+  }
+}

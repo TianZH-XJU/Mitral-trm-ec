@@ -1,0 +1,5 @@
+[monitor] HARD ALERT stall arch=lstm pid=8600 no output-file progress for 30 min
+[monitor] HARD ALERT stall arch=tfm pid=38384 no output-file progress for 65 min
+[monitor] v2 armed at 2026-12-25T01:34:04 watching gru, rnn, lstm, tfm
+[monitor] v2 armed at 2026-12-25T01:34:20 watching gru, rnn, lstm, tfm
+[monitor] HARD ALERT rss_cap arch=tfm pid=38384 rss=506.7 MiB
