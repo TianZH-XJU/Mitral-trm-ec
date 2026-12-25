@@ -24,4 +24,4 @@ reproduce/results/
 build/
 *.egg-info
 .ipynb_checkpoints/
-guide
+docs/SUBMISSION_GUIDE.md
