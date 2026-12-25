@@ -7,12 +7,12 @@ message: >-
 title: "TRACER: Token-level Recursive Analysis, Control, and Evolutionary Refinement for Sequence Models"
 type: software
 authors:
-  - alias: "TianZH-XJU"
+  - alias: "the TRACER authors"
     affiliation: "Mitral-trm-ec contributors"
 identifiers:
   - type: "url"
-    value: "https://github.com/TianZH-XJU/Mitral-trm-ec"
-repository-code: "https://github.com/TianZH-XJU/Mitral-trm-ec"
+    value: "https://anonymous.4open.science/r/NAACL-SRW"  # TODO(post-acceptance): restore the public repository URL
+repository-code: "https://anonymous.4open.science/r/NAACL-SRW"  # TODO(post-acceptance): restore
 license: Apache-2.0
 version: "1.0.0"
 date-released: "2026-12-23"

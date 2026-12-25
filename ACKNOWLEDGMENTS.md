@@ -25,6 +25,6 @@ the funding information is not recorded in the repository.
 
 ## Contributions
 
-`TianZH-XJU` maintains the repository. Contributions are welcome; by opening a
+The TRACER authors maintain the repository. Contributions are welcome; by opening a
 pull request you agree that your contribution is licensed under the
 repository's Apache License 2.0.

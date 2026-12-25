@@ -286,9 +286,9 @@ repository:
 @misc{tracer2026,
   title  = {TRACER: Token-level Recursive Analysis, Control, and Evolutionary
             Refinement for Sequence Models},
-  author = {TianZH-XJU},
+  author = {{The TRACER authors}},
   year   = {2026},
-  howpublished = {\url{https://github.com/TianZH-XJU/Mitral-trm-ec}},
+  howpublished = {\url{https://anonymous.4open.science/r/NAACL-SRW}},  % TODO(post-acceptance): restore the repository URL
   license = {Apache-2.0}
 }
 ```
@@ -301,7 +301,7 @@ reference on publication.
 ## License
 
 Apache License, Version 2.0 (see [LICENSE](LICENSE)); copyright 2026
-TianZH-XJU and the Mitral-trm-ec contributors. You may use, modify and
+The TRACER authors and contributors. You may use, modify and
 redistribute the code, including commercially, provided that you keep the
 license and copyright notice and state your changes. The license includes a
 patent grant.
