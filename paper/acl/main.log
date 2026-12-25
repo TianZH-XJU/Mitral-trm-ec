@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.3.31)  25 DEC 2026 10:50
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.3.31)  25 DEC 2026 11:05
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1328,13 +1328,9 @@ Underfull \hbox (badness 2809) in paragraph at lines 356--360
  []
 
 )
-Underfull \vbox (badness 1184) has occurred while \output is active []
-
-
-Underfull \vbox (badness 1184) has occurred while \output is active []
-
- [11]
-[12
+LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
+(Font)              scaled to size 10.95pt on input line 794.
+ [11] [12
 
 ] (main.aux)
  ***********
@@ -1350,11 +1346,11 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: C1EDA9FD4EDA4C279B5193A7DAD707F3;2377.
  ) 
 Here is how much of TeX's memory you used:
- 28178 strings out of 467871
- 519723 string characters out of 5427000
+ 28180 strings out of 467871
+ 519764 string characters out of 5427000
  1077761 words of memory out of 5000000
- 55896 multiletter control sequences out of 15000+600000
- 772853 words of font info for 563 fonts, out of 8000000 for 9000
+ 55898 multiletter control sequences out of 15000+600000
+ 773161 words of font info for 564 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  84i,16n,94p,2202b,1635s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <D:/Program Files (x86)/tex/fonts/type1/public/inconsolata/Inconsolata-zi4r.p
@@ -1379,9 +1375,9 @@ rogram Files (x86)/tex/fonts/type1/urw/helvetic/uhvb8a.pfb><D:/Program Files (x
 ype1/urw/helvetic/uhvro8a.pfb><D:/Program Files (x86)/tex/fonts/type1/urw/times
 /utmb8a.pfb><D:/Program Files (x86)/tex/fonts/type1/urw/times/utmr8a.pfb><D:/Pr
 ogram Files (x86)/tex/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (12 pages, 596697 bytes).
+Output written on main.pdf (12 pages, 601446 bytes).
 PDF statistics:
- 691 PDF objects out of 1000 (max. 8388607)
+ 694 PDF objects out of 1000 (max. 8388607)
  113 named destinations out of 1000 (max. 500000)
- 136327 words of extra memory for PDF output out of 154059 (max. 10000000)
+ 136839 words of extra memory for PDF output out of 154059 (max. 10000000)
 
